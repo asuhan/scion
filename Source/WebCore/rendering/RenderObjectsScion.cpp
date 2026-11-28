@@ -1078,6 +1078,8 @@ extern "C" void* RenderTextFragmentScion_firstLetter(const void*);
 
 extern "C" void RenderTextFragmentScion_setFirstLetter(void*, void*);
 
+extern "C" bool RenderTextFragmentScion_canBeSelectionLeaf(const void*);
+
 extern "C" void RenderTextFragmentScion_setAltText(void*, const void*);
 
 extern "C" void RenderButtonScion_updateFromElement(void*);
@@ -3916,6 +3918,11 @@ RenderBoxModelObject* RenderTextFragmentScion::firstLetter() const
 void RenderTextFragmentScion::setFirstLetter(RenderBoxModelObject& firstLetter)
 {
     RenderTextFragmentScion_setFirstLetter(m_handle, &firstLetter);
+}
+
+bool RenderTextFragmentScion::canBeSelectionLeaf() const
+{
+    return RenderTextFragmentScion_canBeSelectionLeaf(m_handle);
 }
 
 void RenderButtonScion::updateFromElement()

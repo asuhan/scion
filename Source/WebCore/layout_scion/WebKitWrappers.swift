@@ -4483,6 +4483,13 @@ func RenderButtonScion_setInnerRenderer(
     innerRenderer: createRenderObjectWrapperOrNative(innerRendererRaw) as! RenderBlockWrapper)
 }
 
+@_cdecl("RenderTextFragmentScion_canBeSelectionLeaf")
+func RenderTextFragmentScion_canBeSelectionLeaf(_ textFragmentRaw: UnsafeRawPointer) -> Bool {
+  let textFragment = Unmanaged<RenderTextFragmentWrapper>.fromOpaque(textFragmentRaw)
+    .takeUnretainedValue()
+  return textFragment.canBeSelectionLeaf()
+}
+
 @_cdecl("RenderTextFragmentScion_setAltText")
 func RenderTextFragmentScion_setAltText(
   _ textFragmentRaw: UnsafeMutableRawPointer, _ altText: UnsafeRawPointer

@@ -2089,6 +2089,8 @@ public:
     RenderBoxModelObject* firstLetter() const;
     void setFirstLetter(RenderBoxModelObject&);
 
+    bool canBeSelectionLeaf() const;
+
     void setAltText(const String&);
 
 private:
