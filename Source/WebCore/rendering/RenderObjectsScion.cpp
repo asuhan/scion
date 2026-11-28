@@ -1505,6 +1505,8 @@ struct LogicalExtentComputedValuesRaw {
 
 extern "C" bool RenderViewScion_printing(const void*);
 
+extern "C" void RenderViewScion_updateHitTestResult(void*, HitTestResultRaw*, LayoutPointRaw);
+
 extern "C" int32_t RenderViewScion_pageOrViewLogicalHeight(const void*);
 
 extern "C" void* RenderViewScion_selection(const void*);
@@ -5368,6 +5370,15 @@ RenderSelection& RenderViewScion::selection()
 bool RenderViewScion::printing() const
 {
     return RenderViewScion_printing(m_handle);
+}
+
+void RenderViewScion::updateHitTestResult(HitTestResult& result, const LayoutPoint& point)
+{
+    HitTestResultRaw resultRaw { convertHitTestLocation(result.hitTestLocation()), result.innerNode(), result.innerNonSharedNode(), convertLayoutPoint(result.localPoint()) };
+    RenderViewScion_updateHitTestResult(m_handle, &resultRaw, convertLayoutPoint(point));
+    result.setInnerNode(static_cast<Node*>(resultRaw.innerNode));
+    result.setInnerNonSharedNode(static_cast<Node*>(resultRaw.innerNonSharedNode));
+    result.setLocalPoint(convertLayoutPoint(resultRaw.localPoint));
 }
 
 LayoutUnit RenderViewScion::pageOrViewLogicalHeight() const

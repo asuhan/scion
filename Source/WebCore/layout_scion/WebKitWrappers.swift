@@ -655,6 +655,19 @@ func RenderViewScion_printing(_ viewRaw: UnsafeRawPointer) -> Bool {
   return view.printing()
 }
 
+@_cdecl("RenderViewScion_updateHitTestResult")
+func RenderViewScion_updateHitTestResult(
+  _ viewRaw: UnsafeMutableRawPointer, _ resultRaw: UnsafeMutablePointer<HitTestResultRaw>,
+  _ pointRaw: LayoutPointRaw
+) {
+  let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
+  var result = convertHitTestResult(resultRaw.pointee)
+  view.updateHitTestResult(result: &result, point: convertLayoutPointRaw(pointRaw))
+  resultRaw.pointee.innerNode = result.innerNode()?.p
+  resultRaw.pointee.innerNonSharedNode = result.innerNonSharedNode()?.p
+  resultRaw.pointee.localPoint = convertLayoutPoint(result.localPoint)
+}
+
 @_cdecl("RenderViewScion_pageOrViewLogicalHeight")
 func RenderViewScion_pageOrViewLogicalHeight(_ viewRaw: UnsafeRawPointer) -> Int32 {
   let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()

@@ -1484,6 +1484,8 @@ public:
 
     bool printing() const;
 
+    void updateHitTestResult(HitTestResult&, const LayoutPoint&);
+
     LayoutUnit pageOrViewLogicalHeight() const;
 
     bool requiresLayer() const;

@@ -1055,7 +1055,7 @@ Node* RenderView::nodeForHitTest() const
 
 void RenderView::updateHitTestResult(HitTestResult& result, const LayoutPoint& point)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->updateHitTestResult(result, point); }
     if (result.innerNode())
         return;
 

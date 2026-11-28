@@ -1084,6 +1084,31 @@ class RenderViewWrapper: RenderBlockFlowWrapper {
     return document().documentElement()
   }
 
+  override func updateHitTestResult(result: inout HitTestResultWrapper, point: LayoutPointWrapper) {
+    assert(isNativeImpl())
+    if result.innerNode() != nil {
+      return
+    }
+
+    if let multiColumnFlow = multiColumnFlowForBlockFlow(),
+      let firstMultiColumnSet = multiColumnFlow.firstMultiColumnSet()
+    {
+      return firstMultiColumnSet.updateHitTestResult(result: &result, point: point)
+    }
+
+    if let node = nodeForHitTest() {
+      result.setInnerNode(node)
+      if result.innerNonSharedNode() == nil {
+        result.setInnerNonSharedNode(node)
+      }
+
+      var adjustedPoint = point
+      offsetForContents(&adjustedPoint)
+
+      result.setLocalPoint(adjustedPoint)
+    }
+  }
+
   func updateInitialContainingBlockSize() {
     assert(isNativeImpl())
     // Initial containing block has no margin/padding/border.

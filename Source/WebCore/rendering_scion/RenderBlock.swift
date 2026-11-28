@@ -2717,7 +2717,7 @@ class RenderBlockWrapper: RenderBoxWrapper {
   }
 
   // Adjust from painting offsets to the local coords of this renderer
-  private func offsetForContents(_ offset: inout LayoutPointWrapper) {
+  func offsetForContents(_ offset: inout LayoutPointWrapper) {
     assert(isNativeImpl())
     offset = flipForWritingMode(position: offset)
     offset += toLayoutSize(point: LayoutPointWrapper(point: scrollPosition()))
