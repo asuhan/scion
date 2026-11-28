@@ -159,6 +159,10 @@ public:
     {
     }
 
+    // Destroyed with the C++ renderer, where upstream revokes weak pointers to it; tells the Swift
+    // renderer, whose references to other renderers are strong.
+    ~RenderObjectScion();
+
     bool isRenderMultiColumnSet() const;
 
     bool isRenderFragmentContainer() const;

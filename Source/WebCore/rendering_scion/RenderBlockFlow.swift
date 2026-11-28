@@ -126,7 +126,15 @@ class RenderBlockFlowRareData {
   var lineBreakToAvoidWidow: Int32
   var alignContentShift = LayoutUnit()  // Caches negative shifts for overflow calculation.
 
-  var multiColumnFlow: RenderMultiColumnFlowWrapper? = nil
+  // A SingleThreadWeakPtr upstream, which goes null when the flow is deleted.
+  var multiColumnFlow: RenderMultiColumnFlowWrapper? {
+    get {
+      guard let flow = m_multiColumnFlow, !flow.wasDeleted() else { return nil }
+      return flow
+    }
+    set { m_multiColumnFlow = newValue }
+  }
+  private var m_multiColumnFlow: RenderMultiColumnFlowWrapper? = nil
 
   var didBreakAtLineToAvoidWidow = false
 }

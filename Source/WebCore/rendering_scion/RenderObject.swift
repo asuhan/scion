@@ -1160,6 +1160,19 @@ class RenderObjectWrapper: CachedImageClientWrapper {
     return m_stateBitfields.hasFlag(.BeingDestroyed)
   }
 
+  // Whether the C++ renderer is gone. Upstream, weak pointers to the renderer go null at that
+  // point; Swift references to renderers are strong, so the fields that are weak pointers upstream
+  // check this instead.
+  func wasDeleted() -> Bool {
+    assert(isNativeImpl())
+    return m_wasDeleted
+  }
+
+  func setWasDeleted() {
+    assert(isNativeImpl())
+    m_wasDeleted = true
+  }
+
   func everHadLayout() -> Bool {
     if !isNativeImpl() { return wk_interop.RenderObject_everHadLayout(id()) }
     return m_stateBitfields.hasFlag(.EverHadLayout)
@@ -4092,6 +4105,8 @@ class RenderObjectWrapper: CachedImageClientWrapper {
   func getWk() -> UnsafeMutableRawPointer { fatalError("Not reached") }
 
   private var m_layoutBox: BoxWrapper? = nil
+
+  private var m_wasDeleted = false
 
   typealias RareDataMap = [ObjectIdentifier: RenderObjectRareData]
 
