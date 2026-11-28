@@ -505,6 +505,11 @@ extern "C" WEBCORE_EXPORT bool RenderObject_isRenderView(const void* p)
     return static_cast<const WebCore::RenderObject*>(p)->isRenderView();
 }
 
+extern "C" WEBCORE_EXPORT void* RenderObject_scion(const void* p)
+{
+    return static_cast<const WebCore::RenderObject*>(p)->scion();
+}
+
 extern "C" WEBCORE_EXPORT bool RenderObject_isInline(const void* p)
 {
     return static_cast<const WebCore::RenderObject*>(p)->isInline();
@@ -1057,6 +1062,11 @@ RenderObject::~RenderObject()
 void RenderObject::setScionHandle(void* handle)
 {
     m_scion = std::make_unique<RenderObjectScion>(handle);
+}
+
+void* RenderObject::scion() const
+{
+    return m_scion ? m_scion->handle() : nullptr;
 }
 
 Layout::Box* RenderObject::layoutBox()

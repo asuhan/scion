@@ -2516,81 +2516,10 @@ func RenderObjectScion_containerForRepaint(_ objectRaw: UnsafeRawPointer)
 func createRenderObjectWrapperOrNative(_ raw: UnsafeMutableRawPointer)
   -> RenderObjectWrapper
 {
-  if wk_interop.RenderObject_isRenderView(raw), let viewRaw = wk_interop.RenderView_scion(raw) {
-    return Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderBlockFlow(raw),
-    let blockFlowRaw = wk_interop.RenderBlockFlow_scion(raw)
-  {
-    return Unmanaged<RenderBlockFlowWrapper>.fromOpaque(blockFlowRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderInline(raw),
-    let renderInlineRaw = wk_interop.RenderInline_scion(raw)
-  {
-    return Unmanaged<RenderInlineWrapper>.fromOpaque(renderInlineRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderLineBreak(raw),
-    let renderLineBreakRaw = wk_interop.RenderLineBreak_scion(raw)
-  {
-    return Unmanaged<RenderLineBreakWrapper>.fromOpaque(renderLineBreakRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderText(raw), let renderTextRaw = wk_interop.RenderText_scion(raw)
-  {
-    return Unmanaged<RenderTextWrapper>.fromOpaque(renderTextRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderIFrame(raw),
-    let iframeRaw = wk_interop.RenderElement_scion(raw)
-  {
-    return Unmanaged<RenderIFrameWrapper>.fromOpaque(iframeRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isLegacyRenderSVGRoot(raw),
-    let rootRaw = wk_interop.RenderElement_scion(raw)
-  {
-    return Unmanaged<LegacyRenderSVGRootWrapper>.fromOpaque(rootRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderHTMLCanvas(raw),
-    let canvasRaw = wk_interop.RenderElement_scion(raw)
-  {
-    return Unmanaged<RenderHTMLCanvasWrapper>.fromOpaque(canvasRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderTable(raw),
-    let tableRaw = wk_interop.RenderElement_scion(raw)
-  {
-    return Unmanaged<RenderTableWrapper>.fromOpaque(tableRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderTableSection(raw),
-    let sectionRaw = wk_interop.RenderElement_scion(raw)
-  {
-    return Unmanaged<RenderTableSectionWrapper>.fromOpaque(sectionRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderTableRow(raw),
-    let rowRaw = wk_interop.RenderElement_scion(raw)
-  {
-    return Unmanaged<RenderTableRowWrapper>.fromOpaque(rowRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderTableCol(raw),
-    let colRaw = wk_interop.RenderElement_scion(raw)
-  {
-    return Unmanaged<RenderTableColWrapper>.fromOpaque(colRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderListMarker(raw),
-    let markerRaw = wk_interop.RenderElement_scion(raw)
-  {
-    return Unmanaged<RenderListMarkerWrapper>.fromOpaque(markerRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderFlexibleBox(raw),
-    let flexibleBoxRaw = wk_interop.RenderElement_scion(raw)
-  {
-    return Unmanaged<RenderFlexibleBoxWrapper>.fromOpaque(flexibleBoxRaw).takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderMultiColumnSpannerPlaceholder(raw),
-    let placeholderRaw = wk_interop.RenderElement_scion(raw)
-  {
-    return Unmanaged<RenderMultiColumnSpannerPlaceholderWrapper>.fromOpaque(placeholderRaw)
-      .takeUnretainedValue()
-  }
-  if wk_interop.RenderObject_isRenderGrid(raw), let gridRaw = wk_interop.RenderElement_scion(raw) {
-    return Unmanaged<RenderGridWrapper>.fromOpaque(gridRaw).takeUnretainedValue()
+  // Every level of a native renderer's C++ peer shares one Swift handle, and the RenderObject
+  // level keeps it until the peer is fully destroyed, so this also works from base destructors.
+  if let handle = wk_interop.RenderObject_scion(raw) {
+    return Unmanaged<RenderObjectWrapper>.fromOpaque(handle).takeUnretainedValue()
   }
   return createRenderObjectWrapper(raw)
 }

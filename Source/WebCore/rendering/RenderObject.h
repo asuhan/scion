@@ -334,6 +334,7 @@ public:
     virtual ~RenderObject();
 
     void setScionHandle(void* handle);
+    void* scion() const;
 
     Type type() const
     {

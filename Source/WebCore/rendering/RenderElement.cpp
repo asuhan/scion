@@ -266,11 +266,6 @@ extern "C" WEBCORE_EXPORT void* RenderElement_lastChildSlow(const void* p)
     return static_cast<const WebCore::RenderObject*>(p)->lastChildSlow();
 }
 
-extern "C" WEBCORE_EXPORT void* RenderElement_scion(const void* p)
-{
-    return static_cast<const WebCore::RenderElement*>(p)->scion();
-}
-
 namespace WebCore {
 
 WTF_MAKE_TZONE_OR_ISO_ALLOCATED_IMPL(RenderElement);
