@@ -1191,6 +1191,12 @@ bool RenderObject::beingDestroyed() const
     return m_stateBitfields.hasFlag(StateFlag::BeingDestroyed);
 }
 
+bool RenderObject::hasRareData() const
+{
+    if (m_scion) { return m_scion->hasRareData(); }
+    return m_stateBitfields.hasFlag(StateFlag::HasRareData);
+}
+
 bool RenderObject::isAnonymousForPercentageResolution() const
 {
     if (m_scion) { return m_scion->isAnonymousForPercentageResolution(); }

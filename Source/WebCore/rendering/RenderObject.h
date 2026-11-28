@@ -1494,11 +1494,7 @@ private:
         m_stateBitfields.setFlag(StateFlag::WasSkippedDuringLastLayoutDueToContentVisibility, b);
     }
 
-    bool hasRareData() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return m_stateBitfields.hasFlag(StateFlag::HasRareData);
-    }
+    bool hasRareData() const;
 
 #if ASSERT_ENABLED
     void setNeedsLayoutIsForbidden(bool flag) const;

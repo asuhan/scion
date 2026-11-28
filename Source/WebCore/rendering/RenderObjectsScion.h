@@ -304,6 +304,7 @@ public:
     bool isHR() const;
 
     bool beingDestroyed() const;
+    bool hasRareData() const;
 
     bool isAnonymousForPercentageResolution() const;
 

@@ -1656,6 +1656,12 @@ func RenderObjectScion_beingDestroyed(_ objectRaw: UnsafeRawPointer) -> Bool {
   return object.beingDestroyed()
 }
 
+@_cdecl("RenderObjectScion_hasRareData")
+func RenderObjectScion_hasRareData(_ objectRaw: UnsafeRawPointer) -> Bool {
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.hasRareData()
+}
+
 @_cdecl("RenderObjectScion_isAnonymousForPercentageResolution")
 func RenderObjectScion_isAnonymousForPercentageResolution(_ objectRaw: UnsafeRawPointer) -> Bool {
   let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()

@@ -199,6 +199,8 @@ extern "C" bool RenderObjectScion_isHR(const void*);
 
 extern "C" bool RenderObjectScion_beingDestroyed(const void*);
 
+extern "C" bool RenderObjectScion_hasRareData(const void*);
+
 extern "C" bool RenderObjectScion_isAnonymousForPercentageResolution(const void*);
 
 extern "C" bool RenderObjectScion_isRenderTextOrLineBreak(const void*);
@@ -1803,6 +1805,8 @@ bool RenderObjectScion::isBody() const { return RenderObjectScion_isBody(m_handl
 bool RenderObjectScion::isHR() const { return RenderObjectScion_isHR(m_handle); }
 
 bool RenderObjectScion::beingDestroyed() const { return RenderObjectScion_beingDestroyed(m_handle); }
+
+bool RenderObjectScion::hasRareData() const { return RenderObjectScion_hasRareData(m_handle); }
 
 bool RenderObjectScion::isAnonymousForPercentageResolution() const { return RenderObjectScion_isAnonymousForPercentageResolution(m_handle); }
 
