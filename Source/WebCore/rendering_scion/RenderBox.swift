@@ -2134,8 +2134,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     if gOverridingContainingBlockContentLogicalWidthMap == nil {
       return nil
     }
-    // TODO(asuhan): implement find in WeakHashMap and use it here
-    return gOverridingContainingBlockContentLogicalWidthMap!.get(self, nil)
+    return gOverridingContainingBlockContentLogicalWidthMap!.find(self)
   }
 
   func overridingContainingBlockContentLogicalHeight() -> ContainingBlockOverrideValue? {
@@ -2143,8 +2142,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     if gOverridingContainingBlockContentLogicalHeightMap == nil {
       return nil
     }
-    // TODO(asuhan): implement find in WeakHashMap and use it here
-    return gOverridingContainingBlockContentLogicalHeightMap!.get(self, nil)
+    return gOverridingContainingBlockContentLogicalHeightMap!.find(self)
   }
 
   func setOverridingContainingBlockContentLogicalWidth(logicalWidth: ContainingBlockOverrideValue) {
