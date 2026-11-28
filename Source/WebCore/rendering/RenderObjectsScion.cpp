@@ -1323,6 +1323,8 @@ extern "C" LayoutPointRaw RenderBoxScion_flipForWritingModeForChild(const void*,
 
 extern "C" LayoutRectRaw RenderBoxScion_flipForWritingMode(const void*, LayoutRectRaw);
 
+extern "C" LayoutPointRaw RenderBoxScion_flipForWritingModePoint(const void*, LayoutPointRaw);
+
 extern "C" LayoutPointRaw RenderBoxScion_topLeftLocation(const void*);
 
 extern "C" LayoutSizeRaw RenderBoxScion_topLeftLocationOffset(const void*);
@@ -4839,6 +4841,11 @@ LayoutPoint RenderBoxScion::flipForWritingModeForChild(const RenderBox& child, c
 void RenderBoxScion::flipForWritingMode(LayoutRect& rect) const
 {
     rect = convertLayoutRectRaw(RenderBoxScion_flipForWritingMode(m_handle, convertLayoutRect(rect)));
+}
+
+LayoutPoint RenderBoxScion::flipForWritingMode(const LayoutPoint& position) const
+{
+    return convertLayoutPoint(RenderBoxScion_flipForWritingModePoint(m_handle, convertLayoutPoint(position)));
 }
 
 LayoutPoint RenderBoxScion::topLeftLocation() const

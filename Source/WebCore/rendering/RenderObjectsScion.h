@@ -1179,6 +1179,7 @@ public:
     LayoutPoint flipForWritingModeForChild(const RenderBox& child, const LayoutPoint&) const;
 
     void flipForWritingMode(LayoutRect& rect) const;
+    LayoutPoint flipForWritingMode(const LayoutPoint&) const;
 
     LayoutPoint topLeftLocation() const;
 

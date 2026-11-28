@@ -7083,6 +7083,14 @@ func RenderBoxScion_flipForWritingMode(_ boxRaw: UnsafeRawPointer, _ rectRaw: La
   return convertLayoutRect(rect)
 }
 
+@_cdecl("RenderBoxScion_flipForWritingModePoint")
+func RenderBoxScion_flipForWritingModePoint(_ boxRaw: UnsafeRawPointer, _ point: LayoutPointRaw)
+  -> LayoutPointRaw
+{
+  let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  return convertLayoutPoint(box.flipForWritingMode(position: convertLayoutPointRaw(point)))
+}
+
 @_cdecl("RenderBoxScion_topLeftLocation")
 func RenderBoxScion_topLeftLocation(_ boxRaw: UnsafeRawPointer) -> LayoutPointRaw {
   let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
