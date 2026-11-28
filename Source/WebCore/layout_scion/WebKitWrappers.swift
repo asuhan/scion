@@ -5703,6 +5703,15 @@ func RenderBoxModelObjectScion_continuation(_ boxModelObjectRaw: UnsafeMutableRa
   return wkRenderObject(boxModelObject.continuation())
 }
 
+@_cdecl("RenderBoxModelObjectScion_continuationForHandle")
+func RenderBoxModelObjectScion_continuationForHandle(_ boxModelObjectRaw: UnsafeRawPointer)
+  -> UnsafeMutableRawPointer?
+{
+  let boxModelObject = Unmanaged<RenderBoxModelObjectWrapper>.fromOpaque(boxModelObjectRaw)
+    .takeUnretainedValue()
+  return wkRenderObject(boxModelObject.continuation())
+}
+
 @_cdecl("RenderBoxModelObjectScion_inlineContinuation")
 func RenderBoxModelObjectScion_inlineContinuation(_ boxModelObjectRaw: UnsafeMutableRawPointer)
   -> UnsafeMutableRawPointer?

@@ -993,6 +993,7 @@ LayoutUnit RenderBoxModelObject::containingBlockLogicalWidthForContent() const
 
 RenderBoxModelObject* RenderBoxModelObject::continuation() const
 {
+    if (m_scion) { return m_scion->continuation(); }
     if (Document::s_useScionRendering >= 2)
         return static_cast<RenderBoxModelObject*>(RenderBoxModelObjectScion_continuation(const_cast<RenderBoxModelObject*>(this)));
     if (!hasContinuationChainNode())

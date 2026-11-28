@@ -947,6 +947,10 @@ extern "C" int32_t RenderBoxModelObjectScion_borderAfter(const void*);
 extern "C" int32_t RenderBoxModelObjectScion_borderStart(const void*);
 extern "C" int32_t RenderBoxModelObjectScion_borderEnd(const void*);
 extern "C" void* RenderBoxModelObjectScion_firstLetterRemainingText(const void*);
+
+// Takes the Swift handle, unlike RenderBoxModelObjectScion_continuation, which maps a C++ renderer
+// by its dynamic type and so cannot be called from a base class destructor.
+extern "C" void* RenderBoxModelObjectScion_continuationForHandle(const void*);
 extern "C" void RenderFragmentedFlowScion_logicalWidthChangedInFragmentsForBlock(const void*, void*, bool*);
 extern "C" void RenderBoxScion_removeFloatingOrPositionedChildFromBlockLists(void*);
 extern "C" int32_t RenderFragmentedFlowScion_offsetFromLogicalTopOfFirstFragment(const void*, void*);
@@ -3659,6 +3663,11 @@ LayoutUnit RenderBoxModelObjectScion::borderEnd() const
 RenderTextFragment* RenderBoxModelObjectScion::firstLetterRemainingText() const
 {
     return static_cast<RenderTextFragment*>(RenderBoxModelObjectScion_firstLetterRemainingText(m_handle));
+}
+
+RenderBoxModelObject* RenderBoxModelObjectScion::continuation() const
+{
+    return static_cast<RenderBoxModelObject*>(RenderBoxModelObjectScion_continuationForHandle(m_handle));
 }
 
 void RenderFragmentedFlowScion::logicalWidthChangedInFragmentsForBlock(const RenderBlock& block, bool& relayoutChildren) const

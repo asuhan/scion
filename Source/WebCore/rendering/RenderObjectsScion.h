@@ -914,6 +914,8 @@ public:
 
     RenderTextFragment* firstLetterRemainingText() const;
 
+    RenderBoxModelObject* continuation() const;
+
     LayoutUnit borderEnd() const;
 
     LayoutUnit borderStart() const;
