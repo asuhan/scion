@@ -60,7 +60,7 @@ private func findNextLayer(
   // Step 4: If |checkParent| is set, climb up to our parent and check its siblings that
   // follow us to see if we can locate a layer.
   if checkParent && currRenderer.parent() != nil {
-    return findNextLayer(currRenderer.checkedParent()!, parentLayer, currRenderer, true)
+    return findNextLayer(currRenderer.parent()!, parentLayer, currRenderer, true)
   }
 
   return nil
@@ -89,7 +89,7 @@ private func layerNextSiblingRespectingTopLayer(
     return nil
   }
 
-  return findNextLayer(renderer.checkedParent()!, parentLayer, renderer)
+  return findNextLayer(renderer.parent()!, parentLayer, renderer)
 }
 
 private func addLayers(
@@ -2184,7 +2184,7 @@ class RenderElementWrapper: RenderObjectWrapper {
 
       if visibilityChanged || inertChanged {
         if let cache = document().existingAXObjectCache() {
-          cache.childrenChanged(renderer: checkedParent()!, changedChild: self)
+          cache.childrenChanged(renderer: parent()!, changedChild: self)
         }
       }
 

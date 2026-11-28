@@ -512,11 +512,6 @@ class RenderObjectWrapper: CachedImageClientWrapper {
     return m_parent
   }
 
-  func checkedParent() -> RenderElementWrapper? {
-    assert(isNativeImpl())
-    return parent()  // TODO(asuhan): just remove this wrapper, not needed in Swift
-  }
-
   func isDescendantOf(ancestor: RenderObjectWrapper?) -> Bool {
     if !isNativeImpl() {
       return wk_interop.RenderObject_isDescendantOf(id(), wkRenderObject(ancestor))
@@ -3554,7 +3549,7 @@ class RenderObjectWrapper: CachedImageClientWrapper {
     assert(isNativeImpl())
     // FIXME: We should ASSERT(isRooted()) here but generated content makes some out-of-order insertion.
     if !isFloating() && parent()!.isSVGRenderer() && parent()!.childrenInline() {
-      checkedParent()!.dirtyLineFromChangedChild()
+      parent()!.dirtyLineFromChangedChild()
     }
   }
 
@@ -3562,7 +3557,7 @@ class RenderObjectWrapper: CachedImageClientWrapper {
     assert(isNativeImpl())
     // FIXME: We should ASSERT(isRooted()) but we have some out-of-order removals which would need to be fixed first.
     // Update cached boundaries in SVG renderers, if a child is removed.
-    checkedParent()!.invalidateCachedBoundaries()
+    parent()!.invalidateCachedBoundaries()
   }
 
   func resetFragmentedFlowStateOnRemoval() {
