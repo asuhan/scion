@@ -1083,7 +1083,9 @@ const Layout::Box* RenderObject::layoutBox() const
 
 CheckedRef<RenderView> RenderObject::checkedView() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    // Not through the Swift view: ~RenderObject calls this on the render view itself, after its
+    // Swift handle is gone. The document keeps its C++ render view until destruction completes.
+    if (m_scion) { return *document().renderView(); }
     return view();
 }
 
