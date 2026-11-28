@@ -362,6 +362,10 @@ RenderBlock::RenderBlock(Type type, Document& document, RenderStyle&& style, Opt
 
 RenderBlock::~RenderBlock()
 {
+    // A Scion block keeps its rare data on the Swift side, which removes it in deinit.
+    if (m_scion)
+        return;
+
     // Blocks can be added to gRareDataMap during willBeDestroyed(), so this code can't move there.
     if (renderBlockHasRareData())
         gRareDataMap->remove(this);
