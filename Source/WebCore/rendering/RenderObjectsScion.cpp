@@ -1565,12 +1565,6 @@ extern "C" void* RenderViewScion_rendererForRootBackground(const void*);
 
 extern "C" struct IntRectRaw RenderViewScion_printRect(const void*);
 
-extern "C" void RenderViewScion_setIsInWindow(bool, void*);
-
-extern "C" void* RenderViewScion_compositor(const void*);
-
-extern "C" bool RenderViewScion_usesCompositing(const void*);
-
 extern "C" IntRectRaw RenderViewScion_unscaledDocumentRect(const void*);
 
 extern "C" struct LayoutRectRaw RenderViewScion_unextendedBackgroundRect(const void*);
@@ -5539,21 +5533,6 @@ const IntRect& RenderViewScion::printRect() const
     const auto r = RenderViewScion_printRect(m_handle);
     m_printRect = { { r.location.x, r.location.y }, { r.size.width, r.size.height } };
     return m_printRect;
-}
-
-void RenderViewScion::setIsInWindow(bool isInWindow)
-{
-    RenderViewScion_setIsInWindow(isInWindow, m_handle);
-}
-
-RenderLayerCompositor& RenderViewScion::compositor()
-{
-    return *static_cast<RenderLayerCompositor*>(RenderViewScion_compositor(m_handle));
-}
-
-bool RenderViewScion::usesCompositing() const
-{
-    return RenderViewScion_usesCompositing(m_handle);
 }
 
 IntRect RenderViewScion::unscaledDocumentRect() const

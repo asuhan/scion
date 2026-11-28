@@ -88,6 +88,16 @@ extern "C" WEBCORE_EXPORT void* RenderView_scion(const void* p)
     return static_cast<const WebCore::RenderView*>(p)->scion();
 }
 
+extern "C" WEBCORE_EXPORT void* RenderView_compositor(void* p)
+{
+    return &static_cast<WebCore::RenderView*>(p)->compositor();
+}
+
+extern "C" WEBCORE_EXPORT bool RenderView_usesCompositing(const void* p)
+{
+    return static_cast<const WebCore::RenderView*>(p)->usesCompositing();
+}
+
 extern "C" WEBCORE_EXPORT void* LayoutState_createForView(const void* document_raw, const void* root_container_raw)
 {
     const auto& document = *static_cast<const WebCore::Document*>(document_raw);
@@ -1102,13 +1112,11 @@ void RenderView::setBestTruncatedAt(int y, RenderBoxModelObject* forRenderer, bo
 
 bool RenderView::usesCompositing() const
 {
-    if (m_scion) { return m_scion->usesCompositing(); }
     return m_compositor && m_compositor->usesCompositing();
 }
 
 RenderLayerCompositor& RenderView::compositor()
 {
-    if (m_scion) { return m_scion->compositor(); }
     if (!m_compositor)
         m_compositor = makeUnique<RenderLayerCompositor>(*this);
 
@@ -1123,10 +1131,6 @@ const IntRect& RenderView::printRect() const
 
 void RenderView::setIsInWindow(bool isInWindow)
 {
-    if (m_scion) {
-        m_scion->setIsInWindow(isInWindow);
-        return;
-    }
     if (m_compositor)
         m_compositor->setIsInWindow(isInWindow);
 }

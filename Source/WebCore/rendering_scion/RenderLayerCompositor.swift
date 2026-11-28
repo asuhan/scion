@@ -485,15 +485,12 @@ final class RenderLayerCompositorWrapper: GraphicsLayerClientWrapper {
     var overflowScrollLayers: ArraySlice<RenderLayerWrapper>
   }
 
-  init(_ renderView: RenderViewWrapper) {
-    assert(renderView.isNativeImpl())
-    pInterop = wk_interop.RenderLayerCompositor_create(renderView.getWk())
+  init(p: UnsafeMutableRawPointer) {
+    pInterop = p
     self.m_renderView = nil
     self.m_updateCompositingLayersTimer = Timer()
     self.scrollingNodeToLayerMap = [:]
   }
-
-  deinit { wk_interop.RenderLayerCompositor_destroy(interop()) }
 
   func hasAcceleratedCompositing() -> Bool {
     if !isNativeImpl() {

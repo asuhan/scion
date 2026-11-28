@@ -639,16 +639,13 @@ class RenderViewWrapper: RenderBlockFlowWrapper {
     return m_legacyPrinting.m_printRect
   }
 
-  func setIsInWindow(_ isInWindow: Bool) {
-    assert(isNativeImpl())
-    m_compositor?.setIsInWindow(isInWindow)
-  }
-
+  // The compositor is C++ and owned by the C++ peer, as upstream's RenderView owns it, so that
+  // it goes away with the peer.
+  // TODO(asuhan): switch to Scion compositor
   func compositor() -> RenderLayerCompositorWrapper {
     assert(isNativeImpl())
     if m_compositor == nil {
-      // TODO(asuhan): switch to Scion compositor
-      m_compositor = RenderLayerCompositorWrapper(self)
+      m_compositor = RenderLayerCompositorWrapper(p: wk_interop.RenderView_compositor(getWk())!)
     }
 
     return m_compositor!
@@ -656,7 +653,7 @@ class RenderViewWrapper: RenderBlockFlowWrapper {
 
   func usesCompositing() -> Bool {
     assert(isNativeImpl())
-    return m_compositor?.usesCompositing() ?? false
+    return wk_interop.RenderView_usesCompositing(getWk())
   }
 
   func unscaledDocumentRect() -> IntRect {

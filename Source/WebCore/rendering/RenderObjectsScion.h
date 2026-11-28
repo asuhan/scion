@@ -1545,12 +1545,6 @@ public:
 
     const IntRect& printRect() const;
 
-    void setIsInWindow(bool);
-
-    RenderLayerCompositor& compositor();
-
-    bool usesCompositing() const;
-
     IntRect unscaledDocumentRect() const;
 
     LayoutRect unextendedBackgroundRect() const;

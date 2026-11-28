@@ -857,24 +857,6 @@ func RenderViewScion_printRect(_ viewRaw: UnsafeRawPointer) -> IntRectRaw {
     size: IntSizeRaw(width: r.size.width, height: r.size.height))
 }
 
-@_cdecl("RenderViewScion_setIsInWindow")
-func RenderViewScion_setIsInWindow(_ isInWindow: Bool, _ viewRaw: UnsafeMutableRawPointer) {
-  let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
-  view.setIsInWindow(isInWindow)
-}
-
-@_cdecl("RenderViewScion_compositor")
-func RenderViewScion_compositor(_ viewRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer {
-  let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
-  return view.compositor().interop()
-}
-
-@_cdecl("RenderViewScion_usesCompositing")
-func RenderViewScion_usesCompositing(_ viewRaw: UnsafeRawPointer) -> Bool {
-  let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
-  return view.usesCompositing()
-}
-
 @_cdecl("RenderViewScion_unscaledDocumentRect")
 func RenderViewScion_unscaledDocumentRect(_ viewRaw: UnsafeRawPointer) -> IntRectRaw {
   let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
