@@ -407,8 +407,15 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
     case DisplayType::Contents:
         return nullptr;
     case DisplayType::Inline:
-        if (rendererTypeOverride.contains(ConstructBlockLevelRendererFor::Inline))
+        if (rendererTypeOverride.contains(ConstructBlockLevelRendererFor::Inline)) {
+            if (Document::s_useScionRendering >= 2) {
+                auto clonedStyle = RenderStyle::clonePtr(style);
+                auto renderer = createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
+                renderer->setScionHandle(RenderBlockFlowScion_create(static_cast<uint8_t>(RenderObject::Type::BlockFlow), &element, clonedStyle.release(), 0));
+                return renderer;
+            }
             return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
+        }
         if (Document::s_useScionRendering >= 4) {
             auto clonedStyle = RenderStyle::clonePtr(style);
             auto renderer = createRenderer<RenderInline>(RenderObject::Type::Inline, element, WTFMove(style));
@@ -427,8 +434,15 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
         }
         return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
     case DisplayType::ListItem:
-        if (rendererTypeOverride.contains(ConstructBlockLevelRendererFor::ListItem))
+        if (rendererTypeOverride.contains(ConstructBlockLevelRendererFor::ListItem)) {
+            if (Document::s_useScionRendering >= 2) {
+                auto clonedStyle = RenderStyle::clonePtr(style);
+                auto renderer = createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
+                renderer->setScionHandle(RenderBlockFlowScion_create(static_cast<uint8_t>(RenderObject::Type::BlockFlow), &element, clonedStyle.release(), 0));
+                return renderer;
+            }
             return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
+        }
         if (Document::s_useScionRendering >= 13) {
             auto clonedStyle = RenderStyle::clonePtr(style);
             auto renderer = createRenderer<RenderListItem>(element, WTFMove(style));
@@ -491,8 +505,15 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
         return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
 
     default: {
-        if (style.isDisplayTableOrTablePart() && rendererTypeOverride.contains(ConstructBlockLevelRendererFor::TableOrTablePart))
+        if (style.isDisplayTableOrTablePart() && rendererTypeOverride.contains(ConstructBlockLevelRendererFor::TableOrTablePart)) {
+            if (Document::s_useScionRendering >= 2) {
+                auto clonedStyle = RenderStyle::clonePtr(style);
+                auto renderer = createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
+                renderer->setScionHandle(RenderBlockFlowScion_create(static_cast<uint8_t>(RenderObject::Type::BlockFlow), &element, clonedStyle.release(), 0));
+                return renderer;
+            }
             return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
+        }
 
         switch (style.display()) {
         case DisplayType::Table:
