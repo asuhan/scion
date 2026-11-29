@@ -5,6 +5,7 @@ target_sources(layout_scion PRIVATE
     HTMLBRElement.swift
     HTMLButtonElement.swift
     HTMLCanvasElement.swift
+    HTMLDetailsElement.swift
     HTMLDivElement.swift
     HTMLElement.swift
     HTMLFormControlElement.swift

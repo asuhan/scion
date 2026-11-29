@@ -43,6 +43,11 @@
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
+extern "C" WEBCORE_EXPORT const void* HTMLDetailsElement_openAttributeWithoutSynchronization(const void* raw)
+{
+    return new WTF::AtomString(static_cast<const WebCore::HTMLDetailsElement*>(raw)->attributeWithoutSynchronization(WebCore::HTMLNames::openAttr));
+}
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_OR_ISO_ALLOCATED_IMPL(HTMLDetailsElement);

@@ -2912,6 +2912,7 @@ bool Element_hasEquivalentAttributes(const void*, void*);
 const void* Element_localName(const void*);
 const void* Element_roleAttributeWithoutSynchronization(const void*);
 const void* Element_typeAttributeWithoutSynchronization(const void*);
+const void* HTMLDetailsElement_openAttributeWithoutSynchronization(const void*);
 bool Node_connectedInSameTreeScope(const void*, const void*);
 void* ComposedTreeIterator_firstChildInComposedTreeIgnoringUserAgentShadow(void*);
 bool ImageOverlay_hasOverlay(const void*);
