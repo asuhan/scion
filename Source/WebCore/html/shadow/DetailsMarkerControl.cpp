@@ -35,6 +35,7 @@
 #include "HTMLNames.h"
 #include "HTMLSummaryElement.h"
 #include "RenderDetailsMarker.h"
+#include "RenderObjectsScion.h"
 #include "UserAgentParts.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -56,6 +57,12 @@ DetailsMarkerControl::DetailsMarkerControl(Document& document)
 
 RenderPtr<RenderElement> DetailsMarkerControl::createElementRenderer(RenderStyle&& style, const RenderTreePosition&)
 {
+    if (Document::s_useScionRendering >= 22) {
+        auto clonedStyle = RenderStyle::clonePtr(style);
+        auto renderer = createRenderer<RenderDetailsMarker>(*this, WTFMove(style));
+        renderer->setScionHandle(RenderDetailsMarkerScion_create(this, clonedStyle.release()));
+        return renderer;
+    }
     return createRenderer<RenderDetailsMarker>(*this, WTFMove(style));
 }
 

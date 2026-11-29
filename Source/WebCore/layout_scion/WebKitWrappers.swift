@@ -3842,6 +3842,16 @@ func RenderCounterScion_create(_ document: UnsafeMutableRawPointer) -> UnsafeMut
   return Unmanaged.passRetained(RenderCounter(document: Document(document))).toOpaque()
 }
 
+@_cdecl("RenderDetailsMarkerScion_create")
+func RenderDetailsMarkerScion_create(
+  _ element: UnsafeMutableRawPointer, _ styleRaw: UnsafeRawPointer
+) -> UnsafeMutableRawPointer {
+  let style = convert_render_style(p: styleRaw)
+  style.pOwner = true
+  let marker = RenderDetailsMarker(element: DetailsMarkerControlWrapper(p: element), style: style)
+  return Unmanaged.passRetained(marker).toOpaque()
+}
+
 @_cdecl("RenderQuoteScion_create")
 func RenderQuoteScion_create(
   _ document: UnsafeMutableRawPointer, _ styleRaw: UnsafeRawPointer, _ quoteRaw: UInt8
