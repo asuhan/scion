@@ -3543,15 +3543,15 @@ func createRenderObjectWrapper(_ p: UnsafeMutableRawPointer) -> RenderObjectWrap
     return RenderListItemWrapper(p: p)
   }
   if wk_interop.RenderObject_isRenderSVGText(p) {
-    assert(wk_interop.RenderBlockFlow_scion(p) == nil)
+    assert(wk_interop.RenderObject_scion(p) == nil)
     return RenderSVGTextWrapper(p: p)
   }
   if wk_interop.RenderObject_isRenderFragmentedFlow(p) {
-    assert(wk_interop.RenderBlockFlow_scion(p) == nil)
+    assert(wk_interop.RenderObject_scion(p) == nil)
     return RenderFragmentedFlowWrapper(p: p)
   }
   if wk_interop.RenderObject_isRenderBlockFlow(p) {
-    assert(wk_interop.RenderBlockFlow_scion(p) == nil)
+    assert(wk_interop.RenderObject_scion(p) == nil)
     return RenderBlockFlowWrapper(p: p)
   }
   if wk_interop.RenderObject_isRenderFlexibleBox(p) {
@@ -3570,14 +3570,14 @@ func createRenderObjectWrapper(_ p: UnsafeMutableRawPointer) -> RenderObjectWrap
     return RenderLineBreakWrapper(p: p)
   }
   if wk_interop.RenderObject_isRenderInline(p) {
-    assert(wk_interop.RenderInline_scion(p) == nil)
+    assert(wk_interop.RenderObject_scion(p) == nil)
     return RenderInlineWrapper(p: p)
   }
   if wk_interop.RenderObject_isRenderElement(p) {
     return RenderElementWrapper(p: p)
   }
   if wk_interop.RenderObject_isRenderText(p) {
-    assert(wk_interop.RenderText_scion(p) == nil)
+    assert(wk_interop.RenderObject_scion(p) == nil)
     return RenderTextWrapper(p: p)
   }
   return RenderObjectWrapper(p: p)

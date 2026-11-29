@@ -149,11 +149,6 @@ extern "C" WEBCORE_EXPORT void RenderText_resetMinMaxWidth(void* p)
     static_cast<WebCore::RenderText*>(p)->resetMinMaxWidth();
 }
 
-extern "C" WEBCORE_EXPORT void* RenderText_scion(const void* p)
-{
-    return static_cast<const WebCore::RenderText*>(p)->scion();
-}
-
 extern "C" WEBCORE_EXPORT uint32_t RenderText_countRenderedCharacterOffsetsUntil(const void* p, uint32_t offset)
 {
     return static_cast<const WebCore::RenderText*>(p)->countRenderedCharacterOffsetsUntil(offset);

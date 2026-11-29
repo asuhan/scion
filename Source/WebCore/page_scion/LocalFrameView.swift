@@ -32,7 +32,7 @@ class LocalFrameViewWrapper: FrameViewWrapper {
   func renderView() -> RenderViewWrapper? {
     guard let p = wk_interop.LocalFrameView_renderView(pInterop) else { return nil }
     assert(wk_interop.RenderObject_isRenderView(p))
-    return Unmanaged<RenderViewWrapper>.fromOpaque(wk_interop.RenderView_scion(p)!)
+    return Unmanaged<RenderViewWrapper>.fromOpaque(wk_interop.RenderObject_scion(p)!)
       .takeUnretainedValue()
   }
 

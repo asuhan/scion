@@ -502,11 +502,6 @@ class RenderObjectWrapper: CachedImageClientWrapper {
         // TODO(asuhan): implement this
         fatalError("Not implemented")
       }
-      if wk_interop.RenderObject_isRenderView(raw),
-        let viewRaw = wk_interop.RenderView_scion(raw)
-      {
-        return Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
-      }
       return createRenderObjectWrapperOrNative(raw) as! RenderElementWrapper?
     }
     return m_parent
@@ -1967,7 +1962,7 @@ class RenderObjectWrapper: CachedImageClientWrapper {
   func view() -> RenderViewWrapper {
     if !isNativeImpl() {
       let viewRaw = wk_interop.RenderObject_view(id())
-      guard let scionViewRaw = wk_interop.RenderView_scion(viewRaw) else {
+      guard let scionViewRaw = wk_interop.RenderObject_scion(viewRaw) else {
         return RenderViewWrapper(p: viewRaw!)
       }
       return Unmanaged<RenderViewWrapper>.fromOpaque(scionViewRaw).takeUnretainedValue()

@@ -83,11 +83,6 @@ extern "C" WEBCORE_EXPORT void* RenderView_layoutState(void* p)
     return &static_cast<WebCore::RenderView*>(p)->layoutState();
 }
 
-extern "C" WEBCORE_EXPORT void* RenderView_scion(const void* p)
-{
-    return static_cast<const WebCore::RenderView*>(p)->scion();
-}
-
 extern "C" WEBCORE_EXPORT void* RenderView_compositor(void* p)
 {
     return &static_cast<WebCore::RenderView*>(p)->compositor();

@@ -94,7 +94,7 @@ class Document: TreeScopeWrapper {
 
   func renderView() -> RenderViewWrapper? {
     guard let raw = wk_interop.Document_renderView(p) else { return nil }
-    guard let viewRaw = RenderView_scion(raw) else { return nil }
+    guard let viewRaw = RenderObject_scion(raw) else { return nil }
     return Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
   }
 

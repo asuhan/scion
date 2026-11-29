@@ -29,7 +29,7 @@ class TextWrapper: CharacterDataWrapper {
 
   override func renderer() -> RenderTextWrapper? {
     guard let raw = wk_interop.Text_renderer(p) else { return nil }
-    if let renderTextRaw = wk_interop.RenderText_scion(raw) {
+    if let renderTextRaw = wk_interop.RenderObject_scion(raw) {
       return Unmanaged<RenderTextWrapper>.fromOpaque(renderTextRaw).takeUnretainedValue()
     }
     return RenderTextWrapper(p: raw)
