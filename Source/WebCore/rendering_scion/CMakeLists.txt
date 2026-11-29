@@ -70,6 +70,7 @@ target_sources(layout_scion PRIVATE
     RegionContext.swift
     RenderDeprecatedFlexibleBox.swift
     RenderDescendantIterator.swift
+    RenderDetailsMarker.swift
     RenderLayerFilters.swift
     RenderElement.swift
     RenderEmbeddedObject.swift
