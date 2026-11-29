@@ -2831,6 +2831,7 @@ void Path_addRoundedRect(void*, struct FloatRoundedRectRaw, bool);
 void Path_addRoundedRectSameRadii(void*, struct FloatRectRaw, struct FloatSizeRaw, bool);
 void Path_addLayoutRoundedRect(void*, struct RoundedRectRaw);
 void Path_translate(void* p, struct FloatSizeRaw);
+void Path_transform(void* p, struct AffineTransformRaw);
 bool Path_isEmpty(const void*);
 bool Path_definitelySingleLine(const void*);
 float Path_length(const void*);

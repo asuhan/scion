@@ -111,8 +111,11 @@ class PathWrapper {
   }
 
   func transform(_ transform: AffineTransform) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    wk_interop.Path_transform(
+      p,
+      AffineTransformRaw(
+        a: transform.a(), b: transform.b(), c: transform.c(), d: transform.d(), e: transform.e(),
+        f: transform.f()))
   }
 
   func isEmpty() -> Bool { return wk_interop.Path_isEmpty(p) }

@@ -201,6 +201,20 @@ extern "C" WEBCORE_EXPORT void Path_translate(void* p, FloatSizeRaw delta)
     static_cast<WebCore::Path*>(p)->translate({ delta.width, delta.height });
 }
 
+struct AffineTransformRaw {
+    double a;
+    double b;
+    double c;
+    double d;
+    double e;
+    double f;
+};
+
+extern "C" WEBCORE_EXPORT void Path_transform(void* p, AffineTransformRaw t)
+{
+    static_cast<WebCore::Path*>(p)->transform(WebCore::AffineTransform(t.a, t.b, t.c, t.d, t.e, t.f));
+}
+
 extern "C" WEBCORE_EXPORT bool Path_isEmpty(const void* p)
 {
     return static_cast<const WebCore::Path*>(p)->isEmpty();
