@@ -224,8 +224,7 @@ final class RenderTableSectionWrapper: RenderBoxWrapper {
 
     let rSpan = cell.rowSpan()
     var cSpan = cell.colSpan()
-    let columns = table()!.columns()
-    let nCols = columns.count
+    let nCols = table()!.columns().count
     let insertionRow = row.rowIndex()
 
     // ### mozilla still seems to do the old HTML way, even for strict DTD
@@ -256,10 +255,11 @@ final class RenderTableSectionWrapper: RenderBoxWrapper {
         table()!.appendColumn(span: cSpan)
         currentSpan = cSpan
       } else {
-        if cSpan < columns[Int(cCol)].span {
+        // Upstream's columns is a reference to the table's columns, so it sees the split.
+        if cSpan < table()!.columns()[Int(cCol)].span {
           table()!.splitColumn(position: cCol, firstSpan: cSpan)
         }
-        currentSpan = columns[Int(cCol)].span
+        currentSpan = table()!.columns()[Int(cCol)].span
       }
       for r in 0..<rSpan {
         let c = cellAt(row: insertionRow + r, col: cCol)
@@ -594,9 +594,10 @@ final class RenderTableSectionWrapper: RenderBoxWrapper {
       cCol += 1
     }
     let pos = Int(pos)
-    for rowStruct in grid {
-      var r = rowStruct.row[...]
-      r.insert(CellStruct(), at: pos + 1)
+    // RowStruct is a value, so the row is changed in place, as upstream's Row& is.
+    for row in 0..<grid.count {
+      grid[row].row.insert(CellStruct(), at: pos + 1)
+      let r = grid[row].row
       if r[pos].hasCells() {
         r[pos + 1].cells.append(contentsOf: r[pos].cells)
         let cell = r[pos].primaryCell()!
