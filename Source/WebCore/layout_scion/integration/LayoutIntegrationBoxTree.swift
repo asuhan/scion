@@ -64,8 +64,7 @@ extension LayoutIntegration {
     }
 
     func updateContent(textRenderer: RenderTextWrapper) {
-      // TODO(asuhan): implement this
-      fatalError("Not implemented")
+      wk_interop.BoxTree_updateContent(wkRenderObject(textRenderer))
     }
 
     func insert(

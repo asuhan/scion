@@ -2293,6 +2293,7 @@ void BoxTree_buildTreeForInlineContent(void*);
 void BoxTree_insert(void*, const void*);
 void* BoxTree_remove(void*);
 void BoxTree_updateStyle(void*);
+void BoxTree_updateContent(const void*);
 void* InlineWalker_new(const void*);
 void InlineWalker_destroy(const void*);
 void* InlineWalker_current(void*);

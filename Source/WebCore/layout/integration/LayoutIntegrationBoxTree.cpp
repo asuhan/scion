@@ -132,6 +132,11 @@ extern "C" WEBCORE_EXPORT void BoxTree_updateStyle(void* renderer_raw)
     WebCore::LayoutIntegration::BoxTree::updateStyle(*static_cast<WebCore::RenderObject*>(renderer_raw));
 }
 
+extern "C" WEBCORE_EXPORT void BoxTree_updateContent(const void* text_renderer_raw)
+{
+    WebCore::LayoutIntegration::BoxTree::updateContent(*static_cast<const WebCore::RenderText*>(text_renderer_raw));
+}
+
 extern "C" WEBCORE_EXPORT void* InlineWalker_new(const void* root_raw)
 {
     auto& root = *static_cast<const WebCore::RenderBlockFlow*>(root_raw);

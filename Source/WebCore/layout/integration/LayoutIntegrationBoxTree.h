@@ -35,6 +35,7 @@ extern "C" WEBCORE_EXPORT const void* BoxTree_handleNullRootBox(void*);
 extern "C" WEBCORE_EXPORT void BoxTree_buildTreeForInlineContent(void*);
 extern "C" WEBCORE_EXPORT void BoxTree_insert(void*, const void*);
 extern "C" WEBCORE_EXPORT void BoxTree_updateStyle(void*);
+extern "C" WEBCORE_EXPORT void BoxTree_updateContent(const void*);
 
 namespace WebCore {
 namespace LayoutIntegration {
@@ -68,7 +69,7 @@ public:
     ~BoxTree();
 
     static void updateStyle(const RenderObject&);
-    void updateContent(const RenderText&);
+    static void updateContent(const RenderText&);
 
     const Layout::Box& insert(const RenderElement& parent, RenderObject& child, const RenderObject* beforeChild = nullptr);
     UniqueRef<Layout::Box> remove(const RenderElement& parent, RenderObject& child);
