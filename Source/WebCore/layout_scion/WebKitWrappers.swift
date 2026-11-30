@@ -7313,6 +7313,31 @@ func RenderBlockFlowScion_inlineLayout(_ blockFlowRaw: UnsafeMutableRawPointer)
   return nil
 }
 
+@_cdecl("RenderTextScion_positionForPointWithoutFragment")
+func RenderTextScion_positionForPointWithoutFragment(
+  _ textRaw: UnsafeMutableRawPointer, _ pointRaw: LayoutPointRaw, _ sourceRaw: Bool
+) -> PositionRaw {
+  let text = Unmanaged<RenderTextWrapper>.fromOpaque(textRaw).takeUnretainedValue()
+  return text.positionForPoint(convertLayoutPointRaw(pointRaw), sourceRaw ? .User : .Script).raw()
+}
+
+@_cdecl("RenderTextScion_positionForPoint")
+func RenderTextScion_positionForPoint(
+  _ textRaw: UnsafeMutableRawPointer, _ pointRaw: LayoutPointRaw, _ sourceRaw: Bool,
+  _ fragmentRaw: UnsafeMutableRawPointer?
+) -> VisiblePositionRaw {
+  let text = Unmanaged<RenderTextWrapper>.fromOpaque(textRaw).takeUnretainedValue()
+  var fragment: RenderFragmentContainerWrapper? = nil
+  if let fragmentRaw {
+    fragment = Unmanaged<RenderFragmentContainerWrapper>.fromOpaque(fragmentRaw)
+      .takeUnretainedValue()
+  }
+  return text.positionForPoint(
+    convertLayoutPointRaw(pointRaw), sourceRaw ? .User : .Script, fragment
+  )
+  .raw()
+}
+
 @_cdecl("RenderBlockFlowScion_positionForPointWithoutFragment")
 func RenderBlockFlowScion_positionForPointWithoutFragment(
   _ blockFlowRaw: UnsafeMutableRawPointer, _ pointRaw: LayoutPointRaw, _ sourceRaw: Bool

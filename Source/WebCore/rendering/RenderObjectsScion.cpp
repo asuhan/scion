@@ -485,6 +485,8 @@ extern "C" IntRectRaw RenderObjectScion_absoluteBoundingBoxRect(const void*, boo
 extern "C" void RenderObjectScion_absoluteQuads(const void*, void*, bool*);
 
 extern "C" void RenderTextScion_absoluteQuadsForRange(const void*, unsigned, unsigned, uint8_t, void*, bool*);
+extern "C" PositionRaw RenderTextScion_positionForPointWithoutFragment(void*, LayoutPointRaw, bool);
+extern "C" VisiblePositionRaw RenderTextScion_positionForPoint(void*, LayoutPointRaw, bool, void*);
 extern "C" LayoutRectRaw RenderTextScion_collectSelectionGeometriesForLineBoxes(const void*, const void*, bool, void*);
 
 extern "C" RepaintRectsRaw RenderObjectScion_rectsForRepaintingAfterLayout(const void*, void*, bool);
@@ -2259,6 +2261,17 @@ void RenderViewScion::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) co
 void RenderTextScion::absoluteQuads(Vector<FloatQuad>& quads, bool* wasFixed) const
 {
     RenderObjectScion_absoluteQuads(m_handle, &quads, wasFixed);
+}
+
+Position RenderTextScion::positionForPoint(const LayoutPoint& point, HitTestSource source)
+{
+    return positionFromRaw(RenderTextScion_positionForPointWithoutFragment(m_handle, { point.x().rawValue(), point.y().rawValue() }, static_cast<bool>(source)));
+}
+
+VisiblePosition RenderTextScion::positionForPoint(const LayoutPoint& point, HitTestSource source, const RenderFragmentContainer* fragment)
+{
+    auto raw = RenderTextScion_positionForPoint(m_handle, { point.x().rawValue(), point.y().rawValue() }, static_cast<bool>(source), fragment ? fragment->scion() : nullptr);
+    return { positionFromRaw(raw.deepPosition), static_cast<Affinity>(raw.affinity) };
 }
 
 Vector<FloatQuad> RenderTextScion::absoluteQuadsForRange(unsigned startOffset, unsigned endOffset, OptionSet<RenderObject::BoundingRectBehavior> behavior, bool* wasFixed) const

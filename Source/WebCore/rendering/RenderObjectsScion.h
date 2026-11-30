@@ -806,6 +806,9 @@ public:
 
     void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
+    Position positionForPoint(const LayoutPoint&, HitTestSource);
+    VisiblePosition positionForPoint(const LayoutPoint&, HitTestSource, const RenderFragmentContainer*);
+
     Vector<FloatQuad> absoluteQuadsForRange(unsigned startOffset, unsigned endOffset, OptionSet<RenderObject::BoundingRectBehavior>, bool* wasFixed) const;
 
     LayoutRect collectSelectionGeometriesForLineBoxes(const RenderLayerModelObject* repaintContainer, bool clipToVisibleContent, Vector<FloatQuad>*) const;
