@@ -719,7 +719,7 @@ struct InlineDisplayContentBuilder {
     }
     // Let's create empty inline boxes for ruby bases with annotation only.
     if rubyBaseLayoutBox!.firstChild() == nil
-      || (rubyBaseLayoutBox!.firstChild() === rubyBaseLayoutBox!.lastChild()
+      || (rubyBaseLayoutBox!.firstChild() == rubyBaseLayoutBox!.lastChild()
         && rubyBaseLayoutBox!.firstChild()!.isRubyAnnotationBox())
     {
       return true
@@ -727,7 +727,7 @@ struct InlineDisplayContentBuilder {
     // Let's check if we actually don't have a contentful run inside this ruby base.
     for nextLogicalRunIndex in (logicalIndex + 1)..<UInt64(inlineContent.count) {
       let lineRun = inlineContent[Int(nextLogicalRunIndex)]
-      if lineRun.isInlineBoxEnd() && lineRun.layoutBox === rubyBaseLayoutBox {
+      if lineRun.isInlineBoxEnd() && lineRun.layoutBox == rubyBaseLayoutBox {
         break
       }
       if lineRun.isContentful() {
@@ -1369,7 +1369,7 @@ struct InlineDisplayContentBuilder {
       }
 
       let layoutBox = displayBoxes[Int(index)].layoutBox
-      if layoutBox.parent() === rubyBox || layoutBox.parent() === rubyBoxParent {
+      if layoutBox.parent() == rubyBox || layoutBox.parent() == rubyBoxParent {
         rubyBaseEnd = index
         break
       }

@@ -109,7 +109,7 @@ struct LineBoxVerticalAligner {
     }
     // Baseline aligned, non-stretchy direct children are considered to be simple for now.
     let layoutBox = inlineLevelBox.layoutBox
-    if layoutBox.parent() !== rootInlineBox.layoutBox
+    if layoutBox.parent() != rootInlineBox.layoutBox
       || inlineLevelBox.verticalAlign().type != .Baseline
     {
       return false
@@ -502,7 +502,7 @@ struct LineBoxVerticalAligner {
     let inlineBoxParent = inlineBox.layoutBox.parent()
     for index in Int(inlineBoxIndex + 1)..<nonRootInlineLevelBoxes.count {
       let descendantInlineLevelBox = nonRootInlineLevelBoxes[index]
-      if descendantInlineLevelBox.layoutBox.parent() === inlineBoxParent {
+      if descendantInlineLevelBox.layoutBox.parent() == inlineBoxParent {
         // We are at the end of the descendant list.
         break
       }

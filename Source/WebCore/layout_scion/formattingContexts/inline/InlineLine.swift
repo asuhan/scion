@@ -189,7 +189,7 @@ struct Line {
     if lastRun.hasCollapsedTrailingWhitespace() {
       return true
     }
-    if lastRun.layoutBox !== inlineTextItem.layoutBox {
+    if lastRun.layoutBox != inlineTextItem.layoutBox {
       return true
     }
     if inlineTextItem.isZeroWidthSpaceSeparator() {
@@ -1093,7 +1093,7 @@ struct Line {
       return true
     }
     let lastRun = runs.last!
-    if lastRun.layoutBox !== inlineTextItem.layoutBox {
+    if lastRun.layoutBox != inlineTextItem.layoutBox {
       return true
     }
     if lastRun.bidiLevel != inlineTextItem.bidiLevel {

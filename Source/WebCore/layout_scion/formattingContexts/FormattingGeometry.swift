@@ -1441,7 +1441,7 @@ class FormattingGeometry {
     let containingBlock = FormattingContext.containingBlock(layoutBox: layoutBox)
     // Start with the parent since we pretend that this box is normal flow.
     var ancestor = layoutBox.parent()
-    while ancestor !== containingBlock {
+    while ancestor != containingBlock {
       let boxGeometry = formattingContext.geometryForBox(
         layoutBox: ancestor,
         escapeReason: FormattingContext.EscapeReason.OutOfFlowBoxNeedsInFlowGeometry)
@@ -1469,7 +1469,7 @@ class FormattingGeometry {
     let containingBlock = FormattingContext.containingBlock(layoutBox: layoutBox)
     // Start with the parent since we pretend that this box is normal flow.
     var ancestor = layoutBox.parent()
-    while ancestor !== containingBlock {
+    while ancestor != containingBlock {
       let boxGeometry = formattingContext.geometryForBox(
         layoutBox: ancestor,
         escapeReason: FormattingContext.EscapeReason.OutOfFlowBoxNeedsInFlowGeometry)

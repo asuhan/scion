@@ -314,7 +314,7 @@ internal func skipRubyContentIfApplicable(
     expansionInfo.behaviorList[Int(index)] = ExpansionBehaviorWrapper.defaultBehavior()
     expansionInfo.opportunityList[Int(index)] = 0
     let run = runs[Int(runIndex(runRange: runRange, index: index))]
-    if run.isInlineBoxEnd() && run.layoutBox === rubyBox {
+    if run.isInlineBoxEnd() && run.layoutBox == rubyBox {
       index += 1
       return
     }

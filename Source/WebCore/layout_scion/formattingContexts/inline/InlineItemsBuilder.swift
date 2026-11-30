@@ -686,7 +686,7 @@ struct InlineItemsBuilder {
       fatalError("Not reached")
     }
     let damagedInlineItem = currentInlineItems[Int(startPosition.index)]
-    if inlineTextBox !== damagedInlineItem.layoutBox {
+    if inlineTextBox != damagedInlineItem.layoutBox {
       return nil
     }
     if let inlineTextItem = damagedInlineItem as? InlineTextItemWrapper {

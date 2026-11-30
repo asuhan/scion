@@ -525,7 +525,7 @@ class BlockFormattingContext: FormattingContext {
     // FIXME: we currently don't account for the "clear" property when computing the final position for an ancestor.
     let formattingGeometry = formattingGeometry()
     var ancestor = layoutBox
-    while ancestor !== root {
+    while ancestor != root {
       let constraintsForAncestor = {
         let containingBlock = BlockFormattingContext.containingBlock(layoutBox: ancestor)
         return CPtrToInt(containingBlock.p!) == CPtrToInt(root.p!)
@@ -805,7 +805,7 @@ class BlockFormattingContext: FormattingContext {
       if !descendant.isOutOfFlowPositioned() {
         continue
       }
-      if BlockFormattingContext.nearestFormattingContextRoot(descendant: descendant) !== root {
+      if BlockFormattingContext.nearestFormattingContextRoot(descendant: descendant) != root {
         continue
       }
       formattingState().addOutOfFlowBox(outOfFlowBox: descendant)

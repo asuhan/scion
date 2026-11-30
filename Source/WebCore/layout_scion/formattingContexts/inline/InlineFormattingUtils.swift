@@ -35,7 +35,7 @@ internal func endsWithSoftWrapOpportunity(
   }
   // When both these non-whitespace runs belong to the same layout box with the same bidi level, it's guaranteed that
   // they are split at a soft breaking opportunity. See InlineItemsBuilder::moveToNextBreakablePosition.
-  if previousInlineTextItem.inlineTextBox() === nextInlineTextItem.inlineTextBox() {
+  if previousInlineTextItem.inlineTextBox() == nextInlineTextItem.inlineTextBox() {
     if previousInlineTextItem.bidiLevel == nextInlineTextItem.bidiLevel {
       return true
     }
@@ -212,7 +212,7 @@ struct InlineFormattingUtils {
       shouldIndent = !root.isAnonymous()
       if root.isAnonymous() {
         if !root.isInlineIntegrationRoot() {
-          shouldIndent = root.parent().firstInFlowChild() === root
+          shouldIndent = root.parent().firstInFlowChild() == root
         } else {
           shouldIndent = root.isFirstChildForIntegration()
         }
@@ -581,7 +581,7 @@ struct InlineFormattingUtils {
     InlineLayoutUnit, InlineLayoutUnit
   ) {
     // Generic, non-inline box inline-level content (e.g. replaced elements) can't have text-emphasis annotations.
-    assert(layoutBox.isInlineBox() || layoutBox === rootBox)
+    assert(layoutBox.isInlineBox() || layoutBox == rootBox)
 
     let style = layoutBox.style
     let hasTextEmphasis = style.textEmphasisMark() != .None
@@ -719,7 +719,7 @@ struct InlineFormattingUtils {
       // [text][text] : is a continuous content.
       // [text-][text] : after [hyphen] position is a soft wrap opportunity.
       let previousAndNextHaveSameParent =
-        previousInlineTextItem.layoutBox.parent() === nextInlineTextItem.layoutBox.parent()
+        previousInlineTextItem.layoutBox.parent() == nextInlineTextItem.layoutBox.parent()
       if previousAndNextHaveSameParent
         && !TextUtil.isWrappingAllowed(style: previousInlineTextItem.style())
       {

@@ -65,7 +65,7 @@ func baseLogicalWidthFromRubyBaseEnd(
   var hasSeenRubyBaseStart = false
   for candidateRun in candidateRuns.reversed() {
     let inlineItem = candidateRun.inlineItem
-    if inlineItem.isInlineBoxStart() && inlineItem.layoutBox === rubyBaseLayoutBox {
+    if inlineItem.isInlineBoxStart() && inlineItem.layoutBox == rubyBaseLayoutBox {
       hasSeenRubyBaseStart = true
       break
     }
@@ -77,7 +77,7 @@ func baseLogicalWidthFromRubyBaseEnd(
   // Let's check the line for the rest of the base content.
   for lineRun in lineRuns.reversed() {
     if (lineRun.isInlineBoxStart() || lineRun.isLineSpanningInlineBoxStart())
-      && lineRun.layoutBox === rubyBaseLayoutBox
+      && lineRun.layoutBox == rubyBaseLayoutBox
     {
       break
     }
@@ -749,7 +749,7 @@ class RubyFormattingContext {
   ) -> UInt64 {
     let rubyBox = rubyBaseLayoutBox.parent()
     for index in (rubyBaseStart + 1)..<UInt64(runs.count) {
-      if runs[Int(index)].layoutBox.parent() === rubyBox {
+      if runs[Int(index)].layoutBox.parent() == rubyBox {
         return index
       }
     }

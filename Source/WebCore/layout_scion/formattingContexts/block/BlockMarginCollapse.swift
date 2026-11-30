@@ -228,7 +228,7 @@ struct BlockMarginCollapse {
       if !marginsCollapseThrough(layoutBox: currentBox!) {
         return false
       }
-      if currentBox === lastInFlowChild {
+      if currentBox == lastInFlowChild {
         return marginAfterCollapsesWithParentMarginAfter(layoutBox: currentBox!)
       }
       if !marginAfterCollapsesWithNextSiblingMarginBefore(layoutBox: currentBox!) {
@@ -478,7 +478,7 @@ struct BlockMarginCollapse {
       if !marginsCollapseThrough(layoutBox: currentBox!) {
         return false
       }
-      if currentBox === firstInFlowChild {
+      if currentBox == firstInFlowChild {
         return marginBeforeCollapsesWithParentMarginBefore(layoutBox: currentBox!)
       }
       if !marginBeforeCollapsesWithPreviousSiblingMarginAfter(layoutBox: currentBox!) {

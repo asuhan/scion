@@ -1187,7 +1187,7 @@ final class LineBuilder: AbstractLineBuilder {
   }
 
   private func unplaceFloatBox(floatBox: BoxWrapper) -> Bool {
-    if let indexToRemove = placedFloats.firstIndex(where: { $0.layoutBox() === floatBox }) {
+    if let indexToRemove = placedFloats.firstIndex(where: { $0.layoutBox() == floatBox }) {
       placedFloats.remove(at: indexToRemove)
     }
     return layoutState().placedFloats().remove(floatBox: floatBox)

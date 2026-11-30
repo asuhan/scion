@@ -1376,7 +1376,7 @@ class InlineContentBreaker {
       if inlineItem.isOpaque() {
         continue
       }
-      if inlineItem.style().fontCascade() !== style.fontCascade() {
+      if inlineItem.style().fontCascade() != style.fontCascade() {
         return nil
       }
 

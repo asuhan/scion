@@ -842,12 +842,12 @@ class FloatingContext {
   private func mapPointFromFormattingContextRootToPlacedFloatsRoot(position: Point) -> Point {
     let from = root()
     let to = placedFloats.formattingContextRoot()
-    if from === to {
+    if from == to {
       return position
     }
     var mappedPosition = position
     var containingBlock = from
-    while containingBlock !== to {
+    while containingBlock != to {
       mappedPosition.moveBy(
         offset: BoxGeometry.borderBoxTopLeft(
           box: containingBlockGeometries().geometryForBox(layoutBox: containingBlock)))
