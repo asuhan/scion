@@ -1003,7 +1003,7 @@ struct InlineItemsBuilder {
           bidiLevel: UBiDiLevel.UBIDI_DEFAULT_LTR, hasTrailingSoftHyphen: false, width: nil))
     }
 
-    if partialContentOffset != nil
+    if partialContentOffset == nil
       && buildInlineItemListForTextFromBreakingPositionsCache(
         inlineTextBox: inlineTextBox, inlineItemList: &inlineItemList)
     {
