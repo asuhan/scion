@@ -439,7 +439,7 @@ struct HitTestResultRaw {
     LayoutPointRaw localPoint;
 };
 
-extern "C" bool RenderObjectScion_hitTest(void*, HitTestRequestRaw, HitTestResultRaw*, HitTestLocationRaw, LayoutPointRaw, bool);
+extern "C" bool RenderObjectScion_hitTest(void*, HitTestRequestRaw, HitTestResultRaw*, HitTestLocationRaw, LayoutPointRaw, uint8_t);
 
 extern "C" const void* HitTestResultScion_innerTextIfTruncated(HitTestResultRaw, uint8_t*);
 
