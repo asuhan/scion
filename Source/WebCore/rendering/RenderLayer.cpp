@@ -177,6 +177,11 @@ extern "C" WEBCORE_EXPORT void* RenderLayer_renderBox(const void* p)
     return static_cast<const WebCore::RenderLayer*>(p)->renderBox();
 }
 
+extern "C" WEBCORE_EXPORT void RenderLayer_repaintIncludingDescendants(void* p)
+{
+    static_cast<WebCore::RenderLayer*>(p)->repaintIncludingDescendants();
+}
+
 extern "C" WEBCORE_EXPORT void* RenderLayer_renderer(const void* p)
 {
     return &static_cast<const WebCore::RenderLayer*>(p)->renderer();

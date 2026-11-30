@@ -1165,7 +1165,10 @@ class RenderLayerWrapper {
   }
 
   func repaintIncludingDescendants() {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      wk_interop.RenderLayer_repaintIncludingDescendants(pInterop!)
+      return
+    }
     renderer().repaint()
     var current = firstChild()
     while current != nil {
