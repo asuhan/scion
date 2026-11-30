@@ -844,7 +844,8 @@ final class AutoTableLayout: TableLayout {
     while pos < spanCells.count && spanCells[pos] != nil && span > spanCells[pos]!.colSpan() {
       pos += 1
     }
-    for i in (pos..<spanCells.count).reversed() {
+    // memmove of the size - pos - 1 entries after pos, which drops the empty last entry.
+    for i in (pos..<size - 1).reversed() {
       spanCells[i + 1] = spanCells[i]
     }
     spanCells[pos] = cell
