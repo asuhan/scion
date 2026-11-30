@@ -6400,8 +6400,8 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     let marginLogicalLeft = isHorizontal ? style().marginLeft() : style().marginTop()
     let marginLogicalRight = isHorizontal ? style().marginRight() : style().marginBottom()
 
-    var logicalLeftLength = style().logicalLeft()
-    var logicalRightLength = style().logicalRight()
+    var logicalLeftLength = LengthWrapper(copyOf: style().logicalLeft())
+    var logicalRightLength = LengthWrapper(copyOf: style().logicalRight())
 
     /*---------------------------------------------------------------------------*\
      * For the purposes of this section and the next, the term "static position"
@@ -7186,8 +7186,8 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     let bordersPlusPadding = borderAndPaddingLogicalHeight()
     let marginBefore = styleToUse.marginBefore()
     let marginAfter = styleToUse.marginAfter()
-    let logicalTopLength = styleToUse.logicalTop()
-    let logicalBottomLength = styleToUse.logicalBottom()
+    let logicalTopLength = LengthWrapper(copyOf: styleToUse.logicalTop())
+    let logicalBottomLength = LengthWrapper(copyOf: styleToUse.logicalBottom())
 
     /*---------------------------------------------------------------------------*\
      * For the purposes of this section and the next, the term "static position"
@@ -7817,8 +7817,8 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
 
     let originalLogicalTop = style().logicalTop()
     let originalLogicalBottom = style().logicalBottom()
-    let logicalTop = originalLogicalTop
-    let logicalBottom = originalLogicalBottom
+    let logicalTop = LengthWrapper(copyOf: originalLogicalTop)
+    let logicalBottom = LengthWrapper(copyOf: originalLogicalBottom)
 
     /*-----------------------------------------------------------------------*\
      * 1. The used value of 'height' is determined as for inline replaced
@@ -7978,8 +7978,8 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     let isHorizontal = isHorizontalWritingMode()
     let originalLogicalLeft = style().logicalLeft()
     let originalLogicalRight = style().logicalRight()
-    var logicalLeft = originalLogicalLeft
-    var logicalRight = originalLogicalRight
+    var logicalLeft = LengthWrapper(copyOf: originalLogicalLeft)
+    var logicalRight = LengthWrapper(copyOf: originalLogicalRight)
 
     let marginLogicalLeft = isHorizontal ? style().marginLeft() : style().marginTop()
     let marginLogicalRight = isHorizontal ? style().marginRight() : style().marginBottom()
