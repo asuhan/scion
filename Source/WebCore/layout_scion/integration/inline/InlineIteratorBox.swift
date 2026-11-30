@@ -37,12 +37,13 @@ extension InlineIterator {
           case .modern(let otherPath):
             return thisPath == otherPath
           case .legacy:
-            fatalError("Not reached")
+            // std::variant's operator== is false for different alternatives.
+            return false
           }
         case .legacy(let thisPath):
           switch other {
           case .modern:
-            fatalError("Not reached")
+            return false
           case .legacy(let otherPath):
             return thisPath == otherPath
           }
