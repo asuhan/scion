@@ -569,7 +569,8 @@ func RenderTextScion_create(
 ) -> UnsafeMutableRawPointer {
   assert(typeRaw == 39)
   let renderText = RenderTextWrapper(
-    type: .Text, textNode: TextWrapper(p: textNode), text: StringWrapper(p: text, owner: false))
+    type: .Text, textNode: TextWrapper(p: textNode),
+    text: StringWrapper(p: wk_interop.String_new_copy(text), owner: true))
   let unmanaged = Unmanaged.passRetained(renderText)
   return unmanaged.toOpaque()
 }
@@ -2977,7 +2978,7 @@ func RenderTextScion_setTextWithOffset(
   _ renderTextRaw: UnsafeRawPointer, _ newTextRaw: UnsafeRawPointer, _ offset: UInt32, _ force: Bool
 ) {
   let renderText = Unmanaged<RenderTextWrapper>.fromOpaque(renderTextRaw).takeUnretainedValue()
-  let newText = StringWrapper(p: newTextRaw, owner: false)
+  let newText = StringWrapper(p: wk_interop.String_new_copy(newTextRaw), owner: true)
   renderText.setTextWithOffset(newText: newText, offset: offset, force: force)
 }
 
@@ -3893,7 +3894,7 @@ func RenderCombineTextScion_create(_ textNode: UnsafeMutableRawPointer, _ text: 
   -> UnsafeMutableRawPointer
 {
   let renderCombineText = RenderCombineTextWrapper(
-    TextWrapper(p: textNode), StringWrapper(p: text, owner: false))
+    TextWrapper(p: textNode), StringWrapper(p: wk_interop.String_new_copy(text), owner: true))
   let unmanaged = Unmanaged.passRetained(renderCombineText)
   return unmanaged.toOpaque()
 }
@@ -3904,7 +3905,8 @@ func RenderTextFragmentScion_create(
   _ length: Int32
 ) -> UnsafeMutableRawPointer {
   let renderTextFragment = RenderTextFragmentWrapper(
-    textNode: TextWrapper(p: textNode), text: StringWrapper(p: text, owner: false),
+    textNode: TextWrapper(p: textNode),
+    text: StringWrapper(p: wk_interop.String_new_copy(text), owner: true),
     startOffset: startOffset, length: length)
   let unmanaged = Unmanaged.passRetained(renderTextFragment)
   return unmanaged.toOpaque()
@@ -3916,7 +3918,8 @@ func RenderTextFragmentScion_createFromDocument(
   _ length: Int32
 ) -> UnsafeMutableRawPointer {
   let renderTextFragment = RenderTextFragmentWrapper(
-    document: Document(document), text: StringWrapper(p: text, owner: false),
+    document: Document(document),
+    text: StringWrapper(p: wk_interop.String_new_copy(text), owner: true),
     startOffset: startOffset, length: length)
   let unmanaged = Unmanaged.passRetained(renderTextFragment)
   return unmanaged.toOpaque()
