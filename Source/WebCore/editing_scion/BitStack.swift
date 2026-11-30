@@ -35,12 +35,11 @@ struct BitStack {
       words.append(contentsOf: repeatElement(0, count: Int(UInt64(index + 1)) - words.count))
       words[Int(UInt64(index))] = 0
     }
-    var word: UInt32 = words[Int(UInt64(index))]
     let mask: UInt32 = 1 << shift
     if bit {
-      word |= mask
+      words[Int(UInt64(index))] |= mask
     } else {
-      word &= ~mask
+      words[Int(UInt64(index))] &= ~mask
     }
     size += 1
   }
