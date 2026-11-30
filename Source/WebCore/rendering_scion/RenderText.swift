@@ -1057,7 +1057,7 @@ class RenderTextWrapper: RenderObjectWrapper {
       return
     }
 
-    let delta = Int32(newText.length() - text().length())
+    let delta = Int32(newText.length()) - Int32(text().length())
 
     linesDirty = legacyLineBoxes.dirtyForTextChange(self)
 
