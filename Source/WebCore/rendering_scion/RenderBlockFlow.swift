@@ -1541,7 +1541,7 @@ class RenderBlockFlowWrapper: RenderBlockWrapper {
     case .Center, .WebKitCenter:
       logicalLeft += (logicalRight - logicalLeft) / 2
     case .Justify, .Start:
-      if isLeftToRightDirection {
+      if !isLeftToRightDirection {
         logicalLeft = logicalRight
       }
     case .End:
