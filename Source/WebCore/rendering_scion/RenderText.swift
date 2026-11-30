@@ -105,7 +105,7 @@ private func lineDirectionPointFitsInBox(
     return (true, shouldAffinityBeDownstream)
   }
 
-  #if WTF_PLATFORM_IOS_FAMILY
+  #if !WTF_PLATFORM_IOS_FAMILY
     // and the x coordinate is to the left of the right edge of this box
     // check to see if position goes in this box
     if Float32(pointLineDirection) < textRun.get().logicalRightIgnoringInlineDirection() {
