@@ -175,12 +175,7 @@ extension LayoutIntegration {
           if !box.isNonRootInlineBox() {
             continue
           }
-          let layoutBoxKey = CPtrToInt(box.layoutBox.p)
-          if var indices = inlineBoxIndexCache![layoutBoxKey] {
-            indices.append(UInt64(i))
-          } else {
-            inlineBoxIndexCache![layoutBoxKey] = [UInt64(i)]
-          }
+          inlineBoxIndexCache![CPtrToInt(box.layoutBox.p), default: []].append(UInt64(i))
         }
       }
 
