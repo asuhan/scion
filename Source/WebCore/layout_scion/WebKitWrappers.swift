@@ -3704,6 +3704,11 @@ func createNodeWrapper(_ p: UnsafeMutableRawPointer) -> NodeWrapper {
   return wk_interop.Node_isElementNode(p) ? createElementWrapper(p) : NodeWrapper(p: p)
 }
 
+// Elements get their own wrapper type; other container nodes (documents, fragments) do not have one.
+func createContainerNodeWrapper(_ p: UnsafeMutableRawPointer) -> ContainerNodeWrapper {
+  return wk_interop.Node_isElementNode(p) ? createElementWrapper(p) : ContainerNodeWrapper(p: p)
+}
+
 func createHTMLElementWrapper(_ p: UnsafeMutableRawPointer) -> HTMLElementWrapper {
   return createElementWrapper(p) as! HTMLElementWrapper
 }
