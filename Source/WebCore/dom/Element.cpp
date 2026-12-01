@@ -93,6 +93,7 @@
 #include "HTMLObjectElement.h"
 #include "HTMLOptGroupElement.h"
 #include "HTMLOptionElement.h"
+#include "HTMLParagraphElement.h"
 #include "HTMLParserIdioms.h"
 #include "HTMLScriptElement.h"
 #include "HTMLSelectElement.h"
@@ -242,6 +243,7 @@ enum class ScionElementWrapperType : uint8_t {
     HTMLTableElement,
     HTMLTablePartElement,
     HTMLDetailsElement,
+    HTMLParagraphElement,
     HTMLElement,
     SVGSVGElement,
     SVGGraphicsElement,
@@ -310,6 +312,8 @@ extern "C" WEBCORE_EXPORT uint8_t Element_wrapperType(const void* p)
         return static_cast<uint8_t>(ScionElementWrapperType::HTMLTablePartElement);
     if (is<WebCore::HTMLDetailsElement>(element))
         return static_cast<uint8_t>(ScionElementWrapperType::HTMLDetailsElement);
+    if (is<WebCore::HTMLParagraphElement>(element))
+        return static_cast<uint8_t>(ScionElementWrapperType::HTMLParagraphElement);
     if (is<WebCore::HTMLElement>(element))
         return static_cast<uint8_t>(ScionElementWrapperType::HTMLElement);
     if (is<WebCore::SVGSVGElement>(element))

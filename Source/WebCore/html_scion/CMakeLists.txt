@@ -21,6 +21,7 @@ target_sources(layout_scion PRIVATE
     HTMLOptionElement.swift
     HTMLOListElement.swift
     HTMLOptGroupElement.swift
+    HTMLParagraphElement.swift
     HTMLSelectElement.swift
     HTMLSlotElement.swift
     HTMLTableCellElement.swift

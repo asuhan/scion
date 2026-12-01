@@ -3616,6 +3616,7 @@ enum ElementWrapperType: UInt8 {
   case HTMLTableElement
   case HTMLTablePartElement
   case HTMLDetailsElement
+  case HTMLParagraphElement
   case HTMLElement
   case SVGSVGElement
   case SVGGraphicsElement
@@ -3686,6 +3687,8 @@ func createElementWrapper(_ p: UnsafeMutableRawPointer) -> ElementWrapper {
     return HTMLTablePartElementWrapper(p: p)
   case .HTMLDetailsElement:
     return HTMLDetailsElementWrapper(p: p)
+  case .HTMLParagraphElement:
+    return HTMLParagraphElementWrapper(p: p)
   case .HTMLElement:
     return HTMLElementWrapper(p: p)
   case .SVGSVGElement:

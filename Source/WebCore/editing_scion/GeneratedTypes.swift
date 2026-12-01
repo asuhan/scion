@@ -35,8 +35,6 @@ class HTMLDListElementWrapper: HTMLElementWrapper {}
 
 class HTMLLIElementWrapper: HTMLElementWrapper {}
 
-class HTMLParagraphElementWrapper: HTMLElementWrapper {}
-
 class HTMLPictureElementWrapper: HTMLElementWrapper {}
 
 class HTMLProgressElementWrapper: HTMLElementWrapper {}
