@@ -771,6 +771,7 @@ void StringBuilder_append_UChar32(void*, int32_t);
 void StringBuilder_reserveCapacity(void*, uint32_t);
 void StringBuilder_append_String(void*, const void*);
 void StringBuilder_append_StringView(void*, const void*);
+void StringBuilder_appendSubstring(void*, const void*, uint32_t, uint32_t);
 void StringBuilder_append_literal(void*, const char*);
 const void* StringBuilder_toString(void*);
 const void* Length_empty_new(uint8_t type);

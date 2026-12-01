@@ -628,6 +628,11 @@ extern "C" WEBCORE_EXPORT void StringBuilder_append_String(void* builder, const 
     static_cast<StringBuilder*>(builder)->append(*static_cast<const String*>(s));
 }
 
+extern "C" WEBCORE_EXPORT void StringBuilder_appendSubstring(void* builder, const void* s, uint32_t offset, uint32_t length)
+{
+    static_cast<StringBuilder*>(builder)->appendSubstring(*static_cast<const String*>(s), offset, length);
+}
+
 extern "C" WEBCORE_EXPORT void StringBuilder_append_StringView(void* builder, const void* s)
 {
     static_cast<StringBuilder*>(builder)->append(*static_cast<const StringView*>(s));

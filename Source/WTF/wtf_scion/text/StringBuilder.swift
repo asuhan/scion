@@ -56,6 +56,10 @@ class StringBuilderWrapper {
 
   func append(literal: String) { wk_interop.StringBuilder_append_literal(self.p, literal) }
 
+  func appendSubstring(_ string: StringWrapper, _ offset: UInt32, _ length: UInt32) {
+    wk_interop.StringBuilder_appendSubstring(self.p, string.p, offset, length)
+  }
+
   // FIXME: Unclear why toString returns String and toStringPreserveCapacity returns const String&. Make them consistent.
   func toString(owner: Bool = true) -> StringWrapper {
     return StringWrapper(p: wk_interop.StringBuilder_toString(p), owner: owner)
