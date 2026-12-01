@@ -2156,6 +2156,10 @@ public:
     {
     }
 
+    void clearCachedFlexItemIntrinsicContentLogicalHeight(const RenderBox&);
+
+    void clearCachedMainSizeForFlexItem(const RenderBox&);
+
     void setWk(void*);
 
 private:

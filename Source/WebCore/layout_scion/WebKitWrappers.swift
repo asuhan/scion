@@ -4484,6 +4484,26 @@ func RenderGridScion_setWk(_ wk: UnsafeMutableRawPointer, _ gridRaw: UnsafeMutab
   grid.setWk(wk)
 }
 
+@_cdecl("RenderFlexibleBoxScion_clearCachedFlexItemIntrinsicContentLogicalHeight")
+func RenderFlexibleBoxScion_clearCachedFlexItemIntrinsicContentLogicalHeight(
+  _ flexBoxRaw: UnsafeMutableRawPointer, _ flexItemRaw: UnsafeRawPointer
+) {
+  let flexBox = Unmanaged<RenderFlexibleBoxWrapper>.fromOpaque(flexBoxRaw).takeUnretainedValue()
+  flexBox.clearCachedFlexItemIntrinsicContentLogicalHeight(
+    flexItem: createRenderObjectWrapperOrNative(UnsafeMutableRawPointer(mutating: flexItemRaw))
+      as! RenderBoxWrapper)
+}
+
+@_cdecl("RenderFlexibleBoxScion_clearCachedMainSizeForFlexItem")
+func RenderFlexibleBoxScion_clearCachedMainSizeForFlexItem(
+  _ flexBoxRaw: UnsafeMutableRawPointer, _ flexItemRaw: UnsafeRawPointer
+) {
+  let flexBox = Unmanaged<RenderFlexibleBoxWrapper>.fromOpaque(flexBoxRaw).takeUnretainedValue()
+  flexBox.clearCachedMainSizeForFlexItem(
+    flexItem: createRenderObjectWrapperOrNative(UnsafeMutableRawPointer(mutating: flexItemRaw))
+      as! RenderBoxWrapper)
+}
+
 @_cdecl("RenderFlexibleBoxScion_setWk")
 func RenderFlexibleBoxScion_setWk(
   _ wk: UnsafeMutableRawPointer, _ flexibleBoxRaw: UnsafeMutableRawPointer

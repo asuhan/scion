@@ -893,6 +893,8 @@ extern "C" bool LegacyRenderSVGRootScion_isInLayout(const void*);
 extern "C" bool LegacyRenderSVGRootScion_isEmbeddedThroughSVGImage(const void*);
 
 extern "C" void RenderFlexibleBoxScion_setWk(void*, void*);
+extern "C" void RenderFlexibleBoxScion_clearCachedFlexItemIntrinsicContentLogicalHeight(void*, const void*);
+extern "C" void RenderFlexibleBoxScion_clearCachedMainSizeForFlexItem(void*, const void*);
 
 extern "C" void RenderGridScion_setWk(void*, void*);
 
@@ -3942,6 +3944,16 @@ void RenderTableSectionScion::willBeRemovedFromTree()
 void RenderListMarkerScion::setWk(void* wk)
 {
     RenderListMarkerScion_setWk(wk, m_handle);
+}
+
+void RenderFlexibleBoxScion::clearCachedFlexItemIntrinsicContentLogicalHeight(const RenderBox& flexItem)
+{
+    RenderFlexibleBoxScion_clearCachedFlexItemIntrinsicContentLogicalHeight(m_handle, &flexItem);
+}
+
+void RenderFlexibleBoxScion::clearCachedMainSizeForFlexItem(const RenderBox& flexItem)
+{
+    RenderFlexibleBoxScion_clearCachedMainSizeForFlexItem(m_handle, &flexItem);
 }
 
 void RenderFlexibleBoxScion::setWk(void* wk)

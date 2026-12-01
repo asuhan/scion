@@ -645,7 +645,10 @@ void RenderFlexibleBox::setCachedFlexItemIntrinsicContentLogicalHeight(const Ren
 
 void RenderFlexibleBox::clearCachedFlexItemIntrinsicContentLogicalHeight(const RenderBox& flexItem)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->clearCachedFlexItemIntrinsicContentLogicalHeight(flexItem);
+        return;
+    }
     if (flexItem.isRenderReplaced())
         return; // Replaced elements know their intrinsic height already, so nothing to do.
     m_intrinsicContentLogicalHeights.remove(flexItem);
@@ -1299,7 +1302,10 @@ void RenderFlexibleBox::cacheFlexItemMainSize(const RenderBox& flexItem)
 
 void RenderFlexibleBox::clearCachedMainSizeForFlexItem(const RenderBox& flexItem)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->clearCachedMainSizeForFlexItem(flexItem);
+        return;
+    }
     m_intrinsicSizeAlongMainAxis.remove(flexItem);
 }
 
