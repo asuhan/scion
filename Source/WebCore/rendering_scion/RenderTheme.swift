@@ -449,7 +449,10 @@ struct RenderTheme {
   func documentMarkerLineColor(renderer: RenderTextWrapper, mode: DocumentMarkerLineStyleMode)
     -> ColorWrapper
   {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      return convertColor(
+        wk_interop.RenderTheme_documentMarkerLineColor(p!, wkRenderObject(renderer), mode.rawValue))
+    }
     let options = renderer.styleColorOptions()
 
     switch mode {
