@@ -66,7 +66,11 @@ struct TextIteratorCopyableText {
   }
 
   func appendToStringBuilder(builder: StringBuilderWrapper) {
-    fatalError("Not implemented")
+    if singleCharacter != 0 {
+      builder.append(character: singleCharacter)
+    } else {
+      builder.appendSubstring(string, offset, length)
+    }
   }
 
   private var singleCharacter: UInt16 = 0
