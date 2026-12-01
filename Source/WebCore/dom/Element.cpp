@@ -244,6 +244,8 @@ enum class ScionElementWrapperType : uint8_t {
     HTMLTablePartElement,
     HTMLDetailsElement,
     HTMLParagraphElement,
+    HTMLHtmlElement,
+    HTMLBodyElement,
     HTMLElement,
     SVGSVGElement,
     SVGGraphicsElement,
@@ -314,6 +316,10 @@ extern "C" WEBCORE_EXPORT uint8_t Element_wrapperType(const void* p)
         return static_cast<uint8_t>(ScionElementWrapperType::HTMLDetailsElement);
     if (is<WebCore::HTMLParagraphElement>(element))
         return static_cast<uint8_t>(ScionElementWrapperType::HTMLParagraphElement);
+    if (is<WebCore::HTMLHtmlElement>(element))
+        return static_cast<uint8_t>(ScionElementWrapperType::HTMLHtmlElement);
+    if (is<WebCore::HTMLBodyElement>(element))
+        return static_cast<uint8_t>(ScionElementWrapperType::HTMLBodyElement);
     if (is<WebCore::HTMLElement>(element))
         return static_cast<uint8_t>(ScionElementWrapperType::HTMLElement);
     if (is<WebCore::SVGSVGElement>(element))
