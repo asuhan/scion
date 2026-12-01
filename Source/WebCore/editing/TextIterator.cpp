@@ -84,6 +84,7 @@
 
 extern "C" SimpleRangeRaw EditingScion_findPlainText(SimpleRangeRaw, const void* target, uint16_t options);
 extern "C" uint64_t EditingScion_characterCount(SimpleRangeRaw, uint32_t behaviors);
+extern "C" const void* EditingScion_plainText(SimpleRangeRaw, uint32_t defaultBehavior, bool isDisplayString);
 extern "C" SimpleRangeRaw EditingScion_resolveCharacterRange(SimpleRangeRaw scope, uint64_t location, uint64_t length, uint32_t behaviors);
 
 namespace WebCore {
@@ -2568,6 +2569,11 @@ bool hasAnyPlainText(const SimpleRange& range, TextIteratorBehaviors behaviors)
 
 static String plainTextImpl(const SimpleRange& range, TextIteratorBehaviors defaultBehavior, bool isDisplayString, bool isScion)
 {
+    if (isScion) {
+        std::unique_ptr<const String> text(static_cast<const String*>(EditingScion_plainText(simpleRangeToRaw(range), defaultBehavior.toRaw(), isDisplayString)));
+        return *text;
+    }
+
     // The initial buffer size can be critical for performance: https://bugs.webkit.org/show_bug.cgi?id=81192
     constexpr unsigned initialCapacity = 1 << 15;
 
@@ -2580,16 +2586,9 @@ static String plainTextImpl(const SimpleRange& range, TextIteratorBehaviors defa
     if (!isDisplayString)
         behaviors.add(TextIteratorBehavior::EmitsTextsWithoutTranscoding);
 
-    if (isScion) {
-        for (TextIteratorScion it(range, behaviors); !it.atEnd(); it.advance()) {
-            it.appendTextToStringBuilder(builder);
-            bufferLength += it.text().length();
-        }
-    } else {
-        for (TextIterator it(range, behaviors); !it.atEnd(); it.advance()) {
-            it.appendTextToStringBuilder(builder);
-            bufferLength += it.text().length();
-        }
+    for (TextIterator it(range, behaviors); !it.atEnd(); it.advance()) {
+        it.appendTextToStringBuilder(builder);
+        bufferLength += it.text().length();
     }
 
     if (!bufferLength)

@@ -84,6 +84,18 @@ func EditingScion_characterCount(_ rangeRaw: SimpleRangeRaw, _ behaviorsRaw: UIn
     range: SimpleRange(raw: rangeRaw), behaviors: TextIteratorBehavior(rawValue: behaviorsRaw))
 }
 
+// Hands over a heap-allocated String; the caller adopts it.
+@_cdecl("EditingScion_plainText")
+func EditingScion_plainText(
+  _ rangeRaw: SimpleRangeRaw, _ defaultBehaviorRaw: UInt32, _ isDisplayString: Bool
+) -> UnsafeRawPointer {
+  let text = plainText(
+    range: SimpleRange(raw: rangeRaw),
+    defaultBehavior: TextIteratorBehavior(rawValue: defaultBehaviorRaw),
+    isDisplayString: isDisplayString)
+  return wk_interop.String_new_copy(text.p)
+}
+
 @_cdecl("EditingScion_resolveCharacterRange")
 func EditingScion_resolveCharacterRange(
   _ scopeRaw: SimpleRangeRaw, _ location: UInt64, _ length: UInt64, _ behaviorsRaw: UInt32
