@@ -56,7 +56,7 @@ extern "C" WEBCORE_EXPORT void Length_setValue(const void* p, uint8_t type, int3
 
 extern "C" WEBCORE_EXPORT void Length_imul(const void* p, float value)
 {
-    auto length = *static_cast<WebCore::Length*>(const_cast<void*>(p));
+    auto& length = *static_cast<WebCore::Length*>(const_cast<void*>(p));
     length *= value;
 }
 
