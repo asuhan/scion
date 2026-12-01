@@ -290,25 +290,25 @@ extension NodeWrapper {
   @discardableResult
   func nonShadowBoundaryParentNode() -> ContainerNodeWrapper? {
     guard let raw = wk_interop.Node_nonShadowBoundaryParentNode(p) else { return nil }
-    return ContainerNodeWrapper(p: raw)
+    return createContainerNodeWrapper(raw)
   }
 
   @discardableResult
   func parentInComposedTree() -> ContainerNodeWrapper? {
     guard let raw = wk_interop.Node_parentInComposedTree(p) else { return nil }
-    return ContainerNodeWrapper(p: raw)
+    return createContainerNodeWrapper(raw)
   }
 
   @discardableResult
   func parentNode() -> ContainerNodeWrapper? {
     guard let raw = wk_interop.Node_parentNode(p) else { return nil }
-    return ContainerNodeWrapper(p: raw)
+    return createContainerNodeWrapper(raw)
   }
 
   @discardableResult
   func parentOrShadowHostNode() -> ContainerNodeWrapper? {
     guard let raw = wk_interop.Node_parentOrShadowHostNode(p) else { return nil }
-    return ContainerNodeWrapper(p: raw)
+    return createContainerNodeWrapper(raw)
   }
 
   @discardableResult
@@ -325,13 +325,13 @@ extension NodeWrapper {
   @discardableResult
   func protectedParentNode() -> ContainerNodeWrapper? {
     guard let raw = wk_interop.Node_protectedParentNode(p) else { return nil }
-    return ContainerNodeWrapper(p: raw)
+    return createContainerNodeWrapper(raw)
   }
 
   @discardableResult
   func protectedParentOrShadowHostNode() -> ContainerNodeWrapper? {
     guard let raw = wk_interop.Node_protectedParentOrShadowHostNode(p) else { return nil }
-    return ContainerNodeWrapper(p: raw)
+    return createContainerNodeWrapper(raw)
   }
 
   @discardableResult
