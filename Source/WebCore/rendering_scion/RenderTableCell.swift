@@ -328,7 +328,7 @@ final class RenderTableCellWrapper: RenderBlockFlowWrapper {
   }
 
   func styleOrColLogicalWidth() -> LengthWrapper {
-    let styleWidth = style().logicalWidth()
+    let styleWidth = LengthWrapper(copyOf: style().logicalWidth())
     if !styleWidth.isAuto() {
       return styleWidth
     }
@@ -2007,7 +2007,7 @@ final class RenderTableCellWrapper: RenderBlockFlowWrapper {
     let colSpanCount = colSpan()
     var colWidthSum = LayoutUnit()
     for _ in 1...colSpanCount {
-      let colWidth = tableCol!.style().logicalWidth()
+      let colWidth = LengthWrapper(copyOf: tableCol!.style().logicalWidth())
 
       // Percentage value should be returned only for colSpan == 1.
       // Otherwise we return original width for the cell.
