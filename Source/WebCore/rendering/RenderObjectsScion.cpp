@@ -905,6 +905,11 @@ extern "C" void RenderTableRowScion_willBeRemovedFromTree(void*);
 extern "C" void RenderTableColScion_willBeRemovedFromTree(void*);
 
 extern "C" void RenderTableColScion_insertedIntoTree(void*);
+extern "C" bool RenderTableColScion_isTableColumnGroupWithColumnChildren(void*);
+extern "C" bool RenderTableColScion_isTableColumn(void*);
+extern "C" bool RenderTableColScion_isTableColumnGroup(void*);
+extern "C" bool RenderTableColScion_isChildAllowed(const void*, void*, const void*);
+extern "C" bool RenderTableColScion_canHaveChildren(const void*);
 
 extern "C" void RenderTableCellScion_willBeRemovedFromTree(void*);
 
@@ -3887,6 +3892,31 @@ void RenderTableCaptionScion::willBeRemovedFromTree()
 void RenderTableCellScion::willBeRemovedFromTree()
 {
     RenderTableCellScion_willBeRemovedFromTree(m_handle);
+}
+
+bool RenderTableColScion::isTableColumnGroupWithColumnChildren() const
+{
+    return RenderTableColScion_isTableColumnGroupWithColumnChildren(m_handle);
+}
+
+bool RenderTableColScion::isTableColumn() const
+{
+    return RenderTableColScion_isTableColumn(m_handle);
+}
+
+bool RenderTableColScion::isTableColumnGroup() const
+{
+    return RenderTableColScion_isTableColumnGroup(m_handle);
+}
+
+bool RenderTableColScion::isChildAllowed(const RenderObject& child, const RenderStyle& style) const
+{
+    return RenderTableColScion_isChildAllowed(m_handle, const_cast<void*>(static_cast<const void*>(&child)), &style);
+}
+
+bool RenderTableColScion::canHaveChildren() const
+{
+    return RenderTableColScion_canHaveChildren(m_handle);
 }
 
 void RenderTableColScion::insertedIntoTree()

@@ -57,21 +57,9 @@ public:
         m_span = span;
     }
 
-    bool isTableColumnGroupWithColumnChildren() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return firstChild();
-    }
-    bool isTableColumn() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return style().display() == DisplayType::TableColumn;
-    }
-    bool isTableColumnGroup() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return style().display() == DisplayType::TableColumnGroup;
-    }
+    bool isTableColumnGroupWithColumnChildren() const;
+    bool isTableColumn() const;
+    bool isTableColumnGroup() const;
 
     RenderTableCol* enclosingColumnGroup() const;
     RenderTableCol* enclosingColumnGroupIfAdjacentBefore() const;

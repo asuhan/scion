@@ -1709,6 +1709,16 @@ public:
     {
     }
 
+    bool isTableColumnGroupWithColumnChildren() const;
+
+    bool isTableColumn() const;
+
+    bool isTableColumnGroup() const;
+
+    bool isChildAllowed(const RenderObject&, const RenderStyle&) const;
+
+    bool canHaveChildren() const;
+
     void willBeRemovedFromTree();
 
     void insertedIntoTree();

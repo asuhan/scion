@@ -5433,6 +5433,41 @@ func RenderTableCellScion_willBeRemovedFromTree(_ objectRaw: UnsafeMutableRawPoi
   object.willBeRemovedFromTree()
 }
 
+@_cdecl("RenderTableColScion_isTableColumnGroupWithColumnChildren")
+func RenderTableColScion_isTableColumnGroupWithColumnChildren(_ objectRaw: UnsafeMutableRawPointer)
+  -> Bool
+{
+  let object = Unmanaged<RenderTableColWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.isTableColumnGroupWithColumnChildren()
+}
+
+@_cdecl("RenderTableColScion_isTableColumn")
+func RenderTableColScion_isTableColumn(_ objectRaw: UnsafeMutableRawPointer) -> Bool {
+  let object = Unmanaged<RenderTableColWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.isTableColumn()
+}
+
+@_cdecl("RenderTableColScion_isTableColumnGroup")
+func RenderTableColScion_isTableColumnGroup(_ objectRaw: UnsafeMutableRawPointer) -> Bool {
+  let object = Unmanaged<RenderTableColWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.isTableColumnGroup()
+}
+
+@_cdecl("RenderTableColScion_isChildAllowed")
+func RenderTableColScion_isChildAllowed(
+  _ objectRaw: UnsafeRawPointer, _ childRaw: UnsafeMutableRawPointer, _ styleRaw: UnsafeRawPointer
+) -> Bool {
+  let object = Unmanaged<RenderTableColWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  let style = convert_render_style(p: styleRaw)
+  return object.isChildAllowed(createRenderObjectWrapperOrNative(childRaw), style)
+}
+
+@_cdecl("RenderTableColScion_canHaveChildren")
+func RenderTableColScion_canHaveChildren(_ objectRaw: UnsafeRawPointer) -> Bool {
+  let object = Unmanaged<RenderTableColWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.canHaveChildren()
+}
+
 @_cdecl("RenderTableColScion_insertedIntoTree")
 func RenderTableColScion_insertedIntoTree(_ objectRaw: UnsafeMutableRawPointer) {
   let object = Unmanaged<RenderTableColWrapper>.fromOpaque(objectRaw).takeUnretainedValue()

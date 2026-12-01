@@ -64,6 +64,24 @@ RenderTableCol::RenderTableCol(Document& document, RenderStyle&& style)
 
 RenderTableCol::~RenderTableCol() = default;
 
+bool RenderTableCol::isTableColumnGroupWithColumnChildren() const
+{
+    if (m_scion) { return m_scion->isTableColumnGroupWithColumnChildren(); }
+    return firstChild();
+}
+
+bool RenderTableCol::isTableColumn() const
+{
+    if (m_scion) { return m_scion->isTableColumn(); }
+    return style().display() == DisplayType::TableColumn;
+}
+
+bool RenderTableCol::isTableColumnGroup() const
+{
+    if (m_scion) { return m_scion->isTableColumnGroup(); }
+    return style().display() == DisplayType::TableColumnGroup;
+}
+
 void RenderTableCol::setScionHandle(void* handle)
 {
     RenderObject::setScionHandle(handle);
@@ -149,14 +167,14 @@ void RenderTableCol::willBeRemovedFromTree()
 
 bool RenderTableCol::isChildAllowed(const RenderObject& child, const RenderStyle& style) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->isChildAllowed(child, style); }
     // We cannot use isTableColumn here as style() may return 0.
     return style.display() == DisplayType::TableColumn && child.isRenderTableCol();
 }
 
 bool RenderTableCol::canHaveChildren() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->canHaveChildren(); }
     // Cols cannot have children. This is actually necessary to fix a bug
     // with libraries.uc.edu, which makes a <p> be a table-column.
     return isTableColumnGroup();
