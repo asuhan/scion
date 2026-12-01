@@ -402,13 +402,13 @@ void RenderText::setScionHandle(void* handle) {
 
 Layout::InlineTextBox* RenderText::layoutBox()
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->layoutBox(); }
     return downcast<Layout::InlineTextBox>(RenderObject::layoutBox());
 }
 
 const Layout::InlineTextBox* RenderText::layoutBox() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->layoutBox(); }
     return downcast<Layout::InlineTextBox>(RenderObject::layoutBox());
 }
 

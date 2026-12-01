@@ -6779,6 +6779,12 @@ func RenderBlockScion_hasPercentHeightDescendants(_ blockRaw: UnsafeRawPointer) 
   return block.hasPercentHeightDescendants()
 }
 
+@_cdecl("RenderTextScion_layoutBox")
+func RenderTextScion_layoutBox(_ textRaw: UnsafeRawPointer) -> UnsafeRawPointer? {
+  let text = Unmanaged<RenderTextWrapper>.fromOpaque(textRaw).takeUnretainedValue()
+  return text.layoutBox()?.p
+}
+
 @_cdecl("RenderTextScion_countRenderedCharacterOffsetsUntil")
 func RenderTextScion_countRenderedCharacterOffsetsUntil(
   _ textRaw: UnsafeRawPointer, _ offset: UInt32

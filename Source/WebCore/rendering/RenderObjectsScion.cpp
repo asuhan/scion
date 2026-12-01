@@ -1395,6 +1395,7 @@ extern "C" bool RenderBlockScion_hasMarginAfterQuirk(const void*);
 extern "C" void RenderBlockScion_markForPaginationRelayoutIfNeeded(void*);
 extern "C" bool RenderBlockScion_hasPercentHeightDescendants(const void*);
 extern "C" uint32_t RenderTextScion_countRenderedCharacterOffsetsUntil(const void*, uint32_t);
+extern "C" const void* RenderTextScion_layoutBox(const void*);
 extern "C" int32_t RenderInlineScion_marginLeft(const void*);
 extern "C" int32_t RenderInlineScion_marginBottom(const void*);
 extern "C" int32_t RenderInlineScion_marginStart(const void*, const void*);
@@ -5020,6 +5021,11 @@ bool RenderBlockScion::hasPercentHeightDescendants() const
 unsigned RenderTextScion::countRenderedCharacterOffsetsUntil(unsigned offset) const
 {
     return RenderTextScion_countRenderedCharacterOffsetsUntil(m_handle, offset);
+}
+
+Layout::InlineTextBox* RenderTextScion::layoutBox() const
+{
+    return static_cast<Layout::InlineTextBox*>(const_cast<void*>(RenderTextScion_layoutBox(m_handle)));
 }
 
 LayoutUnit RenderInlineScion::marginLeft() const

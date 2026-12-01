@@ -138,6 +138,7 @@ class Widget;
 
 namespace Layout {
 class InitialContainingBlock;
+class InlineTextBox;
 class LayoutState;
 }
 
@@ -803,6 +804,8 @@ public:
     void setSelectionState(RenderObject::HighlightState);
 
     unsigned countRenderedCharacterOffsetsUntil(unsigned offset) const;
+
+    Layout::InlineTextBox* layoutBox() const;
 
     void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;
 
