@@ -421,7 +421,7 @@ final class AutoTableLayout: TableLayout {
         if !colLogicalWidth.isAuto() && span == 1 && effCol < nEffCols
           && table.spanOfEffCol(effCol: UInt32(effCol)) == 1
         {
-          layoutStruct[effCol].logicalWidth = colLogicalWidth
+          layoutStruct[effCol].logicalWidth = LengthWrapper(copyOf: colLogicalWidth)
           if colLogicalWidth.isFixed()
             && layoutStruct[effCol].maxLogicalWidth < colLogicalWidth.value()
           {
@@ -537,7 +537,7 @@ final class AutoTableLayout: TableLayout {
                 && (!layoutStruct[ec].logicalWidth.isPercent()
                   || cellLogicalWidth.percent() > layoutStruct[ec].logicalWidth.percent())
               {
-                layoutStruct[ec].logicalWidth = cellLogicalWidth
+                layoutStruct[ec].logicalWidth = LengthWrapper(copyOf: cellLogicalWidth)
               }
             case .Calculated:
               layoutStruct[ec].logicalWidth = LengthWrapper()
@@ -582,7 +582,7 @@ final class AutoTableLayout: TableLayout {
     let spacingInRowDirection = table.hBorderSpacing().float()
 
     for i in 0..<nEffCols {
-      layoutStruct[i].effectiveLogicalWidth = layoutStruct[i].logicalWidth
+      layoutStruct[i].effectiveLogicalWidth = LengthWrapper(copyOf: layoutStruct[i].logicalWidth)
       layoutStruct[i].effectiveMinLogicalWidth = layoutStruct[i].minLogicalWidth
       layoutStruct[i].effectiveMaxLogicalWidth = layoutStruct[i].maxLogicalWidth
     }

@@ -234,7 +234,7 @@ final class FixedTableLayout: TableLayout {
         if (colStyleLogicalWidth.isFixed() || colStyleLogicalWidth.isPercent())
           && colStyleLogicalWidth.isPositive()
         {
-          width[Int(currentEffectiveColumn)] = colStyleLogicalWidth
+          width[Int(currentEffectiveColumn)] = LengthWrapper(copyOf: colStyleLogicalWidth)
           width[Int(currentEffectiveColumn)] *= Float32(spanInCurrentEffectiveColumn)
           usedWidth += effectiveColWidth * Float32(spanInCurrentEffectiveColumn)
         }
@@ -275,7 +275,7 @@ final class FixedTableLayout: TableLayout {
         let eSpan = table.spanOfEffCol(effCol: UInt32(currentColumn))
         // Only set if no col element has already set it.
         if width[currentColumn].isAuto() && !logicalWidth.isAuto() {
-          width[currentColumn] = logicalWidth
+          width[currentColumn] = LengthWrapper(copyOf: logicalWidth)
           width[currentColumn] *= Float32(eSpan) / Float32(span)
           usedWidth += fixedBorderBoxLogicalWidth * Float32(eSpan) / Float32(span)
         }

@@ -7812,8 +7812,8 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
       containingBlock: containerBlock, fragment: nil, checkForPerpendicularWritingMode: false)
 
     // Variables to solve.
-    let marginBefore = style().marginBefore()
-    let marginAfter = style().marginAfter()
+    let marginBefore = LengthWrapper(copyOf: style().marginBefore())
+    let marginAfter = LengthWrapper(copyOf: style().marginAfter())
 
     let originalLogicalTop = style().logicalTop()
     let originalLogicalBottom = style().logicalBottom()
@@ -7981,8 +7981,10 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     var logicalLeft = LengthWrapper(copyOf: originalLogicalLeft)
     var logicalRight = LengthWrapper(copyOf: originalLogicalRight)
 
-    let marginLogicalLeft = isHorizontal ? style().marginLeft() : style().marginTop()
-    let marginLogicalRight = isHorizontal ? style().marginRight() : style().marginBottom()
+    let marginLogicalLeft = LengthWrapper(
+      copyOf: isHorizontal ? style().marginLeft() : style().marginTop())
+    let marginLogicalRight = LengthWrapper(
+      copyOf: isHorizontal ? style().marginRight() : style().marginBottom())
     var marginLogicalLeftAlias = MarginLogicalLeftValue(
       isLeftToRightDirection: style().isLeftToRightDirection())
     var marginLogicalRightAlias = MarginLogicalRightValue(
