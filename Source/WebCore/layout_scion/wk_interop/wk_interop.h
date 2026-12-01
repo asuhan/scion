@@ -2181,6 +2181,7 @@ bool Document_inLimitedQuirksMode(const void* raw);
 bool Document_inNoQuirksMode(const void*);
 void* Document_focusedElement(const void*);
 void* Document_ownerElement(const void*);
+void* Document_body(const void*);
 void* Document_bodyOrFrameset(const void*);
 void* Document_markersIfExists(void*);
 bool DocumentMarkerController_hasMarkers(const void*);
