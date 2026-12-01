@@ -98,8 +98,8 @@ struct ColorWrapper: Equatable {
     fatalError("Not implemented")
   }
 
+  // Like upstream's toColorTypeLossy, an invalid color converts to transparent black.
   func toSRGBA() -> SRGBA<UInt8> {
-    assert(valid)
     return srgba
   }
 
