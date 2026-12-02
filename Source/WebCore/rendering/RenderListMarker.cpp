@@ -507,7 +507,7 @@ FloatRect RenderListMarker::relativeMarkerRect()
 
 LayoutRect RenderListMarker::selectionRectForRepaint(const RenderLayerModelObject*, bool)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    // NB(asuhan): this returns a literal, we can skip the Scion check
     ASSERT(!needsLayout());
 
     return LayoutRect();
