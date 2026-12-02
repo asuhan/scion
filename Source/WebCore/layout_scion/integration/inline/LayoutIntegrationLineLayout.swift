@@ -373,7 +373,7 @@ class LayoutIntegration {
         return typeOfChange == .NodeInsertion
       }
       if let inlineRenderer = renderer as? RenderInlineWrapper {
-        return typeOfChange == .NodeInsertion && inlineRenderer.firstChild() != nil
+        return typeOfChange == .NodeInsertion && inlineRenderer.firstChild() == nil
       }
       return false
     }
