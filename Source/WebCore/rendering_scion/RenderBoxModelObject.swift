@@ -1284,7 +1284,7 @@ class RenderBoxModelObjectWrapper: RenderLayerModelObjectWrapper {
   }
 
   func chooseInterpolationQuality(
-    context: GraphicsContextWrapper, image: ImageWrapper, layer: FillLayerWrapper,
+    context: GraphicsContextWrapper, image: ImageWrapper, layer: UnsafeRawPointer,
     size: LayoutSizeWrapper
   ) -> InterpolationQuality {
     assert(isNativeImpl())

@@ -46,7 +46,7 @@ class ImageQualityController {
 
   func chooseInterpolationQuality(
     _ context: GraphicsContextWrapper, _ object: RenderBoxModelObjectWrapper, _ image: ImageWrapper,
-    _ layer: FillLayerWrapper, _ size: LayoutSizeWrapper
+    _ layer: UnsafeRawPointer, _ size: LayoutSizeWrapper
   ) -> InterpolationQuality {
     // If the image is not a bitmap image, then none of this is relevant and we just paint at high quality.
     if !(image.isBitmapImage() || image.isPDFDocumentImage()) || context.paintingDisabled() {
@@ -147,10 +147,10 @@ class ImageQualityController {
   // Upstream's HashMap<SingleThreadWeakRef<RenderBoxModelObject>, LayerSizeMap>.
   private typealias ObjectLayerSizeMap = WeakHashMap<RenderBoxModelObjectWrapper, LayerSizeMap>
 
-  private func layerKey(_ layer: FillLayerWrapper) -> UInt { return CPtrToInt(layer.p) }
+  private func layerKey(_ layer: UnsafeRawPointer) -> UInt { return CPtrToInt(layer) }
 
   private func removeLayer(
-    _ object: RenderBoxModelObjectWrapper, _ innerMap: LayerSizeMap?, _ layer: FillLayerWrapper
+    _ object: RenderBoxModelObjectWrapper, _ innerMap: LayerSizeMap?, _ layer: UnsafeRawPointer
   ) {
     guard let innerMap else { return }
     innerMap.sizes.removeValue(forKey: layerKey(layer))
@@ -160,7 +160,7 @@ class ImageQualityController {
   }
 
   private func set(
-    _ object: RenderBoxModelObjectWrapper, _ innerMap: LayerSizeMap?, _ layer: FillLayerWrapper,
+    _ object: RenderBoxModelObjectWrapper, _ innerMap: LayerSizeMap?, _ layer: UnsafeRawPointer,
     _ size: LayoutSizeWrapper
   ) {
     if let innerMap {

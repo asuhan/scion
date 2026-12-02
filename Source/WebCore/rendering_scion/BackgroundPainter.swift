@@ -607,7 +607,7 @@ class BackgroundPainter {
           decodingMode: renderer.decodingModeForImageDraw(image: image, paintInfo: paintInfo),
           orientation: .FromImage,
           interpolationQuality: renderer.chooseInterpolationQuality(
-            context: context, image: image, layer: bgLayer, size: geometry.tileSize
+            context: context, image: image, layer: bgLayer.p, size: geometry.tileSize
           ),
           allowImageSubsampling: document().settings().imageSubsamplingEnabled() ? .Yes : .No,
           showDebugBackground: document().settings().showDebugBorders() ? .Yes : .No
