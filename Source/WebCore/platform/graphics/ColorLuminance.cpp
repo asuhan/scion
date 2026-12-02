@@ -41,6 +41,13 @@ extern "C" WEBCORE_EXPORT double SRGBA_relativeLuminance(SRGBARaw srgba)
     return WebCore::relativeLuminance(color);
 }
 
+extern "C" WEBCORE_EXPORT SRGBARaw SRGBA_colorWithAlphaMultipliedBy(SRGBARaw srgba, float amount)
+{
+    WebCore::Color color({ srgba.red, srgba.green, srgba.blue, srgba.alpha });
+    auto [r, g, b, a] = color.colorWithAlphaMultipliedBy(amount).toColorTypeLossy<WebCore::SRGBA<uint8_t>>().resolved();
+    return { r, g, b, a };
+}
+
 extern "C" WEBCORE_EXPORT SRGBARaw SRGBA_lightened(SRGBARaw srgba)
 {
     WebCore::Color color({ srgba.red, srgba.green, srgba.blue, srgba.alpha });

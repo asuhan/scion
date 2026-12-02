@@ -79,8 +79,10 @@ struct ColorWrapper: Equatable {
   }
 
   func colorWithAlphaMultipliedBy(amount: Float32) -> ColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    let srgba = toSRGBA()
+    let d = wk_interop.SRGBA_colorWithAlphaMultipliedBy(
+      SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha), amount)
+    return ColorWrapper(SRGBA(red: d.red, green: d.green, blue: d.blue, alpha: d.alpha))
   }
 
   func colorWithAlpha(_ alpha: Float32) -> ColorWrapper {
