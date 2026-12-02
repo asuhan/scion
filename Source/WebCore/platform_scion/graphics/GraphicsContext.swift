@@ -463,8 +463,10 @@ class GraphicsContextWrapper {
   }
 
   func drawDotsForDocumentMarker(rect: FloatRectWrapper, style: DocumentMarkerLineStyle) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    let color = style.color.toSRGBA()
+    wk_interop.GraphicsContext_drawDotsForDocumentMarker(
+      p!, toFloatRectRaw(rect), style.mode.rawValue,
+      SRGBARaw(red: color.red, green: color.green, blue: color.blue, alpha: color.alpha))
   }
 
   // DisplayList

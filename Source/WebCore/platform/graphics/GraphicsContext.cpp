@@ -488,6 +488,12 @@ extern "C" WEBCORE_EXPORT void GraphicsContext_drawLineForText(void* p, FloatRec
     static_cast<WebCore::GraphicsContext*>(p)->drawLineForText({ rect_raw.x, rect_raw.y, rect_raw.width, rect_raw.height }, printing, doubleUnderlines, static_cast<WebCore::StrokeStyle>(style));
 }
 
+extern "C" WEBCORE_EXPORT void GraphicsContext_drawDotsForDocumentMarker(void* p, FloatRectRaw rect, uint8_t mode, SRGBARaw color)
+{
+    WebCore::DocumentMarkerLineStyle style { static_cast<WebCore::DocumentMarkerLineStyleMode>(mode), WebCore::Color { WebCore::SRGBA<uint8_t> { color.red, color.green, color.blue, color.alpha } } };
+    static_cast<WebCore::GraphicsContext*>(p)->drawDotsForDocumentMarker({ rect.x, rect.y, rect.width, rect.height }, style);
+}
+
 extern "C" WEBCORE_EXPORT void GraphicsContext_drawLinesForText(void* p, FloatPointRaw point_raw, float thickness, const double* widths, uint64_t widths_count, bool printing, bool doubleUnderlines, uint8_t style)
 {
     WebCore::DashArray dashes;
