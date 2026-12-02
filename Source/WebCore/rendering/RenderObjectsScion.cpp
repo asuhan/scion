@@ -892,6 +892,12 @@ extern "C" bool LegacyRenderSVGRootScion_isInLayout(const void*);
 
 extern "C" bool LegacyRenderSVGRootScion_isEmbeddedThroughSVGImage(const void*);
 
+extern "C" void RenderImageScion_setWk(void*, void*);
+
+extern "C" void RenderImageScion_setImageResource(void*, void*);
+
+extern "C" void* RenderImageScion_imageResource(const void*);
+
 extern "C" void RenderFlexibleBoxScion_setWk(void*, void*);
 extern "C" void RenderFlexibleBoxScion_clearCachedFlexItemIntrinsicContentLogicalHeight(void*, const void*);
 extern "C" void RenderFlexibleBoxScion_clearCachedMainSizeForFlexItem(void*, const void*);
@@ -3231,6 +3237,21 @@ AffineTransform LegacyRenderSVGRootScion::localToParentTransform() const
     double t[6];
     LegacyRenderSVGRootScion_localToParentTransform(m_handle, t);
     return { t[0], t[1], t[2], t[3], t[4], t[5] };
+}
+
+void RenderImageScion::setWk(void* wk)
+{
+    RenderImageScion_setWk(wk, m_handle);
+}
+
+void RenderImageScion::setImageResource(RenderImageResource& imageResource)
+{
+    RenderImageScion_setImageResource(m_handle, &imageResource);
+}
+
+RenderImageResource& RenderImageScion::imageResource() const
+{
+    return *static_cast<RenderImageResource*>(RenderImageScion_imageResource(m_handle));
 }
 
 RenderStyle RenderListItemScion::computeMarkerStyle() const

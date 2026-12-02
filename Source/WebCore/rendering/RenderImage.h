@@ -31,6 +31,7 @@ namespace WebCore {
 
 class HTMLAreaElement;
 class HTMLMapElement;
+class RenderImageScion;
 
 enum ImageSizeChangeType {
     ImageSizeChangeNone,
@@ -45,10 +46,16 @@ public:
     RenderImage(Type, Document&, RenderStyle&&, StyleImage* = nullptr);
     virtual ~RenderImage();
 
-    RenderImageResource& imageResource() { return *m_imageResource; }
-    const RenderImageResource& imageResource() const { return *m_imageResource; }
+    void setScionHandle(void* handle);
+
+    WEBCORE_EXPORT RenderImageResource& imageResource();
+    WEBCORE_EXPORT const RenderImageResource& imageResource() const;
     CheckedRef<RenderImageResource> checkedImageResource() const;
-    CachedImage* cachedImage() const { return imageResource().cachedImage(); }
+    CachedImage* cachedImage() const
+    {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
+        return imageResource().cachedImage();
+    }
 
     ImageSizeChangeType setImageSizeForAltText(CachedImage* newImage = nullptr);
 
@@ -61,18 +68,46 @@ public:
     void collectSelectionGeometries(Vector<SelectionGeometry>&, unsigned, unsigned) override;
 #endif
 
-    void setIsGeneratedContent(bool generated = true) { m_isGeneratedContent = generated; }
+    void setIsGeneratedContent(bool generated = true)
+    {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
+        m_isGeneratedContent = generated;
+    }
 
-    bool isGeneratedContent() const { return m_isGeneratedContent; }
+    bool isGeneratedContent() const
+    {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
+        return m_isGeneratedContent;
+    }
 
-    const String& altText() const { return m_altText; }
-    void setAltText(const String& altText) { m_altText = altText; }
+    const String& altText() const
+    {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
+        return m_altText;
+    }
+    void setAltText(const String& altText)
+    {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
+        m_altText = altText;
+    }
 
     void setImageDevicePixelRatio(float factor);
-    float imageDevicePixelRatio() const { return m_imageDevicePixelRatio; }
+    float imageDevicePixelRatio() const
+    {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
+        return m_imageDevicePixelRatio;
+    }
 
-    void setHasShadowControls(bool hasShadowControls) { m_hasShadowControls = hasShadowControls; }
-    void setHasImageOverlay() { m_hasImageOverlay = true; }
+    void setHasShadowControls(bool hasShadowControls)
+    {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
+        m_hasShadowControls = hasShadowControls;
+    }
+    void setHasImageOverlay()
+    {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
+        m_hasImageOverlay = true;
+    }
     
     bool isShowingMissingOrImageError() const;
     bool isShowingAltText() const;
@@ -81,7 +116,11 @@ public:
 
     bool hasNonBitmapImage() const;
 
-    String accessibilityDescription() const { return imageResource().image()->accessibilityDescription(); }
+    String accessibilityDescription() const
+    {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
+        return imageResource().image()->accessibilityDescription();
+    }
 
     bool hasAnimatedImage() const;
 
@@ -109,14 +148,17 @@ protected:
 
     void intrinsicSizeChanged() override
     {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
         imageChanged(imageResource().imagePtr());
     }
 
 private:
+    // NB(asuhan): this returns a literal, we can skip the Scion check
     ASCIILiteral renderName() const override { return "RenderImage"_s; }
 
     bool canHaveChildren() const override;
 
+    // NB(asuhan): this returns a literal, we can skip the Scion check
     bool isImage() const override { return true; }
 
     void paintReplaced(PaintInfo&, const LayoutPoint&) override;
@@ -139,7 +181,11 @@ private:
     
     void layoutShadowContent(const LayoutSize& oldSize);
 
-    bool hasShadowContent() const { return m_hasShadowControls || m_hasImageOverlay; }
+    bool hasShadowContent() const
+    {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
+        return m_hasShadowControls || m_hasImageOverlay;
+    }
 
     LayoutUnit computeReplacedLogicalWidth(ShouldComputePreferred = ComputeActual) const override;
     LayoutUnit computeReplacedLogicalHeight(std::optional<LayoutUnit> estimatedUsedWidth = std::nullopt) const override;
@@ -156,6 +202,7 @@ private:
     bool m_hasShadowControls { false };
     bool m_hasImageOverlay { false };
     float m_imageDevicePixelRatio { 1 };
+    std::unique_ptr<RenderImageScion> m_scion;
 
     friend class RenderImageScaleObserver;
 };

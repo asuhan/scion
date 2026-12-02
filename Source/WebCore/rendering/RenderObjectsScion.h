@@ -119,6 +119,7 @@ class HitTestResult;
 class RenderCounter;
 class RenderFragmentContainer;
 class AffineTransform;
+class RenderImageResource;
 class RenderLayer;
 class RenderLayerCompositor;
 class RenderLayerModelObject;
@@ -2042,6 +2043,22 @@ public:
     bool isInLayout() const;
 
     std::optional<FloatRect> computeFloatVisibleRectInContainer(const FloatRect&, const RenderLayerModelObject* container, RenderObject::VisibleRectContext) const;
+
+private:
+    void* m_handle;
+};
+
+class RenderImageScion final {
+public:
+    RenderImageScion(void* handle)
+        : m_handle(handle)
+    {
+    }
+
+    void setWk(void*);
+
+    void setImageResource(RenderImageResource&);
+    RenderImageResource& imageResource() const;
 
 private:
     void* m_handle;

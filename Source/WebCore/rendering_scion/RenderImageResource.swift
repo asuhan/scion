@@ -31,6 +31,11 @@ class RenderImageResource {
     fatalError("Not implemented")
   }
 
+  // Wraps the C++ image resource of a C++ RenderImage or its twin.
+  init(p: UnsafeMutableRawPointer) { self.p = p }
+
+  let p: UnsafeMutableRawPointer
+
   func cachedImage() -> CachedImageWrapper? {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

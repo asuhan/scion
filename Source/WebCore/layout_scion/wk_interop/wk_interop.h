@@ -2682,6 +2682,7 @@ bool FileList_isEmpty(const void*);
 bool HTMLInputElement_canReceiveDroppedFiles(const void*);
 const void* HTMLInputElement_valueWithDefault(const void*);
 void* RenderTextFragment_createFromContentString(void*, const void*);
+void* RenderImage_imageResource(void*);
 void RenderTreeBuilder_attach(void*, void*);
 void RenderTreeBuilder_destroy(void*);
 void HTMLTextFormControlElement_updatePlaceholderVisibility(void*);

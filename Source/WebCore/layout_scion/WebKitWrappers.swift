@@ -5601,6 +5601,26 @@ func LegacyRenderSVGRootScion_localToParentTransform(
   transform[5] = t.f()
 }
 
+@_cdecl("RenderImageScion_setWk")
+func RenderImageScion_setWk(_ wk: UnsafeMutableRawPointer, _ imageRaw: UnsafeMutableRawPointer) {
+  let image = Unmanaged<RenderImageWrapper>.fromOpaque(imageRaw).takeUnretainedValue()
+  image.setWk(wk)
+}
+
+@_cdecl("RenderImageScion_setImageResource")
+func RenderImageScion_setImageResource(
+  _ imageRaw: UnsafeMutableRawPointer, _ imageResourceRaw: UnsafeMutableRawPointer
+) {
+  let image = Unmanaged<RenderImageWrapper>.fromOpaque(imageRaw).takeUnretainedValue()
+  image.setImageResource(RenderImageResource(p: imageResourceRaw))
+}
+
+@_cdecl("RenderImageScion_imageResource")
+func RenderImageScion_imageResource(_ imageRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer {
+  let image = Unmanaged<RenderImageWrapper>.fromOpaque(imageRaw).takeUnretainedValue()
+  return image.imageResource().p
+}
+
 @_cdecl("RenderHTMLCanvasScion_setWk")
 func RenderHTMLCanvasScion_setWk(
   _ wk: UnsafeMutableRawPointer, _ canvasRaw: UnsafeMutableRawPointer

@@ -47,9 +47,17 @@ private func isDeferredImage(_ element: ElementWrapper?) -> Bool {
 }
 
 class RenderImageWrapper: RenderReplacedWrapper {
-  private func imageResource() -> RenderImageResource {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+  func imageResource() -> RenderImageResource {
+    if !isNativeImpl() {
+      return RenderImageResource(p: wk_interop.RenderImage_imageResource(id()))
+    }
+    return m_imageResource!
+  }
+
+  // The C++ twin owns the image resource, since the image loaders and the cached image talk to it.
+  func setImageResource(_ imageResource: RenderImageResource) {
+    assert(isNativeImpl())
+    m_imageResource = imageResource
   }
 
   func altText() -> StringWrapper {
@@ -784,7 +792,15 @@ class RenderImageWrapper: RenderReplacedWrapper {
       || (style().logicalWidth().isAuto() && style().logicalHeight().isAuto())
   }
 
+  // TODO(asuhan): remove
+  func setWk(_ wk: UnsafeMutableRawPointer) { self.wk = wk }
+
+  override func getWk() -> UnsafeMutableRawPointer { return wk! }
+
+  private var wk: UnsafeMutableRawPointer? = nil
+
   // Text to display as long as the image isn't available.
   private let m_altText = StringWrapper()
+  private var m_imageResource: RenderImageResource? = nil
   private var needsToSetSizeForAltText = false
 }

@@ -59,6 +59,7 @@
 #include "RenderFragmentedFlow.h"
 #include "RenderImageResourceStyleImage.h"
 #include "RenderLayoutState.h"
+#include "RenderObjectsScion.h"
 #include "RenderStyleSetters.h"
 #include "RenderTheme.h"
 #include "RenderView.h"
@@ -88,6 +89,11 @@ extern "C" WEBCORE_EXPORT const void* RenderImage_altText(const void* p)
     return &static_cast<const WebCore::RenderImage*>(p)->altText();
 }
 
+extern "C" WEBCORE_EXPORT void* RenderImage_imageResource(void* p)
+{
+    return &static_cast<WebCore::RenderImage*>(p)->imageResource();
+}
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_OR_ISO_ALLOCATED_IMPL(RenderImage);
@@ -99,6 +105,7 @@ WTF_MAKE_TZONE_OR_ISO_ALLOCATED_IMPL(RenderImage);
 // of the start and end, we need to know the whole Position.
 void RenderImage::collectSelectionGeometries(Vector<SelectionGeometry>& geometries, unsigned, unsigned)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     RenderBlock* containingBlock = this->containingBlock();
 
     IntRect imageRect;
@@ -184,8 +191,37 @@ RenderImage::RenderImage(Type type, Document& document, RenderStyle&& style, Sty
 // Do not add any code in below destructor. Add it to willBeDestroyed() instead.
 RenderImage::~RenderImage() = default;
 
+void RenderImage::setScionHandle(void* handle)
+{
+    RenderObject::setScionHandle(handle);
+    RenderElement::setScionHandle(handle);
+    RenderLayerModelObject::setScionHandle(handle);
+    RenderBoxModelObject::setScionHandle(handle);
+    RenderBox::setScionHandle(handle);
+    RenderReplaced::setScionHandle(handle);
+    m_scion = std::make_unique<RenderImageScion>(handle);
+    m_scion->setWk(this);
+    // The C++ image resource stays the one the loaders and the cached image talk to; the Swift twin wraps it.
+    m_scion->setImageResource(*m_imageResource);
+}
+
+RenderImageResource& RenderImage::imageResource()
+{
+    if (m_scion)
+        return m_scion->imageResource();
+    return *m_imageResource;
+}
+
+const RenderImageResource& RenderImage::imageResource() const
+{
+    if (m_scion)
+        return m_scion->imageResource();
+    return *m_imageResource;
+}
+
 void RenderImage::willBeDestroyed()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     imageResource().shutdown();
     RenderReplaced::willBeDestroyed();
 }
@@ -201,6 +237,7 @@ static const int maxAltTextHeight = 256;
 
 IntSize RenderImage::imageSizeForError(CachedImage* newImage) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     ASSERT_ARG(newImage, newImage);
     ASSERT_ARG(newImage, newImage->imageForRenderer(this));
 
@@ -221,6 +258,7 @@ IntSize RenderImage::imageSizeForError(CachedImage* newImage) const
 // image size changed.
 ImageSizeChangeType RenderImage::setImageSizeForAltText(CachedImage* newImage /* = 0 */)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     IntSize imageSize;
     if (newImage && newImage->imageForRenderer(this))
         imageSize = imageSizeForError(newImage);
@@ -245,6 +283,7 @@ ImageSizeChangeType RenderImage::setImageSizeForAltText(CachedImage* newImage /*
 
 void RenderImage::styleWillChange(StyleDifference diff, const RenderStyle& newStyle)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (!hasInitializedStyle())
         imageResource().initialize(*this);
     RenderReplaced::styleWillChange(diff, newStyle);
@@ -252,6 +291,7 @@ void RenderImage::styleWillChange(StyleDifference diff, const RenderStyle& newSt
 
 void RenderImage::styleDidChange(StyleDifference diff, const RenderStyle* oldStyle)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     RenderReplaced::styleDidChange(diff, oldStyle);
     if (m_needsToSetSizeForAltText) {
         if (!m_altText.isEmpty() && setImageSizeForAltText(cachedImage()))
@@ -272,6 +312,7 @@ void RenderImage::styleDidChange(StyleDifference diff, const RenderStyle* oldSty
 
 bool RenderImage::shouldCollapseToEmpty() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     auto imageRepresentsNothing = [&] {
         if (!element()->hasAttribute(HTMLNames::altAttr))
             return false;
@@ -290,6 +331,7 @@ bool RenderImage::shouldCollapseToEmpty() const
 
 LayoutUnit RenderImage::computeReplacedLogicalWidth(ShouldComputePreferred shouldComputePreferred) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (shouldCollapseToEmpty())
         return { };
     return RenderReplaced::computeReplacedLogicalWidth(shouldComputePreferred);
@@ -297,6 +339,7 @@ LayoutUnit RenderImage::computeReplacedLogicalWidth(ShouldComputePreferred shoul
 
 LayoutUnit RenderImage::computeReplacedLogicalHeight(std::optional<LayoutUnit> estimatedUsedWidth) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (shouldCollapseToEmpty())
         return { };
     return RenderReplaced::computeReplacedLogicalHeight(estimatedUsedWidth);
@@ -304,6 +347,7 @@ LayoutUnit RenderImage::computeReplacedLogicalHeight(std::optional<LayoutUnit> e
 
 LayoutUnit RenderImage::baselinePosition(FontBaseline baselineType, bool firstLine, LineDirectionMode direction, LinePositionMode linePositionMode) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     LayoutUnit offset;
 #if ENABLE(MULTI_REPRESENTATION_HEIC)
     if (isMultiRepresentationHEIC()) {
@@ -316,6 +360,7 @@ LayoutUnit RenderImage::baselinePosition(FontBaseline baselineType, bool firstLi
 
 void RenderImage::imageChanged(WrappedImagePtr newImage, const IntRect* rect)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (renderTreeBeingDestroyed())
         return;
 
@@ -354,6 +399,7 @@ void RenderImage::imageChanged(WrappedImagePtr newImage, const IntRect* rect)
 
 void RenderImage::updateIntrinsicSizeIfNeeded(const LayoutSize& newSize)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (imageResource().errorOccurred() || !m_imageResource->cachedImage())
         return;
     setIntrinsicSize(newSize);
@@ -361,6 +407,7 @@ void RenderImage::updateIntrinsicSizeIfNeeded(const LayoutSize& newSize)
 
 void RenderImage::updateInnerContentRect()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     // Propagate container size to image resource.
     IntSize containerSize(replacedContentRect().size());
     if (!containerSize.isEmpty()) {
@@ -373,6 +420,7 @@ void RenderImage::updateInnerContentRect()
 
 void RenderImage::repaintOrMarkForLayout(ImageSizeChangeType imageSizeChange, const IntRect* rect)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     LayoutSize newIntrinsicSize = imageResource().intrinsicSize(style().usedZoom());
     LayoutSize oldIntrinsicSize = intrinsicSize();
 
@@ -417,6 +465,7 @@ void RenderImage::repaintOrMarkForLayout(ImageSizeChangeType imageSizeChange, co
 
 void RenderImage::notifyFinished(CachedResource& newImage, const NetworkLoadMetrics& metrics, LoadWillContinueInAnotherProcess loadWillContinueInAnotherProcess)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (renderTreeBeingDestroyed())
         return;
 
@@ -436,6 +485,7 @@ void RenderImage::notifyFinished(CachedResource& newImage, const NetworkLoadMetr
 
 void RenderImage::setImageDevicePixelRatio(float factor)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (m_imageDevicePixelRatio == factor)
         return;
 
@@ -445,21 +495,25 @@ void RenderImage::setImageDevicePixelRatio(float factor)
 
 bool RenderImage::isShowingMissingOrImageError() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return !imageResource().cachedImage() || imageResource().errorOccurred();
 }
 
 bool RenderImage::isShowingAltText() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return isShowingMissingOrImageError() && !m_altText.isEmpty();
 }
 
 bool RenderImage::shouldDisplayBrokenImageIcon() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return imageResource().errorOccurred();
 }
 
 bool RenderImage::hasNonBitmapImage() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (!imageResource().cachedImage())
         return false;
 
@@ -469,6 +523,7 @@ bool RenderImage::hasNonBitmapImage() const
 
 bool RenderImage::hasAnimatedImage() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (auto* image = cachedImage() ? cachedImage()->image() : nullptr)
         return image->isAnimated();
     return false;
@@ -477,6 +532,7 @@ bool RenderImage::hasAnimatedImage() const
 #if ENABLE(MULTI_REPRESENTATION_HEIC)
 bool RenderImage::isMultiRepresentationHEIC() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     RefPtr imageElement = dynamicDowncast<HTMLImageElement>(element());
     if (!imageElement)
         return false;
@@ -487,6 +543,7 @@ bool RenderImage::isMultiRepresentationHEIC() const
 
 void RenderImage::paintIncompleteImageOutline(PaintInfo& paintInfo, LayoutPoint paintOffset, LayoutUnit borderWidth) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     auto contentSize = this->contentSize();
     if (contentSize.width() <= 2 || contentSize.height() <= 2)
         return;
@@ -512,6 +569,7 @@ static bool isDeferredImage(Element* element)
 
 void RenderImage::paintReplaced(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     GraphicsContext& context = paintInfo.context();
     if (context.invalidatingImagesWithAsyncDecodes()) {
         if (cachedImage() && cachedImage()->isClientWaitingForAsyncDecoding(*this))
@@ -670,6 +728,7 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo, const LayoutPoint& paintOf
 
 void RenderImage::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     RenderReplaced::paint(paintInfo, paintOffset);
     
     if (paintInfo.phase == PaintPhase::Outline)
@@ -678,6 +737,7 @@ void RenderImage::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
     
 void RenderImage::paintAreaElementFocusRing(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (document().printing() || !frame().selection().isFocusedAndActive())
         return;
     
@@ -721,6 +781,7 @@ void RenderImage::paintAreaElementFocusRing(PaintInfo& paintInfo, const LayoutPo
 
 void RenderImage::areaElementFocusChanged(HTMLAreaElement* element)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     ASSERT_UNUSED(element, element->imageElement() == this->element());
 
     // It would be more efficient to only repaint the focus ring rectangle
@@ -731,6 +792,7 @@ void RenderImage::areaElementFocusChanged(HTMLAreaElement* element)
 
 ImageDrawResult RenderImage::paintIntoRect(PaintInfo& paintInfo, const FloatRect& rect)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (!imageResource().cachedImage() || imageResource().errorOccurred() || rect.width() <= 0 || rect.height() <= 0)
         return ImageDrawResult::DidNothing;
 
@@ -780,6 +842,7 @@ ImageDrawResult RenderImage::paintIntoRect(PaintInfo& paintInfo, const FloatRect
 
 bool RenderImage::foregroundIsKnownToBeOpaqueInRect(const LayoutRect& localRect, unsigned maxDepthToTest) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     UNUSED_PARAM(maxDepthToTest);
     if (!imageResource().cachedImage() || imageResource().errorOccurred())
         return false;
@@ -809,6 +872,7 @@ bool RenderImage::foregroundIsKnownToBeOpaqueInRect(const LayoutRect& localRect,
 
 bool RenderImage::computeBackgroundIsKnownToBeObscured(const LayoutPoint& paintOffset)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (!hasBackground())
         return false;
     
@@ -820,17 +884,20 @@ bool RenderImage::computeBackgroundIsKnownToBeObscured(const LayoutPoint& paintO
 
 LayoutUnit RenderImage::minimumReplacedHeight() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return imageResource().errorOccurred() ? intrinsicSize().height() : 0_lu;
 }
 
 RefPtr<HTMLMapElement> RenderImage::imageMap() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     auto* imageElement = dynamicDowncast<HTMLImageElement>(element());
     return imageElement ? imageElement->associatedMapElement() : nullptr;
 }
 
 bool RenderImage::nodeAtPoint(const HitTestRequest& request, HitTestResult& result, const HitTestLocation& locationInContainer, const LayoutPoint& accumulatedOffset, HitTestAction hitTestAction)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     HitTestResult tempResult(result.hitTestLocation());
     bool inside = RenderReplaced::nodeAtPoint(request, tempResult, locationInContainer, accumulatedOffset, hitTestAction);
 
@@ -855,6 +922,7 @@ bool RenderImage::nodeAtPoint(const HitTestRequest& request, HitTestResult& resu
 
 void RenderImage::updateAltText()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (!element())
         return;
 
@@ -866,11 +934,13 @@ void RenderImage::updateAltText()
 
 bool RenderImage::canHaveChildren() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return hasShadowContent();
 }
 
 void RenderImage::layout()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     // Recomputing overflow is required only when child content is present.
     if (needsSimplifiedNormalFlowLayoutOnly() && !hasShadowContent()) {
         clearNeedsLayout();
@@ -890,6 +960,7 @@ void RenderImage::layout()
 
 void RenderImage::layoutShadowContent(const LayoutSize& oldSize)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     for (auto& renderBox : childrenOfType<RenderBox>(*this)) {
         bool childNeedsLayout = renderBox.needsLayout();
         // If the region chain has changed we also need to relayout the children to update the region box info.
@@ -920,6 +991,7 @@ void RenderImage::layoutShadowContent(const LayoutSize& oldSize)
 
 void RenderImage::computeIntrinsicRatioInformation(FloatSize& intrinsicSize, FloatSize& intrinsicRatio) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     ASSERT(!shouldApplySizeContainment());
     RenderReplaced::computeIntrinsicRatioInformation(intrinsicSize, intrinsicRatio);
 
@@ -944,6 +1016,7 @@ void RenderImage::computeIntrinsicRatioInformation(FloatSize& intrinsicSize, Flo
 
 bool RenderImage::needsPreferredWidthsRecalculation() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (RenderReplaced::needsPreferredWidthsRecalculation())
         return true;
     return embeddedContentBox();
@@ -951,6 +1024,7 @@ bool RenderImage::needsPreferredWidthsRecalculation() const
 
 RenderBox* RenderImage::embeddedContentBox() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (auto* cachedImage = this->cachedImage()) {
         if (auto* image = dynamicDowncast<SVGImage>(cachedImage->image()))
             return image->embeddedContentBox();
@@ -960,6 +1034,7 @@ RenderBox* RenderImage::embeddedContentBox() const
 
 CheckedRef<RenderImageResource> RenderImage::checkedImageResource() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return *m_imageResource;
 }
 
