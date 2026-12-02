@@ -20,6 +20,8 @@
  *
  */
 
+import wk_interop
+
 // Used to represent a text substring of an element, e.g., for text runs that are split because of
 // first letter and that must therefore have different styles (and positions in the render tree).
 // We cache offsets so that text transformations can be applied in such a way that we can recover
@@ -113,8 +115,8 @@ final class RenderTextFragmentWrapper: RenderTextWrapper {
     if m_firstLetter == nil {
       return
     }
-    // TODO(asuhan): destroy the first letter through the render tree builder
-    fatalError("Not implemented")
+    wk_interop.RenderTreeBuilder_destroy(wkRenderObject(m_firstLetter))
+    assert(m_firstLetter == nil)
   }
 
   override func previousCharacter() -> UChar {
