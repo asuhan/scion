@@ -21,54 +21,50 @@
     Boston, MA 02110-1301, USA.
 */
 
+import wk_interop
+
 final class CachedImageWrapper: CachedResourceWrapper {
   func image() -> ImageWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return createImageWrapper(wk_interop.CachedImage_image(p))
   }
 
   func imageForRenderer(renderer: RenderObjectWrapper?) -> ImageWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return createImageWrapper(wk_interop.CachedImage_imageForRenderer(p, wkRenderObject(renderer)))
   }
 
   func hasImage() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.CachedImage_hasImage(p)
   }
 
   func currentFrameKnownToBeOpaque(_ renderer: RenderElementWrapper?) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.CachedImage_currentFrameKnownToBeOpaque(p, wkRenderObject(renderer))
   }
 
   func brokenImage(_ deviceScaleFactor: Float32) -> (ImageWrapper?, Float32) {  // Returns an image and the image's resolution scale factor.
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    var scaleFactor: Float32 = 1
+    let image = wk_interop.CachedImage_brokenImage(p, deviceScaleFactor, &scaleFactor)
+    return (createImageWrapper(image), scaleFactor)
   }
 
   func willPaintBrokenImage() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.CachedImage_willPaintBrokenImage(p)
   }
 
   func canRender(_ renderer: RenderElementWrapper, _ multiplier: Float32) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.CachedImage_canRender(p, wkRenderObject(renderer), multiplier)
   }
 
   func isClientWaitingForAsyncDecoding(client: CachedImageClientWrapper) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.CachedImage_isClientWaitingForAsyncDecoding(
+      p, wkRenderObject((client as! RenderObjectWrapper)))
   }
 
   func addClientWaitingForAsyncDecoding(client: CachedImageClientWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    wk_interop.CachedImage_addClientWaitingForAsyncDecoding(
+      p, wkRenderObject((client as! RenderObjectWrapper)))
   }
 
   func removeAllClientsWaitingForAsyncDecoding() {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    wk_interop.CachedImage_removeAllClientsWaitingForAsyncDecoding(p)
   }
 }

@@ -127,6 +127,17 @@ class Document: TreeScopeWrapper {
 
   func inNoQuirksMode() -> Bool { return wk_interop.Document_inNoQuirksMode(p) }
 
+  func cachedResourceLoader() -> CachedResourceLoaderWrapper {
+    return CachedResourceLoaderWrapper(wk_interop.Document_cachedResourceLoader(p))
+  }
+
+  // TODO(asuhan): remove this, it's not needed in Swift
+  func protectedCachedResourceLoader() -> CachedResourceLoaderWrapper {
+    return cachedResourceLoader()
+  }
+
+  func hasPendingStyleRecalc() -> Bool { return wk_interop.Document_hasPendingStyleRecalc(p) }
+
   func focusedElement() -> ElementWrapper? {
     guard let raw = wk_interop.Document_focusedElement(p) else { return nil }
     return createElementWrapper(raw)

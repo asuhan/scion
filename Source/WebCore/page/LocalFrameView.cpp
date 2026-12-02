@@ -408,6 +408,11 @@ extern "C" WEBCORE_EXPORT SRGBARaw LocalFrameView_documentBackgroundColor(const 
     return { r, g, b, a };
 }
 
+extern "C" WEBCORE_EXPORT void LocalFrameView_incrementVisuallyNonEmptyPixelCount(void* p, int width, int height)
+{
+    static_cast<WebCore::LocalFrameView*>(p)->incrementVisuallyNonEmptyPixelCount({ width, height });
+}
+
 extern "C" WEBCORE_EXPORT bool LocalFrameView_hasEnoughContentForVisualMilestones(const void* p)
 {
     return static_cast<const WebCore::LocalFrameView*>(p)->hasEnoughContentForVisualMilestones();

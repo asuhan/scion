@@ -36,6 +36,65 @@
 #include "RenderStyleInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
+extern "C" WEBCORE_EXPORT void RenderImageResource_initialize(void* p, void* renderer)
+{
+    static_cast<WebCore::RenderImageResource*>(p)->initialize(*static_cast<WebCore::RenderElement*>(renderer));
+}
+
+extern "C" WEBCORE_EXPORT void RenderImageResource_shutdown(void* p)
+{
+    static_cast<WebCore::RenderImageResource*>(p)->shutdown();
+}
+
+extern "C" WEBCORE_EXPORT void* RenderImageResource_cachedImage(const void* p)
+{
+    return static_cast<const WebCore::RenderImageResource*>(p)->cachedImage();
+}
+
+extern "C" WEBCORE_EXPORT void* RenderImageResource_image(const void* p, int width, int height)
+{
+    return static_cast<const WebCore::RenderImageResource*>(p)->image({ width, height }).leakRef();
+}
+
+extern "C" WEBCORE_EXPORT bool RenderImageResource_errorOccurred(const void* p)
+{
+    return static_cast<const WebCore::RenderImageResource*>(p)->errorOccurred();
+}
+
+extern "C" WEBCORE_EXPORT bool RenderImageResource_imageHasRelativeWidth(const void* p)
+{
+    return static_cast<const WebCore::RenderImageResource*>(p)->imageHasRelativeWidth();
+}
+
+extern "C" WEBCORE_EXPORT bool RenderImageResource_imageHasRelativeHeight(const void* p)
+{
+    return static_cast<const WebCore::RenderImageResource*>(p)->imageHasRelativeHeight();
+}
+
+extern "C" WEBCORE_EXPORT void RenderImageResource_imageSize(const void* p, float multiplier, int32_t* width, int32_t* height)
+{
+    auto size = static_cast<const WebCore::RenderImageResource*>(p)->imageSize(multiplier);
+    *width = size.width().rawValue();
+    *height = size.height().rawValue();
+}
+
+extern "C" WEBCORE_EXPORT void RenderImageResource_intrinsicSize(const void* p, float multiplier, int32_t* width, int32_t* height)
+{
+    auto size = static_cast<const WebCore::RenderImageResource*>(p)->intrinsicSize(multiplier);
+    *width = size.width().rawValue();
+    *height = size.height().rawValue();
+}
+
+extern "C" WEBCORE_EXPORT void RenderImageResource_setContainerContext(void* p, int width, int height, const void* imageURL)
+{
+    static_cast<WebCore::RenderImageResource*>(p)->setContainerContext({ width, height }, imageURL ? *static_cast<const WTF::URL*>(imageURL) : WTF::URL());
+}
+
+extern "C" WEBCORE_EXPORT const void* RenderImageResource_imagePtr(const void* p)
+{
+    return static_cast<const WebCore::RenderImageResource*>(p)->imagePtr();
+}
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_OR_ISO_ALLOCATED_IMPL(RenderImageResource);

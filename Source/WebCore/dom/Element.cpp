@@ -204,6 +204,11 @@ extern "C" WEBCORE_EXPORT const void* Element_innerText(void* p)
     return new String(static_cast<WebCore::Element*>(p)->innerText());
 }
 
+extern "C" WEBCORE_EXPORT void Element_invalidateStyle(void* p)
+{
+    static_cast<WebCore::Element*>(p)->invalidateStyle();
+}
+
 extern "C" WEBCORE_EXPORT bool Element_hasFontTag(const void* p)
 {
     return static_cast<const WebCore::Element*>(p)->hasTagName(WebCore::HTMLNames::fontTag);

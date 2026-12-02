@@ -2585,8 +2585,9 @@ class RenderStyleWrapper: Equatable {
   }
 
   func imageOrientation() -> ImageOrientation {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return ImageOrientation(
+      orientation: ImageOrientation.Orientation(
+        rawValue: wk_interop.RenderStyle_imageOrientation(p!))!)
   }
 
   func imageRendering() -> ImageRendering {

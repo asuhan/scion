@@ -60,6 +60,68 @@
 #include "MultiRepresentationHEICMetrics.h"
 #endif
 
+extern "C" WEBCORE_EXPORT void* CachedImage_image(const void* p)
+{
+    return RefPtr { static_cast<const WebCore::CachedImage*>(p)->image() }.leakRef();
+}
+
+extern "C" WEBCORE_EXPORT void* CachedImage_imageForRenderer(void* p, const void* renderer)
+{
+    return RefPtr { static_cast<WebCore::CachedImage*>(p)->imageForRenderer(static_cast<const WebCore::RenderObject*>(renderer)) }.leakRef();
+}
+
+extern "C" WEBCORE_EXPORT bool CachedImage_hasImage(const void* p)
+{
+    return static_cast<const WebCore::CachedImage*>(p)->hasImage();
+}
+
+extern "C" WEBCORE_EXPORT bool CachedImage_currentFrameKnownToBeOpaque(void* p, const void* renderer)
+{
+    return static_cast<WebCore::CachedImage*>(p)->currentFrameKnownToBeOpaque(static_cast<const WebCore::RenderElement*>(renderer));
+}
+
+extern "C" WEBCORE_EXPORT void* CachedImage_brokenImage(const void* p, float deviceScaleFactor, float* scaleFactor)
+{
+    auto [image, resolution] = static_cast<const WebCore::CachedImage*>(p)->brokenImage(deviceScaleFactor);
+    *scaleFactor = resolution;
+    return RefPtr { image.get() }.leakRef();
+}
+
+extern "C" WEBCORE_EXPORT bool CachedImage_willPaintBrokenImage(const void* p)
+{
+    return static_cast<const WebCore::CachedImage*>(p)->willPaintBrokenImage();
+}
+
+extern "C" WEBCORE_EXPORT bool CachedImage_canRender(void* p, const void* renderer, float multiplier)
+{
+    return static_cast<WebCore::CachedImage*>(p)->canRender(static_cast<const WebCore::RenderElement*>(renderer), multiplier);
+}
+
+extern "C" WEBCORE_EXPORT bool CachedImage_isClientWaitingForAsyncDecoding(const void* p, void* renderer)
+{
+    return static_cast<const WebCore::CachedImage*>(p)->isClientWaitingForAsyncDecoding(*static_cast<WebCore::RenderObject*>(renderer));
+}
+
+extern "C" WEBCORE_EXPORT void CachedImage_addClientWaitingForAsyncDecoding(void* p, void* renderer)
+{
+    static_cast<WebCore::CachedImage*>(p)->addClientWaitingForAsyncDecoding(*static_cast<WebCore::RenderObject*>(renderer));
+}
+
+extern "C" WEBCORE_EXPORT void CachedImage_removeAllClientsWaitingForAsyncDecoding(void* p)
+{
+    static_cast<WebCore::CachedImage*>(p)->removeAllClientsWaitingForAsyncDecoding();
+}
+
+extern "C" WEBCORE_EXPORT bool CachedResource_isLoaded(const void* p)
+{
+    return static_cast<const WebCore::CachedResource*>(p)->isLoaded();
+}
+
+extern "C" WEBCORE_EXPORT bool CachedResource_isLoading(const void* p)
+{
+    return static_cast<const WebCore::CachedResource*>(p)->isLoading();
+}
+
 namespace WebCore {
 
 CachedImage::CachedImage(CachedResourceRequest&& request, PAL::SessionID sessionID, const CookieJar* cookieJar)

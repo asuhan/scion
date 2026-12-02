@@ -25,6 +25,8 @@
  *
  */
 
+import wk_interop
+
 class RenderImageResource {
   init() {
     // TODO(asuhan): implement this
@@ -36,38 +38,54 @@ class RenderImageResource {
 
   let p: UnsafeMutableRawPointer
 
+  func initialize(_ renderer: RenderElementWrapper) {
+    wk_interop.RenderImageResource_initialize(p, wkRenderObject(renderer))
+  }
+
+  func shutdown() { wk_interop.RenderImageResource_shutdown(p) }
+
+  func setContainerContext(_ imageContainerSize: IntSize, _ imageURL: UnsafeRawPointer?) {
+    wk_interop.RenderImageResource_setContainerContext(
+      p, imageContainerSize.width, imageContainerSize.height, imageURL)
+  }
+
+  func imagePtr() -> UnsafeRawPointer? { return wk_interop.RenderImageResource_imagePtr(p) }
+
   func cachedImage() -> CachedImageWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    guard let raw = wk_interop.RenderImageResource_cachedImage(p) else { return nil }
+    return CachedImageWrapper(p: raw)
   }
 
   func image(_ size: IntSize = IntSize()) -> ImageWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return createImageWrapper(
+      wk_interop.RenderImageResource_image(p, size.width, size.height))
   }
 
   func errorOccurred() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.RenderImageResource_errorOccurred(p)
   }
 
   func imageHasRelativeWidth() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.RenderImageResource_imageHasRelativeWidth(p)
   }
 
   func imageHasRelativeHeight() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.RenderImageResource_imageHasRelativeHeight(p)
   }
 
   func imageSize(_ multiplier: Float32) -> LayoutSizeWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    var width: Int32 = 0
+    var height: Int32 = 0
+    wk_interop.RenderImageResource_imageSize(p, multiplier, &width, &height)
+    return LayoutSizeWrapper(
+      width: LayoutUnit.fromRawValue(value: width), height: LayoutUnit.fromRawValue(value: height))
   }
 
   func intrinsicSize(_ multiplier: Float32) -> LayoutSizeWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    var width: Int32 = 0
+    var height: Int32 = 0
+    wk_interop.RenderImageResource_intrinsicSize(p, multiplier, &width, &height)
+    return LayoutSizeWrapper(
+      width: LayoutUnit.fromRawValue(value: width), height: LayoutUnit.fromRawValue(value: height))
   }
 }

@@ -21,7 +21,14 @@
     Boston, MA 02110-1301, USA.
 */
 
+import wk_interop
+
 class CachedResourceWrapper {
+  // The cached resource handles of the C++ owners keep it alive.
+  init(p: UnsafeMutableRawPointer) { self.p = p }
+
+  let p: UnsafeMutableRawPointer
+
   func addClient(client: CachedResourceClientWrapper) {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
@@ -33,12 +40,10 @@ class CachedResourceWrapper {
   }
 
   func isLoaded() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.CachedResource_isLoaded(p)
   }
 
   func isLoading() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.CachedResource_isLoading(p)
   }
 }

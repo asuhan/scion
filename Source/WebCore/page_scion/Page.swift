@@ -30,6 +30,10 @@ class PageWrapper {
 
   func mainFrame() -> FrameWrapper { return FrameWrapper(wk_interop.Page_mainFrame(p)) }
 
+  func didFinishLoadingImageForElement(_ element: HTMLImageElementWrapper) {
+    wk_interop.Page_didFinishLoadingImageForElement(p, element.p)
+  }
+
   func chrome() -> ChromeWrapper {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

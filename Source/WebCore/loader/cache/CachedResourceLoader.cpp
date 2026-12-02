@@ -103,6 +103,11 @@
 #define CACHEDRESOURCELOADER_RELEASE_LOG(fmt, ...) RELEASE_LOG(Network, "%p - CachedResourceLoader::" fmt, this, ##__VA_ARGS__)
 #define CACHEDRESOURCELOADER_RELEASE_LOG_WITH_FRAME(fmt, frame, ...) RELEASE_LOG(Network, "%p - [pageID=%" PRIu64 ", frameID=%" PRIu64 "] CachedResourceLoader::" fmt, this, PAGE_ID(frame), FRAME_ID(frame), ##__VA_ARGS__)
 
+extern "C" WEBCORE_EXPORT void CachedResourceLoader_notifyFinished(void* p, void* resource)
+{
+    static_cast<WebCore::CachedResourceLoader*>(p)->notifyFinished(*static_cast<WebCore::CachedResource*>(resource));
+}
+
 namespace WebCore {
 
 // Timeout for link preloads to be used after window.onload

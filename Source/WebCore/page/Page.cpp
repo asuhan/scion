@@ -234,6 +234,11 @@
 #include "GamepadManager.h"
 #endif
 
+extern "C" WEBCORE_EXPORT void Page_didFinishLoadingImageForElement(void* p, void* element)
+{
+    static_cast<WebCore::Page*>(p)->didFinishLoadingImageForElement(*static_cast<WebCore::HTMLImageElement*>(element));
+}
+
 extern "C" void* Page_mainFrame(const void* raw)
 {
     return &static_cast<WebCore::Page*>(const_cast<void*>(raw))->mainFrame();

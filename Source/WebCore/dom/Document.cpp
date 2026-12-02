@@ -530,6 +530,16 @@ extern "C" WEBCORE_EXPORT bool Document_inNoQuirksMode(const void* raw)
     return static_cast<const WebCore::Document*>(raw)->inNoQuirksMode();
 }
 
+extern "C" WEBCORE_EXPORT void* Document_cachedResourceLoader(void* raw)
+{
+    return &static_cast<WebCore::Document*>(raw)->cachedResourceLoader();
+}
+
+extern "C" WEBCORE_EXPORT bool Document_hasPendingStyleRecalc(const void* raw)
+{
+    return static_cast<const WebCore::Document*>(raw)->hasPendingStyleRecalc();
+}
+
 extern "C" WEBCORE_EXPORT void* Document_focusedElement(const void* raw)
 {
     return static_cast<const WebCore::Document*>(raw)->focusedElement();

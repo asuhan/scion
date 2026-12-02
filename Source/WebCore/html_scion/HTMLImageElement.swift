@@ -29,6 +29,13 @@ class HTMLImageElementWrapper: HTMLElementWrapper {
 
   func isDeferred() -> Bool { return wk_interop.HTMLImageElement_isDeferred(p) }
 
+  func allowsOrientationOverride() -> Bool {
+    return wk_interop.HTMLImageElement_allowsOrientationOverride(p)
+  }
+
+  // Points into the element, like the C++ reference.
+  func currentURL() -> UnsafeRawPointer { return wk_interop.HTMLImageElement_currentURL(p) }
+
   func altText() -> StringWrapper {
     return StringWrapper(p: wk_interop.HTMLImageElement_altText(p), owner: true)
   }

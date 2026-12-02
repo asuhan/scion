@@ -33,6 +33,8 @@ class ElementWrapper: ContainerNodeWrapper {
     return StringWrapper(p: wk_interop.Element_innerText(p), owner: true)
   }
 
+  func invalidateStyle() { wk_interop.Element_invalidateStyle(p) }
+
   func hasViewBoxAttr() -> Bool {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

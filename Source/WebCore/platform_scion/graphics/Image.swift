@@ -68,3 +68,15 @@ class ImageWrapper {
 
   let p: UnsafeMutableRawPointer
 }
+
+// Builds the wrapper of the most derived class for an image whose reference is adopted.
+func createImageWrapper(_ p: UnsafeMutableRawPointer?) -> ImageWrapper? {
+  guard let p else { return nil }
+  if wk_interop.Image_isBitmapImage(p) {
+    return BitmapImageWrapper(p: p)
+  }
+  if wk_interop.Image_isSVGImage(p) {
+    return SVGImageWrapper(p: p)
+  }
+  return ImageWrapper(p: p)
+}

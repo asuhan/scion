@@ -48,6 +48,16 @@
 #include <CoreFoundation/CoreFoundation.h>
 #endif
 
+extern "C" WEBCORE_EXPORT void Image_ref(void* p)
+{
+    static_cast<WebCore::Image*>(p)->ref();
+}
+
+extern "C" WEBCORE_EXPORT bool Image_isSVGImage(const void* p)
+{
+    return static_cast<const WebCore::Image*>(p)->isSVGImage();
+}
+
 namespace WebCore {
 
 Image::Image(ImageObserver* observer)

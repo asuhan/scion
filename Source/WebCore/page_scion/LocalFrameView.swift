@@ -190,8 +190,7 @@ class LocalFrameViewWrapper: FrameViewWrapper {
   }
 
   func incrementVisuallyNonEmptyPixelCount(size: IntSize) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    wk_interop.LocalFrameView_incrementVisuallyNonEmptyPixelCount(pInterop, size.width, size.height)
   }
 
   func hasEnoughContentForVisualMilestones() -> Bool {
