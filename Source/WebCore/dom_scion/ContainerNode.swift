@@ -27,7 +27,7 @@ class ContainerNodeWrapper: NodeWrapper {
   override func countChildNodes() -> UInt32 { return wk_interop.ContainerNode_countChildNodes(p) }
 
   func containerRenderer() -> RenderElementWrapper? {
-    return createRenderObjectWrapperOrNative(wk_interop.ContainerNode_renderer(p))
-      as! RenderElementWrapper?
+    guard let raw = wk_interop.ContainerNode_renderer(p) else { return nil }
+    return createRenderObjectWrapperOrNative(raw) as! RenderElementWrapper?
   }
 }
