@@ -409,7 +409,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
     case DisplayType::Inline:
         if (rendererTypeOverride.contains(ConstructBlockLevelRendererFor::Inline)) {
             if (Document::s_useScionRendering >= 2) {
-                auto clonedStyle = RenderStyle::clonePtr(style);
+                auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
                 auto renderer = createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
                 renderer->setScionHandle(RenderBlockFlowScion_create(static_cast<uint8_t>(RenderObject::Type::BlockFlow), &element, clonedStyle.release(), 0));
                 return renderer;
@@ -417,7 +417,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
             return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
         }
         if (Document::s_useScionRendering >= 4) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderInline>(RenderObject::Type::Inline, element, WTFMove(style));
             renderer->setScionHandle(RenderInlineScion_create(static_cast<uint8_t>(RenderObject::Type::Inline), &element, clonedStyle.release()));
             return renderer;
@@ -427,7 +427,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
     case DisplayType::FlowRoot:
     case DisplayType::InlineBlock:
         if (Document::s_useScionRendering >= 2) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
             renderer->setScionHandle(RenderBlockFlowScion_create(static_cast<uint8_t>(RenderObject::Type::BlockFlow), &element, clonedStyle.release(), 0));
             return renderer;
@@ -436,7 +436,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
     case DisplayType::ListItem:
         if (rendererTypeOverride.contains(ConstructBlockLevelRendererFor::ListItem)) {
             if (Document::s_useScionRendering >= 2) {
-                auto clonedStyle = RenderStyle::clonePtr(style);
+                auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
                 auto renderer = createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
                 renderer->setScionHandle(RenderBlockFlowScion_create(static_cast<uint8_t>(RenderObject::Type::BlockFlow), &element, clonedStyle.release(), 0));
                 return renderer;
@@ -444,7 +444,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
             return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
         }
         if (Document::s_useScionRendering >= 13) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderListItem>(element, WTFMove(style));
             renderer->setScionHandle(RenderListItemScion_create(&element, clonedStyle.release()));
             return renderer;
@@ -453,7 +453,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
     case DisplayType::Flex:
     case DisplayType::InlineFlex:
         if (Document::s_useScionRendering >= 9) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderFlexibleBox>(RenderObject::Type::FlexibleBox, element, WTFMove(style));
             renderer->setScionHandle(RenderFlexibleBoxScion_create(&element, clonedStyle.release()));
             return renderer;
@@ -462,7 +462,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
     case DisplayType::Grid:
     case DisplayType::InlineGrid:
         if (Document::s_useScionRendering >= 19) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderGrid>(element, WTFMove(style));
             renderer->setScionHandle(RenderGridScion_create(&element, clonedStyle.release()));
             return renderer;
@@ -473,7 +473,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
         return createRenderer<RenderDeprecatedFlexibleBox>(element, WTFMove(style));
     case DisplayType::RubyBase:
         if (Document::s_useScionRendering >= 17) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderInline>(RenderObject::Type::Inline, element, WTFMove(style));
             renderer->setScionHandle(RenderInlineScion_create(static_cast<uint8_t>(RenderObject::Type::Inline), &element, clonedStyle.release()));
             return renderer;
@@ -481,7 +481,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
         return createRenderer<RenderInline>(RenderObject::Type::Inline, element, WTFMove(style));
     case DisplayType::RubyAnnotation:
         if (Document::s_useScionRendering >= 17) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
             renderer->setScionHandle(RenderBlockFlowScion_create(static_cast<uint8_t>(RenderObject::Type::BlockFlow), &element, clonedStyle.release(), 0));
             return renderer;
@@ -489,7 +489,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
         return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
     case DisplayType::Ruby:
         if (Document::s_useScionRendering >= 17) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderInline>(RenderObject::Type::Inline, element, WTFMove(style));
             renderer->setScionHandle(RenderInlineScion_create(static_cast<uint8_t>(RenderObject::Type::Inline), &element, clonedStyle.release()));
             return renderer;
@@ -497,7 +497,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
         return createRenderer<RenderInline>(RenderObject::Type::Inline, element, WTFMove(style));
     case DisplayType::RubyBlock:
         if (Document::s_useScionRendering >= 17) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
             renderer->setScionHandle(RenderBlockFlowScion_create(static_cast<uint8_t>(RenderObject::Type::BlockFlow), &element, clonedStyle.release(), 0));
             return renderer;
@@ -507,7 +507,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
     default: {
         if (style.isDisplayTableOrTablePart() && rendererTypeOverride.contains(ConstructBlockLevelRendererFor::TableOrTablePart)) {
             if (Document::s_useScionRendering >= 2) {
-                auto clonedStyle = RenderStyle::clonePtr(style);
+                auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
                 auto renderer = createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTFMove(style));
                 renderer->setScionHandle(RenderBlockFlowScion_create(static_cast<uint8_t>(RenderObject::Type::BlockFlow), &element, clonedStyle.release(), 0));
                 return renderer;
@@ -519,7 +519,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
         case DisplayType::Table:
         case DisplayType::InlineTable:
         if (Document::s_useScionRendering >= 14) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderTable>(RenderObject::Type::Table, element, WTFMove(style));
             renderer->setScionHandle(RenderTableScion_create(&element, clonedStyle.release()));
             return renderer;
@@ -527,7 +527,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
             return createRenderer<RenderTable>(RenderObject::Type::Table, element, WTFMove(style));
         case DisplayType::TableCell:
         if (Document::s_useScionRendering >= 14) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderTableCell>(element, WTFMove(style));
             renderer->setScionHandle(RenderTableCellScion_create(&element, clonedStyle.release()));
             return renderer;
@@ -535,7 +535,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
             return createRenderer<RenderTableCell>(element, WTFMove(style));
         case DisplayType::TableCaption:
         if (Document::s_useScionRendering >= 14) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderTableCaption>(element, WTFMove(style));
             renderer->setScionHandle(RenderTableCaptionScion_create(&element, clonedStyle.release()));
             return renderer;
@@ -545,7 +545,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
         case DisplayType::TableHeaderGroup:
         case DisplayType::TableFooterGroup:
         if (Document::s_useScionRendering >= 14) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderTableSection>(element, WTFMove(style));
             renderer->setScionHandle(RenderTableSectionScion_create(&element, clonedStyle.release()));
             return renderer;
@@ -553,7 +553,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
             return createRenderer<RenderTableSection>(element, WTFMove(style));
         case DisplayType::TableRow:
         if (Document::s_useScionRendering >= 14) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderTableRow>(element, WTFMove(style));
             renderer->setScionHandle(RenderTableRowScion_create(&element, clonedStyle.release()));
             return renderer;
@@ -562,7 +562,7 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
         case DisplayType::TableColumnGroup:
         case DisplayType::TableColumn:
         if (Document::s_useScionRendering >= 14) {
-            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
             auto renderer = createRenderer<RenderTableCol>(element, WTFMove(style));
             renderer->setScionHandle(RenderTableColScion_create(&element, clonedStyle.release()));
             return renderer;
