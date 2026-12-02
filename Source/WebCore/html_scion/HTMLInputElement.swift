@@ -29,6 +29,10 @@
 import wk_interop
 
 final class HTMLInputElementWrapper: HTMLTextFormControlElementWrapper {
+  func altText() -> StringWrapper {
+    return StringWrapper(p: wk_interop.HTMLInputElement_altText(p), owner: true)
+  }
+
   func sizeShouldIncludeDecoration(_ preferredSize: inout Int32) -> Bool {
     return wk_interop.HTMLInputElement_sizeShouldIncludeDecoration(p, &preferredSize)
   }

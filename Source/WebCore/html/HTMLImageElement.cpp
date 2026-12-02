@@ -57,6 +57,7 @@
 #include "RenderBoxInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderImage.h"
+#include "RenderObjectsScion.h"
 #include "RenderView.h"
 #include "RequestPriority.h"
 #include "ScriptController.h"
@@ -73,6 +74,11 @@
 extern "C" WEBCORE_EXPORT uint8_t HTMLImageElement_decodingMode(const void* p)
 {
     return static_cast<uint8_t>(static_cast<const WebCore::HTMLImageElement*>(p)->decodingMode());
+}
+
+extern "C" WEBCORE_EXPORT const void* HTMLImageElement_altText(const void* p)
+{
+    return new WTF::String(static_cast<const WebCore::HTMLImageElement*>(p)->altText());
 }
 
 extern "C" WEBCORE_EXPORT bool HTMLImageElement_isDeferred(const void* p)
@@ -472,6 +478,12 @@ RenderPtr<RenderElement> HTMLImageElement::createElementRenderer(RenderStyle&& s
     if (style.hasContent())
         return RenderElement::createFor(*this, WTFMove(style));
 
+    if (Document::s_useScionRendering >= 23) {
+        auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
+        auto renderer = createRenderer<RenderImage>(RenderObject::Type::Image, *this, WTFMove(style), nullptr, m_imageDevicePixelRatio);
+        renderer->setScionHandle(RenderImageScion_create(this, clonedStyle.release(), m_imageDevicePixelRatio));
+        return renderer;
+    }
     return createRenderer<RenderImage>(RenderObject::Type::Image, *this, WTFMove(style), nullptr, m_imageDevicePixelRatio);
 }
 

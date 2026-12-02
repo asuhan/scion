@@ -47,6 +47,22 @@ private func isDeferredImage(_ element: ElementWrapper?) -> Bool {
 }
 
 class RenderImageWrapper: RenderReplacedWrapper {
+  init(
+    _ type: RenderObjectWrapper.`Type`, _ element: ElementWrapper, _ style: RenderStyleWrapper,
+    _ imageDevicePixelRatio: Float32 = 1
+  ) {
+    m_hasImageOverlay = {
+      guard let htmlElement = element as? HTMLElementWrapper else { return false }
+      return hasOverlay(htmlElement)
+    }()
+    m_imageDevicePixelRatio = imageDevicePixelRatio
+    super.init(type, element, style, LayoutSizeWrapper(), [.IsImage])
+    updateAltText()
+    // TODO(asuhan): add service controls support
+  }
+
+  override init(p: UnsafeMutableRawPointer) { super.init(p: p) }
+
   func imageResource() -> RenderImageResource {
     if !isNativeImpl() {
       return RenderImageResource(p: wk_interop.RenderImage_imageResource(id()))
@@ -111,9 +127,20 @@ class RenderImageWrapper: RenderReplacedWrapper {
     fatalError("Not implemented")
   }
 
+  func updateAltText() {
+    assert(isNativeImpl())
+    guard let element = element() else { return }
+
+    if let input = element as? HTMLInputElementWrapper {
+      m_altText = input.altText()
+    } else if let image = element as? HTMLImageElementWrapper {
+      m_altText = image.altText()
+    }
+  }
+
   func imageDevicePixelRatio() -> Float32 {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return m_imageDevicePixelRatio
   }
 
   func isShowingAltText() -> Bool {
@@ -739,8 +766,8 @@ class RenderImageWrapper: RenderReplacedWrapper {
   }
 
   private func hasShadowContent() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return m_hasShadowControls || m_hasImageOverlay
   }
 
   override func computeReplacedLogicalWidth(
@@ -800,7 +827,10 @@ class RenderImageWrapper: RenderReplacedWrapper {
   private var wk: UnsafeMutableRawPointer? = nil
 
   // Text to display as long as the image isn't available.
-  private let m_altText = StringWrapper()
+  private var m_altText = StringWrapper()
   private var m_imageResource: RenderImageResource? = nil
+  private var m_hasShadowControls = false
+  private var m_hasImageOverlay = false
+  private var m_imageDevicePixelRatio: Float32 = 1
   private var needsToSetSizeForAltText = false
 }

@@ -110,6 +110,7 @@ extern "C" void* RenderTextFragmentScion_createFromContentString(void*, const vo
 extern "C" void* RenderQuoteScion_create(void*, const void*, uint8_t);
 extern "C" void* RenderCounterScion_create(void*);
 extern "C" void* RenderDetailsMarkerScion_create(void*, const void*);
+extern "C" void* RenderImageScion_create(void*, const void*, float);
 
 namespace WebCore {
 

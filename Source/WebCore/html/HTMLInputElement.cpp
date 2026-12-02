@@ -91,6 +91,11 @@
 #include "TouchEvent.h"
 #endif
 
+extern "C" WEBCORE_EXPORT const void* HTMLInputElement_altText(const void* p)
+{
+    return new WTF::String(static_cast<const WebCore::HTMLInputElement*>(p)->altText());
+}
+
 extern "C" WEBCORE_EXPORT bool HTMLInputElement_hasAutoFillStrongPasswordButton(const void* p)
 {
     return static_cast<const WebCore::HTMLInputElement*>(p)->hasAutoFillStrongPasswordButton();

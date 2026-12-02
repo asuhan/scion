@@ -3867,6 +3867,18 @@ func RenderDetailsMarkerScion_create(
   return Unmanaged.passRetained(marker).toOpaque()
 }
 
+@_cdecl("RenderImageScion_create")
+func RenderImageScion_create(
+  _ elementRaw: UnsafeMutableRawPointer, _ styleRaw: UnsafeRawPointer,
+  _ imageDevicePixelRatio: Float32
+) -> UnsafeMutableRawPointer {
+  let style = convert_render_style(p: styleRaw)
+  style.pOwner = true
+  let renderer = RenderImageWrapper(
+    .Image, createElementWrapper(elementRaw), style, imageDevicePixelRatio)
+  return Unmanaged.passRetained(renderer).toOpaque()
+}
+
 @_cdecl("RenderQuoteScion_create")
 func RenderQuoteScion_create(
   _ document: UnsafeMutableRawPointer, _ styleRaw: UnsafeRawPointer, _ quoteRaw: UInt8

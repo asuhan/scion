@@ -28,4 +28,8 @@ class HTMLImageElementWrapper: HTMLElementWrapper {
   }
 
   func isDeferred() -> Bool { return wk_interop.HTMLImageElement_isDeferred(p) }
+
+  func altText() -> StringWrapper {
+    return StringWrapper(p: wk_interop.HTMLImageElement_altText(p), owner: true)
+  }
 }
