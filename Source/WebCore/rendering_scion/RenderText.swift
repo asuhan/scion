@@ -670,7 +670,7 @@ class RenderTextWrapper: RenderObjectWrapper {
     return i >= length() ? 0 : text()[i]
   }
 
-  private final func length() -> UInt32 {
+  final func length() -> UInt32 {
     assert(isNativeImpl())
     return text().length()
   }

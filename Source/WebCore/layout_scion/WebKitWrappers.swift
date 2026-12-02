@@ -6849,6 +6849,18 @@ func RenderTextScion_layoutBox(_ textRaw: UnsafeRawPointer) -> UnsafeRawPointer?
   return text.layoutBox()?.p
 }
 
+@_cdecl("RenderTextScion_length")
+func RenderTextScion_length(_ textRaw: UnsafeRawPointer) -> UInt32 {
+  let text = Unmanaged<RenderTextWrapper>.fromOpaque(textRaw).takeUnretainedValue()
+  return text.length()
+}
+
+@_cdecl("RenderTextScion_characterAt")
+func RenderTextScion_characterAt(_ textRaw: UnsafeRawPointer, _ i: UInt32) -> UInt16 {
+  let text = Unmanaged<RenderTextWrapper>.fromOpaque(textRaw).takeUnretainedValue()
+  return text.characterAt(i)
+}
+
 @_cdecl("RenderTextScion_countRenderedCharacterOffsetsUntil")
 func RenderTextScion_countRenderedCharacterOffsetsUntil(
   _ textRaw: UnsafeRawPointer, _ offset: UInt32

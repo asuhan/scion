@@ -125,11 +125,7 @@ public:
     }
 
     UChar characterAt(unsigned) const;
-    unsigned length() const final
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return text().length();
-    }
+    unsigned length() const final;
 
     void positionLineBox(LegacyInlineTextBox&);
 
@@ -334,12 +330,6 @@ String applyTextTransform(const RenderStyle&, const String&, UChar previousChara
 String capitalize(const String&, UChar previousCharacter);
 TextBreakIterator::LineMode::Behavior mapLineBreakToIteratorMode(LineBreak);
 TextBreakIterator::ContentAnalysis mapWordBreakToContentAnalysis(WordBreak);
-
-inline UChar RenderText::characterAt(unsigned i) const
-{
-    if (m_scion) { ASSERT_NOT_REACHED(); }
-    return i >= length() ? 0 : text()[i];
-}
 
 inline const RenderStyle* RenderText::getCachedPseudoStyle(const Style::PseudoElementIdentifier& pseudoElementIdentifier, const RenderStyle* parentStyle) const
 {

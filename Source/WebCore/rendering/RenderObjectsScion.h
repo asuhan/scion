@@ -805,6 +805,10 @@ public:
 
     unsigned countRenderedCharacterOffsetsUntil(unsigned offset) const;
 
+    unsigned length() const;
+
+    UChar characterAt(unsigned) const;
+
     Layout::InlineTextBox* layoutBox() const;
 
     void absoluteQuads(Vector<FloatQuad>&, bool* wasFixed) const;

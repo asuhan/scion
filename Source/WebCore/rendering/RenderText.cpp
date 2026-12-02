@@ -400,6 +400,18 @@ void RenderText::setScionHandle(void* handle) {
     m_scion->setWk(this);
 }
 
+unsigned RenderText::length() const
+{
+    if (m_scion) { return m_scion->length(); }
+    return text().length();
+}
+
+UChar RenderText::characterAt(unsigned i) const
+{
+    if (m_scion) { return m_scion->characterAt(i); }
+    return i >= length() ? 0 : text()[i];
+}
+
 Layout::InlineTextBox* RenderText::layoutBox()
 {
     if (m_scion) { return m_scion->layoutBox(); }
