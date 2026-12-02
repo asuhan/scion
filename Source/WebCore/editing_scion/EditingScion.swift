@@ -191,6 +191,28 @@ func EditingScion_startOfLine(
   return result.raw()
 }
 
+@_cdecl("EditingScion_previousLinePosition")
+func EditingScion_previousLinePosition(
+  _ positionRaw: VisiblePositionRaw, _ lineDirectionPointRaw: Int32, _ editableTypeRaw: UInt8
+) -> VisiblePositionRaw {
+  return previousLinePosition(
+    visiblePosition: VisiblePosition(raw: positionRaw),
+    lineDirectionPoint: LayoutUnit.fromRawValue(value: lineDirectionPointRaw),
+    editableType: EditableType(rawValue: Int32(editableTypeRaw))!
+  ).raw()
+}
+
+@_cdecl("EditingScion_nextLinePosition")
+func EditingScion_nextLinePosition(
+  _ positionRaw: VisiblePositionRaw, _ lineDirectionPointRaw: Int32, _ editableTypeRaw: UInt8
+) -> VisiblePositionRaw {
+  return nextLinePosition(
+    visiblePosition: VisiblePosition(raw: positionRaw),
+    lineDirectionPoint: LayoutUnit.fromRawValue(value: lineDirectionPointRaw),
+    editableType: EditableType(rawValue: Int32(editableTypeRaw))!
+  ).raw()
+}
+
 @_cdecl("EditingScion_endOfLine")
 func EditingScion_endOfLine(
   _ positionRaw: VisiblePositionRaw, _ modeRaw: UInt8,

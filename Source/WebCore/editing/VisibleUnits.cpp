@@ -973,8 +973,13 @@ static Element* rootEditableOrDocumentElement(Node& node, EditableType editableT
     return node.document().documentElement();
 }
 
+extern "C" VisiblePositionRaw EditingScion_previousLinePosition(VisiblePositionRaw, int32_t lineDirectionPoint, uint8_t editableType);
+extern "C" VisiblePositionRaw EditingScion_nextLinePosition(VisiblePositionRaw, int32_t lineDirectionPoint, uint8_t editableType);
+
 VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition, LayoutUnit lineDirectionPoint, EditableType editableType)
 {
+    if (Document::s_useScionRendering && usesScionEditing(visiblePosition.deepEquivalent()))
+        return visiblePositionFromRaw(EditingScion_previousLinePosition(visiblePositionToRaw(visiblePosition), lineDirectionPoint.rawValue(), static_cast<uint8_t>(editableType)));
     Position p = visiblePosition.deepEquivalent();
     auto node = p.protectedDeprecatedNode();
 
@@ -1032,6 +1037,8 @@ VisiblePosition previousLinePosition(const VisiblePosition& visiblePosition, Lay
 
 VisiblePosition nextLinePosition(const VisiblePosition& visiblePosition, LayoutUnit lineDirectionPoint, EditableType editableType)
 {
+    if (Document::s_useScionRendering && usesScionEditing(visiblePosition.deepEquivalent()))
+        return visiblePositionFromRaw(EditingScion_nextLinePosition(visiblePositionToRaw(visiblePosition), lineDirectionPoint.rawValue(), static_cast<uint8_t>(editableType)));
     Position p = visiblePosition.deepEquivalent();
     auto node = p.protectedDeprecatedNode();
     if (!node)
