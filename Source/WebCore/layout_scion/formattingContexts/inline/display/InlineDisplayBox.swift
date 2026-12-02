@@ -289,7 +289,14 @@ extension InlineDisplay {
       return wkHandle!
     }
 
-    deinit { if wkHandle != nil { wk_interop.InlineDisplayBoxScion_destroy(wkHandle!) } }
+    deinit {
+      guard let wkHandle else { return }
+      // The cache is keyed by the handle; drop our entry before the handle goes away.
+      if isInGlyphDisplayListCache {
+        wk_interop.GlyphDisplayListCacheInlineDisplay_remove(wkHandle)
+      }
+      wk_interop.InlineDisplayBoxScion_destroy(wkHandle)
+    }
 
     var layoutBox: BoxWrapper
     var unflippedVisualRect = FloatRectWrapper()
