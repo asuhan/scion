@@ -1718,7 +1718,7 @@ bool RenderObjectScion::usesBoundaryCaching() const { return RenderObjectScion_u
 
 void RenderObjectScion::imageChanged(CachedImage* image, const IntRect* rect)
 {
-    RenderObjectScion_imageChanged(m_handle, image, rect, rect ? IntRectRaw { { rect->x(), rect->y() }, { rect->width(), rect->height() } } : IntRectRaw { });
+    RenderObjectScion_imageChanged(m_handle, image, rect, rect ? IntRectRaw { { rect->x(), rect->y() }, { rect->width(), rect->height() } } : IntRectRaw {});
 }
 
 RenderObject* RenderObjectScion::firstChildSlow() const { return static_cast<RenderObject*>(RenderObjectScion_firstChildSlow(m_handle)); }
@@ -3291,7 +3291,7 @@ void RenderImageScion::notifyFinished(CachedResource& newImage)
 
 void RenderImageScion::imageChanged(WrappedImagePtr newImage, const IntRect* rect)
 {
-    RenderImageScion_imageChanged(m_handle, newImage, rect, rect ? IntRectRaw { { rect->x(), rect->y() }, { rect->width(), rect->height() } } : IntRectRaw { });
+    RenderImageScion_imageChanged(m_handle, newImage, rect, rect ? IntRectRaw { { rect->x(), rect->y() }, { rect->width(), rect->height() } } : IntRectRaw {});
 }
 
 RenderStyle RenderListItemScion::computeMarkerStyle() const
