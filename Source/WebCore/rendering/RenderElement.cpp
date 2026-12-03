@@ -2775,7 +2775,8 @@ bool RenderElement::hasBlendMode() const
 
 ImageOrientation RenderElement::imageOrientation() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion)
+        return m_scion->imageOrientation();
     auto* imageElement = dynamicDowncast<HTMLImageElement>(element());
     return (imageElement && !imageElement->allowsOrientationOverride()) ? ImageOrientation(ImageOrientation::Orientation::FromImage) : style().imageOrientation();
 }

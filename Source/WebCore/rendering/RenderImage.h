@@ -74,11 +74,7 @@ public:
         m_isGeneratedContent = generated;
     }
 
-    bool isGeneratedContent() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return m_isGeneratedContent;
-    }
+    bool isGeneratedContent() const;
 
     const String& altText() const
     {
@@ -92,11 +88,7 @@ public:
     }
 
     void setImageDevicePixelRatio(float factor);
-    float imageDevicePixelRatio() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return m_imageDevicePixelRatio;
-    }
+    float imageDevicePixelRatio() const;
 
     void setHasShadowControls(bool hasShadowControls)
     {
@@ -146,11 +138,7 @@ protected:
     void paint(PaintInfo&, const LayoutPoint&) final;
     void layout() override;
 
-    void intrinsicSizeChanged() override
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        imageChanged(imageResource().imagePtr());
-    }
+    void intrinsicSizeChanged() override;
 
 private:
     // NB(asuhan): this returns a literal, we can skip the Scion check

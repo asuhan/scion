@@ -84,8 +84,7 @@ class RenderImageWrapper: RenderReplacedWrapper {
   }
 
   func cachedImage() -> CachedImageWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return imageResource().cachedImage()
   }
 
   // Sets the image height and width to fit the alt text.  Returns true if the
@@ -127,6 +126,16 @@ class RenderImageWrapper: RenderReplacedWrapper {
     fatalError("Not implemented")
   }
 
+  func setIsGeneratedContent(_ generated: Bool = true) {
+    assert(isNativeImpl())
+    m_isGeneratedContent = generated
+  }
+
+  func isGeneratedContent() -> Bool {
+    assert(isNativeImpl())
+    return m_isGeneratedContent
+  }
+
   func updateAltText() {
     assert(isNativeImpl())
     guard let element = element() else { return }
@@ -143,14 +152,19 @@ class RenderImageWrapper: RenderReplacedWrapper {
     return m_imageDevicePixelRatio
   }
 
+  func isShowingMissingOrImageError() -> Bool {
+    assert(isNativeImpl())
+    return imageResource().cachedImage() == nil || imageResource().errorOccurred()
+  }
+
   func isShowingAltText() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return isShowingMissingOrImageError() && !m_altText.isEmpty()
   }
 
   func shouldDisplayBrokenImageIcon() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return imageResource().errorOccurred()
   }
 
   override func needsPreferredWidthsRecalculation() -> Bool {
@@ -234,8 +248,11 @@ class RenderImageWrapper: RenderReplacedWrapper {
   }
 
   override func styleWillChange(diff: StyleDifference, newStyle: RenderStyleWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    if !hasInitializedStyle {
+      imageResource().initialize(self)
+    }
+    super.styleWillChange(diff: diff, newStyle: newStyle)
   }
 
   override func styleDidChange(diff: StyleDifference, oldStyle: RenderStyleWrapper?) {
@@ -290,8 +307,69 @@ class RenderImageWrapper: RenderReplacedWrapper {
   }
 
   override func intrinsicSizeChanged() {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    imageChanged(imageResource().imagePtr())
+  }
+
+  override final func notifyFinished(_ newImage: CachedResourceWrapper) {
+    assert(isNativeImpl())
+    if renderTreeBeingDestroyed() {
+      return
+    }
+
+    invalidateBackgroundObscurationStatus()
+
+    if newImage.p == cachedImage()?.p {
+      // tell any potential compositing layers
+      // that the image is done and they can reference it directly.
+      contentChanged(.ImageChanged)
+    }
+
+    if let image = element() as? HTMLImageElementWrapper {
+      page().didFinishLoadingImageForElement(image)
+    }
+
+    super.notifyFinished(newImage)
+  }
+
+  override func imageChanged(_ newImage: UnsafeRawPointer?, _ rect: IntRect? = nil) {
+    assert(isNativeImpl())
+    if renderTreeBeingDestroyed() {
+      return
+    }
+
+    if hasVisibleBoxDecorations() || hasMask() || hasShapeOutside() {
+      super.imageChanged(newImage, rect)
+    }
+
+    if shouldCollapseToEmpty() {
+      // Image might need resizing when we are at the final state.
+      setNeedsLayout()
+    }
+
+    if newImage == nil || newImage != imageResource().imagePtr() {
+      return
+    }
+
+    // At a zoom level of 1 the image is guaranteed to have an integer size.
+    incrementVisuallyNonEmptyPixelCountIfNeeded(flooredIntSize(imageResource().imageSize(1)))
+
+    var imageSizeChange = ImageSizeChangeType.ImageSizeChangeNone
+
+    // Set image dimensions, taking into account the size of the alt text.
+    if imageResource().errorOccurred() {
+      if !m_altText.isEmpty() && document().hasPendingStyleRecalc() {
+        assert(element() != nil)
+        if let element = element() {
+          needsToSetSizeForAltText = true
+          element.invalidateStyle()
+        }
+        return
+      }
+      imageSizeChange = setImageSizeForAltText(cachedImage())
+    }
+    repaintOrMarkForLayout(imageSizeChange, rect)
+    // TODO(asuhan): defer recomputing isIgnored in the AX object cache
   }
 
   override func canHaveChildren() -> Bool {
@@ -563,8 +641,8 @@ class RenderImageWrapper: RenderReplacedWrapper {
   }
 
   override func minimumReplacedHeight() -> LayoutUnit {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return imageResource().errorOccurred() ? intrinsicSize().height() : LayoutUnit()
   }
 
   override final func nodeAtPoint(
@@ -673,14 +751,28 @@ class RenderImageWrapper: RenderReplacedWrapper {
   }
 
   private func updateIntrinsicSizeIfNeeded(_ newSize: LayoutSizeWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    if imageResource().errorOccurred() || m_imageResource!.cachedImage() == nil {
+      return
+    }
+    setIntrinsicSize(newSize)
   }
 
   // Update the size of the image to be rendered. Object-fit may cause this to be different from the CSS box's content rect.
   private func updateInnerContentRect() {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    // Propagate container size to image resource.
+    let contentSize = replacedContentRect().size()
+    let containerSize = IntSize(
+      width: contentSize.width().toInt(), height: contentSize.height().toInt())
+    if !containerSize.isEmpty() {
+      // TODO(asuhan): wrap URL
+      var imageSourceURL: UnsafeRawPointer? = nil
+      if let imageElement = element() as? HTMLImageElementWrapper {
+        imageSourceURL = imageElement.currentURL()
+      }
+      imageResource().setContainerContext(containerSize, imageSourceURL)
+    }
   }
 
   private func paintAreaElementFocusRing(
@@ -792,10 +884,15 @@ class RenderImageWrapper: RenderReplacedWrapper {
     baselineType: FontBaseline, firstLine: Bool, direction: LineDirectionMode,
     linePositionMode: LinePositionMode = .PositionOnContainingLine
   ) -> LayoutUnit {
-    assert(!isNativeImpl())
-    return LayoutUnit.fromRawValue(
-      value: wk_interop.RenderBoxModelObject_baselinePosition(
-        id(), baselineType.rawValue, firstLine, direction.rawValue, linePositionMode.rawValue))
+    if !isNativeImpl() {
+      return LayoutUnit.fromRawValue(
+        value: wk_interop.RenderBoxModelObject_baselinePosition(
+          id(), baselineType.rawValue, firstLine, direction.rawValue, linePositionMode.rawValue))
+    }
+    // TODO(asuhan): add multi-representation HEIC support
+    return boxBaselinePosition(
+      baselineType: baselineType, firstLine: firstLine, direction: direction,
+      linePositionMode: linePositionMode)
   }
 
   private func shouldCollapseToEmpty() -> Bool {
@@ -829,6 +926,7 @@ class RenderImageWrapper: RenderReplacedWrapper {
   // Text to display as long as the image isn't available.
   private var m_altText = StringWrapper()
   private var m_imageResource: RenderImageResource? = nil
+  private var m_isGeneratedContent = false
   private var m_hasShadowControls = false
   private var m_hasImageOverlay = false
   private var m_imageDevicePixelRatio: Float32 = 1

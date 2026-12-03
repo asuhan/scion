@@ -1354,6 +1354,27 @@ class RenderElementWrapper: RenderObjectWrapper {
     return style().hasMask()
   }
 
+  // TODO(asuhan): pass the network load metrics and whether the load continues in another process
+  func notifyFinished(_ resource: CachedResourceWrapper) {
+    assert(isNativeImpl())
+    document().protectedCachedResourceLoader().notifyFinished(resource)
+  }
+
+  func hasShapeOutside() -> Bool {
+    assert(isNativeImpl())
+    return style().shapeOutside() != nil
+  }
+
+  func didContibuteToVisuallyNonEmptyPixelCount() -> Bool {
+    assert(isNativeImpl())
+    return m_didContributeToVisuallyNonEmptyPixelCount
+  }
+
+  func setDidContibuteToVisuallyNonEmptyPixelCount() {
+    assert(isNativeImpl())
+    m_didContributeToVisuallyNonEmptyPixelCount = true
+  }
+
   func hasClip() -> Bool {
     assert(isNativeImpl())
     return isOutOfFlowPositioned() && style().hasClip()
@@ -1533,8 +1554,13 @@ class RenderElementWrapper: RenderObjectWrapper {
   }
 
   func imageOrientation() -> ImageOrientation {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    if let imageElement = element() as? HTMLImageElementWrapper,
+      !imageElement.allowsOrientationOverride()
+    {
+      return ImageOrientation(orientation: .FromImage)
+    }
+    return style().imageOrientation()
   }
 
   func removeFromRenderFragmentedFlow() {
@@ -3069,7 +3095,7 @@ class RenderElementWrapper: RenderObjectWrapper {
 
   private var m_isRegisteredForVisibleInViewportCallback: Bool
   private var m_visibleInViewportState: VisibleInViewportState
-  private let m_didContributeToVisuallyNonEmptyPixelCount: Bool
+  private var m_didContributeToVisuallyNonEmptyPixelCount: Bool
   private var m_layoutIdentifier: LayoutIdentifier = 0
 
   let style: RenderStyleWrapper?  // TODO(asuhan): not nil once we have initializers

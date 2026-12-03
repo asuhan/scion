@@ -358,9 +358,21 @@ LayoutUnit RenderImage::baselinePosition(FontBaseline baselineType, bool firstLi
     return RenderBox::baselinePosition(baselineType, firstLine, direction, linePositionMode) - offset;
 }
 
+void RenderImage::intrinsicSizeChanged()
+{
+    if (m_scion) {
+        m_scion->intrinsicSizeChanged();
+        return;
+    }
+    imageChanged(imageResource().imagePtr());
+}
+
 void RenderImage::imageChanged(WrappedImagePtr newImage, const IntRect* rect)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->imageChanged(newImage, rect);
+        return;
+    }
     if (renderTreeBeingDestroyed())
         return;
 
@@ -465,7 +477,10 @@ void RenderImage::repaintOrMarkForLayout(ImageSizeChangeType imageSizeChange, co
 
 void RenderImage::notifyFinished(CachedResource& newImage, const NetworkLoadMetrics& metrics, LoadWillContinueInAnotherProcess loadWillContinueInAnotherProcess)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->notifyFinished(newImage);
+        return;
+    }
     if (renderTreeBeingDestroyed())
         return;
 
@@ -491,6 +506,20 @@ void RenderImage::setImageDevicePixelRatio(float factor)
 
     m_imageDevicePixelRatio = factor;
     intrinsicSizeChanged();
+}
+
+bool RenderImage::isGeneratedContent() const
+{
+    if (m_scion)
+        return m_scion->isGeneratedContent();
+    return m_isGeneratedContent;
+}
+
+float RenderImage::imageDevicePixelRatio() const
+{
+    if (m_scion)
+        return m_scion->imageDevicePixelRatio();
+    return m_imageDevicePixelRatio;
 }
 
 bool RenderImage::isShowingMissingOrImageError() const
@@ -934,7 +963,8 @@ void RenderImage::updateAltText()
 
 bool RenderImage::canHaveChildren() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion)
+        return m_scion->canHaveChildren();
     return hasShadowContent();
 }
 

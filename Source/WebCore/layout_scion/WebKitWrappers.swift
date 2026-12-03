@@ -5627,6 +5627,29 @@ func RenderImageScion_setImageResource(
   image.setImageResource(RenderImageResource(p: imageResourceRaw))
 }
 
+@_cdecl("RenderImageScion_intrinsicSizeChanged")
+func RenderImageScion_intrinsicSizeChanged(_ imageRaw: UnsafeMutableRawPointer) {
+  let image = Unmanaged<RenderImageWrapper>.fromOpaque(imageRaw).takeUnretainedValue()
+  image.intrinsicSizeChanged()
+}
+
+@_cdecl("RenderImageScion_notifyFinished")
+func RenderImageScion_notifyFinished(
+  _ imageRaw: UnsafeMutableRawPointer, _ newImageRaw: UnsafeMutableRawPointer
+) {
+  let image = Unmanaged<RenderImageWrapper>.fromOpaque(imageRaw).takeUnretainedValue()
+  image.notifyFinished(CachedResourceWrapper(p: newImageRaw))
+}
+
+@_cdecl("RenderImageScion_imageChanged")
+func RenderImageScion_imageChanged(
+  _ imageRaw: UnsafeMutableRawPointer, _ newImage: UnsafeRawPointer?, _ hasRect: Bool,
+  _ rect: IntRectRaw
+) {
+  let image = Unmanaged<RenderImageWrapper>.fromOpaque(imageRaw).takeUnretainedValue()
+  image.imageChanged(newImage, hasRect ? convertIntRect(rect) : nil)
+}
+
 @_cdecl("RenderImageScion_imageResource")
 func RenderImageScion_imageResource(_ imageRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer {
   let image = Unmanaged<RenderImageWrapper>.fromOpaque(imageRaw).takeUnretainedValue()
@@ -8016,6 +8039,22 @@ func RenderObjectScion_usesBoundaryCaching(_ objectRaw: UnsafeRawPointer) -> Boo
   return object.usesBoundaryCaching()
 }
 
+@_cdecl("RenderElementScion_imageOrientation")
+func RenderElementScion_imageOrientation(_ elementRaw: UnsafeRawPointer) -> UInt8 {
+  let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()
+  return element.imageOrientation().orientation().rawValue
+}
+
+@_cdecl("RenderObjectScion_imageChanged")
+func RenderObjectScion_imageChanged(
+  _ objectRaw: UnsafeMutableRawPointer, _ imageRaw: UnsafeMutableRawPointer?, _ hasRect: Bool,
+  _ rect: IntRectRaw
+) {
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  object.imageChanged(
+    cachedImage: imageRaw.map { CachedImageWrapper(p: $0) }, hasRect ? convertIntRect(rect) : nil)
+}
+
 @_cdecl("RenderObjectScion_nextOffset")
 func RenderObjectScion_nextOffset(_ objectRaw: UnsafeRawPointer, _ current: Int32) -> Int32 {
   let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
@@ -8066,4 +8105,22 @@ func LegacyRenderSVGRootScion_setNeedsBoundariesUpdate(_ objectRaw: UnsafeMutabl
 func LegacyRenderSVGRootScion_setNeedsTransformUpdate(_ objectRaw: UnsafeMutableRawPointer) {
   let object = Unmanaged<LegacyRenderSVGRootWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
   object.setNeedsTransformUpdate()
+}
+
+@_cdecl("RenderImageScion_canHaveChildren")
+func RenderImageScion_canHaveChildren(_ objectRaw: UnsafeRawPointer) -> Bool {
+  let object = Unmanaged<RenderImageWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.canHaveChildren()
+}
+
+@_cdecl("RenderImageScion_imageDevicePixelRatio")
+func RenderImageScion_imageDevicePixelRatio(_ objectRaw: UnsafeRawPointer) -> Float32 {
+  let object = Unmanaged<RenderImageWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.imageDevicePixelRatio()
+}
+
+@_cdecl("RenderImageScion_isGeneratedContent")
+func RenderImageScion_isGeneratedContent(_ objectRaw: UnsafeRawPointer) -> Bool {
+  let object = Unmanaged<RenderImageWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.isGeneratedContent()
 }

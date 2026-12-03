@@ -64,6 +64,7 @@ extern "C" int32_t RenderObjectScion_previousOffsetForBackwardDeletion(const voi
 extern "C" int32_t RenderObjectScion_nextOffset(const void*, int32_t);
 
 extern "C" bool RenderObjectScion_usesBoundaryCaching(const void*);
+extern "C" void RenderObjectScion_imageChanged(void*, void*, bool, IntRectRaw);
 
 extern "C" void* RenderObjectScion_firstChildSlow(const void*);
 
@@ -796,6 +797,8 @@ extern "C" void RenderElementScion_setFirstChild(void*, void*);
 
 extern "C" void RenderElementScion_setLastChild(void*, void*);
 
+extern "C" uint8_t RenderElementScion_imageOrientation(const void*);
+
 extern "C" void* RenderLayerModelObjectNative_layer(const void* p);
 
 extern "C" bool RenderLayerModelObjectScion_hasSelfPaintingLayer(const void* p);
@@ -897,6 +900,18 @@ extern "C" void RenderImageScion_setWk(void*, void*);
 extern "C" void RenderImageScion_setImageResource(void*, void*);
 
 extern "C" void* RenderImageScion_imageResource(const void*);
+
+extern "C" bool RenderImageScion_canHaveChildren(const void*);
+
+extern "C" void RenderImageScion_intrinsicSizeChanged(void*);
+
+extern "C" void RenderImageScion_imageChanged(void*, const void*, bool, IntRectRaw);
+
+extern "C" void RenderImageScion_notifyFinished(void*, void*);
+
+extern "C" float RenderImageScion_imageDevicePixelRatio(const void*);
+
+extern "C" bool RenderImageScion_isGeneratedContent(const void*);
 
 extern "C" void RenderFlexibleBoxScion_setWk(void*, void*);
 extern "C" void RenderFlexibleBoxScion_clearCachedFlexItemIntrinsicContentLogicalHeight(void*, const void*);
@@ -1700,6 +1715,11 @@ int RenderObjectScion::previousOffsetForBackwardDeletion(int current) const { re
 int RenderObjectScion::nextOffset(int current) const { return RenderObjectScion_nextOffset(m_handle, current); }
 
 bool RenderObjectScion::usesBoundaryCaching() const { return RenderObjectScion_usesBoundaryCaching(m_handle); }
+
+void RenderObjectScion::imageChanged(CachedImage* image, const IntRect* rect)
+{
+    RenderObjectScion_imageChanged(m_handle, image, rect, rect ? IntRectRaw { { rect->x(), rect->y() }, { rect->width(), rect->height() } } : IntRectRaw { });
+}
 
 RenderObject* RenderObjectScion::firstChildSlow() const { return static_cast<RenderObject*>(RenderObjectScion_firstChildSlow(m_handle)); }
 
@@ -2808,6 +2828,11 @@ bool RenderElementScion::didVisitSinceLayout(RenderElement::LayoutIdentifier ide
     return RenderElementScion_didVisitSinceLayout(m_handle, identifier);
 }
 
+ImageOrientation RenderElementScion::imageOrientation() const
+{
+    return static_cast<ImageOrientation::Orientation>(RenderElementScion_imageOrientation(m_handle));
+}
+
 RenderObject* RenderElementScion::firstChildSlow() const
 {
     return static_cast<RenderObject*>(RenderElementScion_firstChildSlow(m_handle));
@@ -3252,6 +3277,21 @@ void RenderImageScion::setImageResource(RenderImageResource& imageResource)
 RenderImageResource& RenderImageScion::imageResource() const
 {
     return *static_cast<RenderImageResource*>(RenderImageScion_imageResource(m_handle));
+}
+
+void RenderImageScion::intrinsicSizeChanged()
+{
+    RenderImageScion_intrinsicSizeChanged(m_handle);
+}
+
+void RenderImageScion::notifyFinished(CachedResource& newImage)
+{
+    RenderImageScion_notifyFinished(m_handle, &newImage);
+}
+
+void RenderImageScion::imageChanged(WrappedImagePtr newImage, const IntRect* rect)
+{
+    RenderImageScion_imageChanged(m_handle, newImage, rect, rect ? IntRectRaw { { rect->x(), rect->y() }, { rect->width(), rect->height() } } : IntRectRaw { });
 }
 
 RenderStyle RenderListItemScion::computeMarkerStyle() const
@@ -5876,6 +5916,21 @@ void LegacyRenderSVGRootScion::setNeedsBoundariesUpdate()
 void LegacyRenderSVGRootScion::setNeedsTransformUpdate()
 {
     LegacyRenderSVGRootScion_setNeedsTransformUpdate(m_handle);
+}
+
+bool RenderImageScion::canHaveChildren() const
+{
+    return RenderImageScion_canHaveChildren(m_handle);
+}
+
+float RenderImageScion::imageDevicePixelRatio() const
+{
+    return RenderImageScion_imageDevicePixelRatio(m_handle);
+}
+
+bool RenderImageScion::isGeneratedContent() const
+{
+    return RenderImageScion_isGeneratedContent(m_handle);
 }
 
 }

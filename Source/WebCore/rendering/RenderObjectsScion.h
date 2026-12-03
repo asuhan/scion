@@ -120,7 +120,9 @@ class HitTestResult;
 class RenderCounter;
 class RenderFragmentContainer;
 class AffineTransform;
+class CachedResource;
 class RenderImageResource;
+struct ImageOrientation;
 class RenderLayer;
 class RenderLayerCompositor;
 class RenderLayerModelObject;
@@ -194,6 +196,7 @@ public:
     int nextOffset(int) const;
 
     bool usesBoundaryCaching() const;
+    void imageChanged(CachedImage*, const IntRect*);
 
     RenderObject* previousInPreOrder() const;
 
@@ -657,6 +660,8 @@ public:
     void setIsFirstLetter();
 
     Element* generatingElement() const;
+
+    ImageOrientation imageOrientation() const;
 
     bool hasCounterNodeMap() const;
     void setHasCounterNodeMap(bool);
@@ -2056,10 +2061,20 @@ public:
     {
     }
 
+    bool isGeneratedContent() const;
+
+    float imageDevicePixelRatio() const;
+
+    bool canHaveChildren() const;
+
     void setWk(void*);
 
     void setImageResource(RenderImageResource&);
     RenderImageResource& imageResource() const;
+
+    void intrinsicSizeChanged();
+    void imageChanged(WrappedImagePtr, const IntRect*);
+    void notifyFinished(CachedResource&);
 
 private:
     void* m_handle;

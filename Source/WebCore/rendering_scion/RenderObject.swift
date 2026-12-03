@@ -3349,6 +3349,13 @@ class RenderObjectWrapper: CachedImageClientWrapper {
     return current - 1
   }
 
+  func imageChanged(cachedImage: CachedImageWrapper?, _ rect: IntRect? = nil) {
+    assert(isNativeImpl())
+    imageChanged(UnsafeRawPointer(cachedImage?.p), rect)
+  }
+
+  func imageChanged(_ image: UnsafeRawPointer?, _ rect: IntRect? = nil) {}
+
   func nextOffset(_ current: Int32) -> Int32 {
     assert(isNativeImpl())
     return current + 1

@@ -3282,7 +3282,10 @@ int RenderObject::nextOffset(int current) const
 
 void RenderObject::imageChanged(CachedImage* image, const IntRect* rect)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->imageChanged(image, rect);
+        return;
+    }
     imageChanged(static_cast<WrappedImagePtr>(image), rect);
 }
 

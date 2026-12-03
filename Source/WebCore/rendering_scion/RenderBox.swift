@@ -5197,6 +5197,21 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
       linePositionMode: linePositionMode)
   }
 
+  override func imageChanged(_ image: UnsafeRawPointer?, _ rect: IntRect? = nil) {
+    // TODO(asuhan): implement this
+    fatalError("Not implemented")
+  }
+
+  func incrementVisuallyNonEmptyPixelCountIfNeeded(_ size: IntSize) {
+    assert(isNativeImpl())
+    if didContibuteToVisuallyNonEmptyPixelCount() {
+      return
+    }
+
+    view().frameView().incrementVisuallyNonEmptyPixelCount(size: size)
+    setDidContibuteToVisuallyNonEmptyPixelCount()
+  }
+
   func boxBaselinePosition(
     baselineType: FontBaseline, firstLine: Bool, direction: LineDirectionMode,
     linePositionMode: LinePositionMode = .PositionOnContainingLine
