@@ -43,5 +43,7 @@ final class BitmapImageWrapper: ImageWrapper {
     fatalError("Not implemented")
   }
 
-  func isAsyncDecodingEnabledForTesting() -> Bool { return wk_interop.BitmapImage_isAsyncDecodingEnabledForTesting(p) }
+  func isAsyncDecodingEnabledForTesting() -> Bool {
+    return wk_interop.BitmapImage_isAsyncDecodingEnabledForTesting(p)
+  }
 }
