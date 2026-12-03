@@ -332,6 +332,22 @@ extern "C" WEBCORE_EXPORT uint8_t GraphicsContext_drawTiledImage(void* p, void* 
     return static_cast<uint8_t>(result);
 }
 
+extern "C" WEBCORE_EXPORT uint8_t GraphicsContext_drawImage(void* p, void* image, FloatRectRaw destination, ImagePaintingOptionsRaw options)
+{
+    WebCore::ImagePaintingOptions imagePaintingOptions {
+        static_cast<WebCore::CompositeOperator>(options.compositeOperator),
+        static_cast<WebCore::BlendMode>(options.blendMode),
+        static_cast<WebCore::DecodingMode>(options.decodingMode),
+        static_cast<WebCore::ImageOrientation::Orientation>(options.orientation),
+        static_cast<WebCore::InterpolationQuality>(options.interpolationQuality),
+        static_cast<WebCore::AllowImageSubsampling>(options.allowImageSubsampling),
+        static_cast<WebCore::ShowDebugBackground>(options.showDebugBackground)
+    };
+    auto result = static_cast<WebCore::GraphicsContext*>(p)->drawImage(*static_cast<WebCore::Image*>(image),
+        { destination.x, destination.y, destination.width, destination.height }, imagePaintingOptions);
+    return static_cast<uint8_t>(result);
+}
+
 struct FloatRadiiRaw {
     FloatSizeRaw topLeft;
     FloatSizeRaw topRight;

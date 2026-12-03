@@ -76,6 +76,11 @@ extern "C" WEBCORE_EXPORT uint8_t HTMLImageElement_decodingMode(const void* p)
     return static_cast<uint8_t>(static_cast<const WebCore::HTMLImageElement*>(p)->decodingMode());
 }
 
+extern "C" WEBCORE_EXPORT uint8_t HTMLImageElement_compositeOperator(const void* p)
+{
+    return static_cast<uint8_t>(static_cast<const WebCore::HTMLImageElement*>(p)->compositeOperator());
+}
+
 extern "C" WEBCORE_EXPORT bool HTMLImageElement_allowsOrientationOverride(const void* p)
 {
     return static_cast<const WebCore::HTMLImageElement*>(p)->allowsOrientationOverride();

@@ -2508,6 +2508,7 @@ struct ImagePaintingOptionsRaw {
     uint8_t showDebugBackground;
 };
 uint8_t GraphicsContext_drawTiledImage(void*, void* image, struct FloatRectRaw destination, struct FloatPointRaw source, struct FloatSizeRaw tileSize, struct FloatSizeRaw spacing, struct ImagePaintingOptionsRaw);
+uint8_t GraphicsContext_drawImage(void*, void* image, struct FloatRectRaw destination, struct ImagePaintingOptionsRaw);
 void GraphicsContext_fillRoundedRect(void*, struct FloatRoundedRectRaw, struct SRGBARaw, uint8_t);
 void GraphicsContext_fillRectWithRoundedHole(void*, struct FloatRectRaw, struct FloatRoundedRectRaw, struct SRGBARaw);
 void GraphicsContext_clearRect(void*, struct FloatRectRaw);
@@ -2626,6 +2627,7 @@ void HTMLCanvasElement_paint(void*, void*, struct LayoutRectRaw);
 void HTMLCanvasElement_setIsSnapshotting(void*, bool);
 uint8_t HTMLImageElement_decodingMode(const void*);
 bool HTMLOptionElement_selected(const void*, bool);
+uint8_t HTMLImageElement_compositeOperator(const void*);
 bool HTMLImageElement_isDeferred(const void*);
 bool HTMLImageElement_allowsOrientationOverride(const void*);
 const void* HTMLImageElement_currentURL(const void*);

@@ -275,8 +275,43 @@ class RenderImageWrapper: RenderReplacedWrapper {
   private func paintIntoRect(_ paintInfo: PaintInfoWrapper, _ rect: FloatRectWrapper)
     -> ImageDrawResult
   {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    if imageResource().cachedImage() == nil || imageResource().errorOccurred() || rect.width() <= 0
+      || rect.height() <= 0
+    {
+      return .DidNothing
+    }
+
+    guard let img = imageResource().image(flooredIntSize(rect.size())), !img.isNull() else {
+      return .DidNothing
+    }
+
+    let imageElement = element() as? HTMLImageElementWrapper
+
+    // FIXME: Document when image != img.get().
+    let image = imageResource().image()!
+
+    let options = ImagePaintingOptionsWrapper(
+      compositeOperator: imageElement?.compositeOperator() ?? .SourceOver,
+      decodingMode: decodingModeForImageDraw(image: image, paintInfo: paintInfo),
+      orientation: imageOrientation(),
+      interpolationQuality: chooseInterpolationQuality(
+        context: paintInfo.context(), image: image, layer: UnsafeRawPointer(image.p),
+        size: LayoutSizeWrapper(size: rect.size())),
+      allowImageSubsampling: settings().imageSubsamplingEnabled() ? .Yes : .No,
+      showDebugBackground: settings().showDebugBorders() ? .Yes : .No)
+
+    let drawResult = paintInfo.context().drawImage(img, rect, options)
+
+    if drawResult == .DidRequestDecoding {
+      imageResource().cachedImage()!.addClientWaitingForAsyncDecoding(client: self)
+    }
+
+    if let element = element(), !paintInfo.context().paintingDisabled() {
+      element.setHasEverPaintedImages(hasEverPaintedImages: true)
+    }
+
+    return drawResult
   }
 
   override final func paint(paintInfo: inout PaintInfoWrapper, paintOffset: LayoutPointWrapper) {

@@ -127,6 +127,11 @@ struct FloatSize: Equatable {
   var height: Float32 = 0
 }
 
+func flooredIntSize(_ p: FloatSize) -> IntSize {
+  return IntSize(
+    width: clampToInteger(value: floorf(p.width)), height: clampToInteger(value: floorf(p.height)))
+}
+
 func expandedIntSize(_ p: FloatSize) -> IntSize {
   return IntSize(
     width: clampToInteger(value: ceilf(p.width)), height: clampToInteger(value: ceilf(p.height)))

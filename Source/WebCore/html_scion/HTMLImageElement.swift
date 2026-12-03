@@ -27,6 +27,10 @@ class HTMLImageElementWrapper: HTMLElementWrapper {
     return DecodingMode(rawValue: wk_interop.HTMLImageElement_decodingMode(p))!
   }
 
+  func compositeOperator() -> CompositeOperator {
+    return CompositeOperator(rawValue: wk_interop.HTMLImageElement_compositeOperator(p))!
+  }
+
   func isDeferred() -> Bool { return wk_interop.HTMLImageElement_isDeferred(p) }
 
   func allowsOrientationOverride() -> Bool {

@@ -339,8 +339,16 @@ class GraphicsContextWrapper {
     _ imagePaintingOptions: ImagePaintingOptionsWrapper = ImagePaintingOptionsWrapper(
       ImageOrientation(orientation: .FromImage))
   ) -> ImageDrawResult {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    let options = imagePaintingOptions
+    let optionsRaw = ImagePaintingOptionsRaw(
+      compositeOperator: options.compositeOperator.rawValue, blendMode: options.blendMode.rawValue,
+      decodingMode: options.decodingMode.rawValue, orientation: options.orientation.rawValue,
+      interpolationQuality: options.interpolationQuality.rawValue,
+      allowImageSubsampling: options.allowImageSubsampling.rawValue,
+      showDebugBackground: options.showDebugBackground.rawValue)
+    return ImageDrawResult(
+      rawValue: wk_interop.GraphicsContext_drawImage(
+        p!, image.p, toFloatRectRaw(destination), optionsRaw))!
   }
 
   func drawImage(
