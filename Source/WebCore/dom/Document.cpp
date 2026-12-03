@@ -550,6 +550,11 @@ extern "C" WEBCORE_EXPORT void* Document_ownerElement(const void* raw)
     return static_cast<const WebCore::Document*>(raw)->ownerElement();
 }
 
+extern "C" WEBCORE_EXPORT const void* Document_displayStringModifiedByEncoding(const void* raw, const void* string)
+{
+    return new String(static_cast<const WebCore::Document*>(raw)->displayStringModifiedByEncoding(*static_cast<const String*>(string)));
+}
+
 extern "C" WEBCORE_EXPORT void* Document_body(const void* raw)
 {
     return static_cast<const WebCore::Document*>(raw)->body();

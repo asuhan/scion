@@ -188,8 +188,8 @@ class Document: TreeScopeWrapper {
 
   @discardableResult
   func displayStringModifiedByEncoding(_ string: StringWrapper) -> StringWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return StringWrapper(
+      p: wk_interop.Document_displayStringModifiedByEncoding(p, string.p), owner: true)
   }
 
   func invalidateRenderingDependentRegions() {

@@ -2185,6 +2185,7 @@ void* Document_cachedResourceLoader(void*);
 bool Document_hasPendingStyleRecalc(const void*);
 void* Document_focusedElement(const void*);
 void* Document_ownerElement(const void*);
+const void* Document_displayStringModifiedByEncoding(const void*, const void* string);
 void* Document_body(const void*);
 void* Document_bodyOrFrameset(const void*);
 void* Document_markersIfExists(void*);
