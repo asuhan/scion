@@ -1458,7 +1458,10 @@ class RenderLayerWrapper {
   // Notification from the renderer that its content changed (e.g. current frame of image changed).
   // Allows updates of layer content without repainting.
   func contentChanged(_ changeType: ContentChangeType) {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      wk_interop.RenderLayer_contentChanged(pInterop!, changeType.rawValue)
+      return
+    }
     if changeType == .CanvasChanged || changeType == .VideoChanged
       || changeType == .FullScreenChanged || changeType == .ModelChanged
       || (isComposited() && changeType == .ImageChanged)

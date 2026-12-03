@@ -2118,6 +2118,7 @@ int32_t RenderLayer_scrollWidth(const void*);
 int32_t RenderLayer_scrollHeight(const void*);
 void* RenderLayer_renderer(const void*);
 void* RenderLayer_renderBox(const void*);
+void RenderLayer_contentChanged(void*, uint8_t changeType);
 void RenderLayer_repaintIncludingDescendants(void*);
 void* RenderLayer_parent(const void*);
 void* RenderLayer_commonAncestorWithLayer(const void*, void*);

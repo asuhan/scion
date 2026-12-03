@@ -47,7 +47,7 @@ enum BaseBackgroundColorUsage {
   case BaseBackgroundColorSkip
 }
 
-enum ContentChangeType {
+enum ContentChangeType: UInt8 {
   case ImageChanged
   case MaskImageChanged
   case BackgroundImageChanged
