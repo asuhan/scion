@@ -25,17 +25,13 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+import wk_interop
+
 final class BitmapImageWrapper: ImageWrapper {
-  final func isAnimated() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  final func isAnimated() -> Bool { return wk_interop.BitmapImage_isAnimated(p) }
 
   // Decoding
-  func isLargeForDecoding() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func isLargeForDecoding() -> Bool { return wk_interop.BitmapImage_isLargeForDecoding(p) }
 
   func currentFrameOrientation() -> ImageOrientation {
     // TODO(asuhan): implement this
@@ -47,8 +43,5 @@ final class BitmapImageWrapper: ImageWrapper {
     fatalError("Not implemented")
   }
 
-  func isAsyncDecodingEnabledForTesting() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func isAsyncDecodingEnabledForTesting() -> Bool { return wk_interop.BitmapImage_isAsyncDecodingEnabledForTesting(p) }
 }

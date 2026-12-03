@@ -33,6 +33,21 @@
 #include "ImageObserver.h"
 #include "NativeImageSource.h"
 
+extern "C" WEBCORE_EXPORT bool BitmapImage_isAnimated(const void* p)
+{
+    return static_cast<const WebCore::BitmapImage*>(p)->isAnimated();
+}
+
+extern "C" WEBCORE_EXPORT bool BitmapImage_isLargeForDecoding(const void* p)
+{
+    return static_cast<const WebCore::BitmapImage*>(p)->isLargeForDecoding();
+}
+
+extern "C" WEBCORE_EXPORT bool BitmapImage_isAsyncDecodingEnabledForTesting(const void* p)
+{
+    return static_cast<const WebCore::BitmapImage*>(p)->isAsyncDecodingEnabledForTesting();
+}
+
 namespace WebCore {
 
 Ref<BitmapImage> BitmapImage::create(ImageObserver* observer, AlphaOption alphaOption, GammaAndColorProfileOption gammaAndColorProfileOption)
