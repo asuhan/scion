@@ -40,14 +40,11 @@ class ImageWrapper {
     return wk_interop.Image_isPDFDocumentImage(p)
   }
 
-  func isNull() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func isNull() -> Bool { return size().isEmpty() }
 
   func size(orientation: ImageOrientation.Orientation = .FromImage) -> FloatSize {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    let size = wk_interop.Image_size(p, orientation.rawValue)
+    return FloatSize(width: size.width, height: size.height)
   }
 
   func width() -> Float32 { return size().width }

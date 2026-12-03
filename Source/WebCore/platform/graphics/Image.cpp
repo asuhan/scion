@@ -53,6 +53,17 @@ extern "C" WEBCORE_EXPORT void Image_ref(void* p)
     static_cast<WebCore::Image*>(p)->ref();
 }
 
+struct FloatSizeRaw {
+    float width;
+    float height;
+};
+
+extern "C" WEBCORE_EXPORT FloatSizeRaw Image_size(const void* p, uint8_t orientation)
+{
+    auto size = static_cast<const WebCore::Image*>(p)->size(static_cast<WebCore::ImageOrientation::Orientation>(orientation));
+    return { size.width(), size.height() };
+}
+
 extern "C" WEBCORE_EXPORT bool Image_isSVGImage(const void* p)
 {
     return static_cast<const WebCore::Image*>(p)->isSVGImage();

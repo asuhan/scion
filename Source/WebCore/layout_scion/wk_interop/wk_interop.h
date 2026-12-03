@@ -2719,6 +2719,7 @@ bool CachedResource_isLoaded(const void*);
 bool CachedResource_isLoading(const void*);
 void Image_ref(void*);
 bool Image_isSVGImage(const void*);
+struct FloatSizeRaw Image_size(const void*, uint8_t orientation);
 void RenderTreeBuilder_attach(void*, void*);
 void RenderTreeBuilder_destroy(void*);
 void HTMLTextFormControlElement_updatePlaceholderVisibility(void*);
