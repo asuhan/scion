@@ -28,7 +28,7 @@
 import Foundation
 import wk_interop
 
-enum ImageSizeChangeType {
+enum ImageSizeChangeType: UInt8 {
   case ImageSizeChangeNone
   case ImageSizeChangeForAltText
 }

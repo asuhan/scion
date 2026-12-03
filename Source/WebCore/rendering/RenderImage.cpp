@@ -258,7 +258,8 @@ IntSize RenderImage::imageSizeForError(CachedImage* newImage) const
 // image size changed.
 ImageSizeChangeType RenderImage::setImageSizeForAltText(CachedImage* newImage /* = 0 */)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion)
+        return static_cast<ImageSizeChangeType>(m_scion->setImageSizeForAltText(newImage));
     IntSize imageSize;
     if (newImage && newImage->imageForRenderer(this))
         imageSize = imageSizeForError(newImage);

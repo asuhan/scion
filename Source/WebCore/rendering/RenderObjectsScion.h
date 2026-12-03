@@ -2077,6 +2077,7 @@ public:
     void intrinsicSizeChanged();
     void imageChanged(WrappedImagePtr, const IntRect*);
     void notifyFinished(CachedResource&);
+    uint8_t setImageSizeForAltText(CachedImage*);
 
 private:
     void* m_handle;

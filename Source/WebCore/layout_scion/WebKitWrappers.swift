@@ -5633,6 +5633,14 @@ func RenderImageScion_intrinsicSizeChanged(_ imageRaw: UnsafeMutableRawPointer) 
   image.intrinsicSizeChanged()
 }
 
+@_cdecl("RenderImageScion_setImageSizeForAltText")
+func RenderImageScion_setImageSizeForAltText(
+  _ imageRaw: UnsafeMutableRawPointer, _ newImageRaw: UnsafeMutableRawPointer?
+) -> UInt8 {
+  let image = Unmanaged<RenderImageWrapper>.fromOpaque(imageRaw).takeUnretainedValue()
+  return image.setImageSizeForAltText(newImageRaw.map { CachedImageWrapper(p: $0) }).rawValue
+}
+
 @_cdecl("RenderImageScion_notifyFinished")
 func RenderImageScion_notifyFinished(
   _ imageRaw: UnsafeMutableRawPointer, _ newImageRaw: UnsafeMutableRawPointer
