@@ -8039,6 +8039,14 @@ func RenderObjectScion_usesBoundaryCaching(_ objectRaw: UnsafeRawPointer) -> Boo
   return object.usesBoundaryCaching()
 }
 
+@_cdecl("RenderElementScion_didRemoveCachedImageClient")
+func RenderElementScion_didRemoveCachedImageClient(
+  _ elementRaw: UnsafeMutableRawPointer, _ cachedImageRaw: UnsafeMutableRawPointer
+) {
+  let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()
+  element.didRemoveCachedImageClient(CachedImageWrapper(p: cachedImageRaw))
+}
+
 @_cdecl("RenderElementScion_imageOrientation")
 func RenderElementScion_imageOrientation(_ elementRaw: UnsafeRawPointer) -> UInt8 {
   let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()

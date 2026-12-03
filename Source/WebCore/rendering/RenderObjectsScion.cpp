@@ -798,6 +798,7 @@ extern "C" void RenderElementScion_setFirstChild(void*, void*);
 extern "C" void RenderElementScion_setLastChild(void*, void*);
 
 extern "C" uint8_t RenderElementScion_imageOrientation(const void*);
+extern "C" void RenderElementScion_didRemoveCachedImageClient(void*, void*);
 
 extern "C" void* RenderLayerModelObjectNative_layer(const void* p);
 
@@ -2831,6 +2832,11 @@ bool RenderElementScion::didVisitSinceLayout(RenderElement::LayoutIdentifier ide
 ImageOrientation RenderElementScion::imageOrientation() const
 {
     return static_cast<ImageOrientation::Orientation>(RenderElementScion_imageOrientation(m_handle));
+}
+
+void RenderElementScion::didRemoveCachedImageClient(CachedImage& cachedImage)
+{
+    RenderElementScion_didRemoveCachedImageClient(m_handle, &cachedImage);
 }
 
 RenderObject* RenderElementScion::firstChildSlow() const

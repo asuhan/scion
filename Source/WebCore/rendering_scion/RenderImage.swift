@@ -247,6 +247,12 @@ class RenderImageWrapper: RenderReplacedWrapper {
     return cachedImage()?.currentFrameKnownToBeOpaque(self) ?? false
   }
 
+  override func willBeDestroyed() {
+    assert(isNativeImpl())
+    imageResource().shutdown()
+    super.willBeDestroyed()
+  }
+
   override func styleWillChange(diff: StyleDifference, newStyle: RenderStyleWrapper) {
     assert(isNativeImpl())
     if !hasInitializedStyle {

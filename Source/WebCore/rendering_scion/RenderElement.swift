@@ -1553,6 +1553,18 @@ class RenderElementWrapper: RenderObjectWrapper {
     m_hasCounterNodeMap = f
   }
 
+  func didRemoveCachedImageClient(_ cachedImage: CachedImageWrapper) {
+    assert(isNativeImpl())
+    if hasPausedImageAnimations() {
+      checkedView().removeRendererWithPausedImageAnimations(self, cachedImage)
+    }
+  }
+
+  func hasPausedImageAnimations() -> Bool {
+    assert(isNativeImpl())
+    return m_hasPausedImageAnimations
+  }
+
   func imageOrientation() -> ImageOrientation {
     assert(isNativeImpl())
     if let imageElement = element() as? HTMLImageElementWrapper,

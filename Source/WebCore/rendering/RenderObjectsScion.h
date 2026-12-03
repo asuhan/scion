@@ -663,6 +663,8 @@ public:
 
     ImageOrientation imageOrientation() const;
 
+    void didRemoveCachedImageClient(CachedImage&);
+
     bool hasCounterNodeMap() const;
     void setHasCounterNodeMap(bool);
 

@@ -876,7 +876,7 @@ class RenderViewWrapper: RenderBlockFlowWrapper {
     fatalError("Not implemented")
   }
 
-  private func removeRendererWithPausedImageAnimations(
+  func removeRendererWithPausedImageAnimations(
     _ renderer: RenderElementWrapper, _ image: CachedImageWrapper
   ) {
     // TODO(asuhan): implement this
