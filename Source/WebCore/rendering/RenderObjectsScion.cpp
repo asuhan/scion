@@ -909,6 +909,7 @@ extern "C" void RenderImageScion_intrinsicSizeChanged(void*);
 extern "C" void RenderImageScion_imageChanged(void*, const void*, bool, IntRectRaw);
 
 extern "C" void RenderImageScion_notifyFinished(void*, void*);
+extern "C" void RenderImageScion_paint(void*, void*, LayoutPointRaw);
 extern "C" uint8_t RenderImageScion_setImageSizeForAltText(void*, void*);
 
 extern "C" float RenderImageScion_imageDevicePixelRatio(const void*);
@@ -3299,6 +3300,11 @@ void RenderImageScion::notifyFinished(CachedResource& newImage)
 uint8_t RenderImageScion::setImageSizeForAltText(CachedImage* newImage)
 {
     return RenderImageScion_setImageSizeForAltText(m_handle, newImage);
+}
+
+void RenderImageScion::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    RenderImageScion_paint(m_handle, &paintInfo, convertLayoutPoint(paintOffset));
 }
 
 void RenderImageScion::imageChanged(WrappedImagePtr newImage, const IntRect* rect)

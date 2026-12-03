@@ -2078,6 +2078,7 @@ public:
     void imageChanged(WrappedImagePtr, const IntRect*);
     void notifyFinished(CachedResource&);
     uint8_t setImageSizeForAltText(CachedImage*);
+    void paint(PaintInfo&, const LayoutPoint&);
 
 private:
     void* m_handle;

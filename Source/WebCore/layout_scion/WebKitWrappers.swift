@@ -5633,6 +5633,16 @@ func RenderImageScion_intrinsicSizeChanged(_ imageRaw: UnsafeMutableRawPointer) 
   image.intrinsicSizeChanged()
 }
 
+@_cdecl("RenderImageScion_paint")
+func RenderImageScion_paint(
+  _ imageRaw: UnsafeMutableRawPointer, _ paintInfoRaw: UnsafeMutableRawPointer,
+  _ paintOffset: LayoutPointRaw
+) {
+  var paintInfo = PaintInfoWrapper(p: paintInfoRaw)
+  let image = Unmanaged<RenderImageWrapper>.fromOpaque(imageRaw).takeUnretainedValue()
+  image.paint(paintInfo: &paintInfo, paintOffset: convertLayoutPointRaw(paintOffset))
+}
+
 @_cdecl("RenderImageScion_setImageSizeForAltText")
 func RenderImageScion_setImageSizeForAltText(
   _ imageRaw: UnsafeMutableRawPointer, _ newImageRaw: UnsafeMutableRawPointer?
