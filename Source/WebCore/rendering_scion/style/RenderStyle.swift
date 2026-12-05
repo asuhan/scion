@@ -3518,9 +3518,23 @@ class RenderStyleWrapper: Equatable {
 
   struct NonInheritedFlags {
     var effectiveDisplay: DisplayType = .Inline
+    var overflowX: Overflow = .Visible
+    var overflowY: Overflow = .Visible
     var clear: Clear = .None
+    var position: PositionType = .Static
     var unicodeBidi: UnicodeBidi = .Normal
     var floating: Float = .None
+    var usesViewportUnits = false
+    var usesContainerUnits = false
+    var isUnique = false  // Style cannot be shared.
+    var hasContentNone = false
+    var textDecorationLine: TextDecorationLine = []
+    var hasExplicitlyInheritedProperties = false  // Explicitly inherits a non-inherited property.
+    var disallowsFastPathInheritance = false
+    var emptyState = false
+    var firstChildState = false
+    var lastChildState = false
+    var isLink = false
     var pseudoElementType: PseudoId = .None
   }
 
@@ -3531,7 +3545,22 @@ class RenderStyleWrapper: Equatable {
     var textWrapMode: TextWrapMode = .NoWrap
     var textAlign: TextAlignMode = .Left
     var textWrapStyle: TextWrapStyle = .Auto
+    var textTransform: TextTransform = []
+    var textDecorationLines: TextDecorationLine = []
+    var pointerEvents: PointerEvents = .Auto
+    var visibility: Visibility = .Visible
+    var cursor: CursorType = .Auto
+    var cursorVisibility: CursorVisibility = .Auto
+    var listStylePosition: ListStylePosition = .Outside
+    var emptyCells: EmptyCell = .Show
+    var borderCollapse: BorderCollapse = .Separate
+    var captionSide: CaptionSide = .Top
+    var boxDirection: BoxDirection = .Normal
     var rtlOrdering: Order = .Logical
+    var hasExplicitlySetColor = false
+    var printColorAdjust: PrintColorAdjust = .Economy
+    var insideLink: InsideLink = .NotInside
+    var insideDefaultButton = false
   }
 
   func changeRequiresLayout(
