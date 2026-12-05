@@ -719,19 +719,11 @@ class RenderStyleWrapper: Equatable {
   private enum CloneTag { case Clone }
 
   init(
-    unicodeBidi: UnicodeBidi = .Normal,
     tabSize: TabSizeWrapper = TabSizeWrapper(numOrLength: 0, isSpaces: .LengthValueType),
-    fontCascade: FontCascadeWrapper = FontCascadeWrapper(),
-    direction: TextDirection = .LTR,
-    whiteSpaceCollapse: WhiteSpaceCollapse = .Collapse,
-    textWrapMode: TextWrapMode = .Wrap
+    fontCascade: FontCascadeWrapper = FontCascadeWrapper()
   ) {
-    nonInheritedFlags.unicodeBidi = unicodeBidi
     rareInheritedData.tabSize = tabSize
     inheritedData.fontCascade = fontCascade
-    inheritedFlags.direction = direction
-    inheritedFlags.whiteSpaceCollapse = whiteSpaceCollapse
-    inheritedFlags.textWrapMode = textWrapMode
   }
 
   private init(_ other: RenderStyleWrapper, _: CloneTag) {

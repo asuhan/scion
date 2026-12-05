@@ -43,21 +43,13 @@ public func TextUtil_width_box(
 }
 
 func convert_render_style(p: UnsafeRawPointer) -> RenderStyleWrapper {
-  let unicodeBidi = UnicodeBidi(rawValue: RenderStyle_unicodeBidi(p))!
   let tabSize = TabSizeWrapper(
     numOrLength: RenderStyle_tabSizeValue(p),
     isSpaces: RenderStyle_tabSizeIsSpaces(p) ? .SpaceValueType : .LengthValueType)
   let fontCascade = FontCascadeWrapper(p: RenderStyle_fontCascade(p))
-  let direction = RenderStyle_direction(p) ? TextDirection.RTL : TextDirection.LTR
-  let whiteSpaceCollapse = WhiteSpaceCollapse(rawValue: RenderStyle_whiteSpaceCollapse(p))!
-  let textWrapMode = RenderStyle_textWrapMode(p) ? TextWrapMode.NoWrap : TextWrapMode.Wrap
-  let style = RenderStyleWrapper(
-    unicodeBidi: unicodeBidi,
-    tabSize: tabSize,
-    fontCascade: fontCascade,
-    direction: direction,
-    whiteSpaceCollapse: whiteSpaceCollapse,
-    textWrapMode: textWrapMode)
+  let style = RenderStyleWrapper(tabSize: tabSize, fontCascade: fontCascade)
+  style.inheritedFlags = RenderStyleWrapper.InheritedFlags(RenderStyle_inheritedFlags(p))
+  style.nonInheritedFlags = RenderStyleWrapper.NonInheritedFlags(RenderStyle_nonInheritedFlags(p))
   style.p = p
   return style
 }
