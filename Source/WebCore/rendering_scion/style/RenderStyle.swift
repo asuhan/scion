@@ -904,7 +904,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func pseudoElementType() -> PseudoId {
-    return PseudoId(rawValue: wk_interop.RenderStyle_pseudoElementType(p!))!
+    return currentNonInheritedFlags.pseudoElementType
   }
 
   func setPseudoElementType(pseudoElementType: PseudoId) {
@@ -953,7 +953,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func position() -> PositionType {
-    return PositionType(rawValue: wk_interop.RenderStyle_position(p!))!
+    return currentNonInheritedFlags.position
   }
 
   func hasOutOfFlowPosition() -> Bool { return position() == .Absolute || position() == .Fixed }
@@ -1140,7 +1140,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func rtlOrdering() -> Order {
-    return Order(rawValue: wk_interop.RenderStyle_rtlOrdering(p!))!
+    return currentInheritedFlags.rtlOrdering
   }
 
   func hasPseudoStyle(pseudo: PseudoId) -> Bool {
@@ -1152,10 +1152,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func display() -> DisplayType {
-    if p == nil {
-      return currentNonInheritedFlags.effectiveDisplay
-    }
-    return DisplayType(rawValue: wk_interop.RenderStyle_display(p!))!
+    return currentNonInheritedFlags.effectiveDisplay
   }
 
   func left() -> LengthWrapper { return LengthWrapper(p: wk_interop.RenderStyle_left(p!)) }
@@ -1196,7 +1193,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func floating() -> Float {
-    return Float(rawValue: wk_interop.RenderStyle_floating(p!))!
+    return currentNonInheritedFlags.floating
   }
 
   static func usedFloat(renderer: RenderObjectWrapper) -> UsedFloat {
@@ -1258,11 +1255,11 @@ class RenderStyleWrapper: Equatable {
   }
 
   func overflowX() -> Overflow {
-    return Overflow(rawValue: wk_interop.RenderStyle_overflowX(p!))!
+    return currentNonInheritedFlags.overflowX
   }
 
   func overflowY() -> Overflow {
-    return Overflow(rawValue: wk_interop.RenderStyle_overflowY(p!))!
+    return currentNonInheritedFlags.overflowY
   }
 
   func isOverflowVisible() -> Bool { return wk_interop.RenderStyle_isOverflowVisible(p!) }
@@ -1276,7 +1273,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func visibility() -> Visibility {
-    return Visibility(rawValue: wk_interop.RenderStyle_visibility(p!))!
+    return currentInheritedFlags.visibility
   }
 
   func usedVisibility() -> Visibility {
@@ -1612,11 +1609,11 @@ class RenderStyleWrapper: Equatable {
   }
 
   func textDecorationsInEffect() -> TextDecorationLine {
-    return TextDecorationLine(rawValue: wk_interop.RenderStyle_textDecorationsInEffect(p!))
+    return currentInheritedFlags.textDecorationLines
   }
 
   func textDecorationLine() -> TextDecorationLine {
-    return TextDecorationLine(rawValue: wk_interop.RenderStyle_textDecorationLine(p!))
+    return currentNonInheritedFlags.textDecorationLine
   }
 
   func textUnderlinePosition() -> TextUnderlinePosition {
@@ -1732,7 +1729,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func clear() -> Clear {
-    return Clear(rawValue: wk_interop.RenderStyle_clear(p!))!
+    return currentNonInheritedFlags.clear
   }
 
   static func usedClear(renderer: RenderObjectWrapper) -> UsedClear {
@@ -1808,11 +1805,11 @@ class RenderStyleWrapper: Equatable {
   }
 
   func textAlign() -> TextAlignMode {
-    return TextAlignMode(rawValue: wk_interop.RenderStyle_textAlign(p!))!
+    return currentInheritedFlags.textAlign
   }
 
   func textTransform() -> TextTransform {
-    return TextTransform(rawValue: wk_interop.RenderStyle_textTransform(p!))
+    return currentInheritedFlags.textTransform
   }
 
   func textDecorationSkipInk() -> TextDecorationSkipInk {
@@ -1830,7 +1827,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func textWrapStyle() -> TextWrapStyle {
-    return TextWrapStyle(rawValue: wk_interop.RenderStyle_textWrapStyle(p!))!
+    return currentInheritedFlags.textWrapStyle
   }
 
   func backgroundClip() -> FillBox {
@@ -1868,7 +1865,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func borderCollapse() -> BorderCollapse {
-    return BorderCollapse(rawValue: wk_interop.RenderStyle_borderCollapse(p!))!
+    return currentInheritedFlags.borderCollapse
   }
 
   func horizontalBorderSpacing() -> Float32 {
@@ -1880,11 +1877,11 @@ class RenderStyleWrapper: Equatable {
   }
 
   func emptyCells() -> EmptyCell {
-    return EmptyCell(rawValue: wk_interop.RenderStyle_emptyCells(p!))!
+    return currentInheritedFlags.emptyCells
   }
 
   func captionSide() -> CaptionSide {
-    return CaptionSide(rawValue: wk_interop.RenderStyle_captionSide(p!))!
+    return currentInheritedFlags.captionSide
   }
 
   func listStyleType() -> ListStyleType {
@@ -1901,7 +1898,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func listStylePosition() -> ListStylePosition {
-    return wk_interop.RenderStyle_listStylePosition(p!) ? .Inside : .Outside
+    return currentInheritedFlags.listStylePosition
   }
 
   func isFixedTableLayout() -> Bool { return wk_interop.RenderStyle_isFixedTableLayout(p!) }
@@ -1955,12 +1952,16 @@ class RenderStyleWrapper: Equatable {
   }
 
   func insideLink() -> InsideLink {
-    return InsideLink(rawValue: wk_interop.RenderStyle_insideLink(p!))!
+    return currentInheritedFlags.insideLink
   }
 
-  func isLink() -> Bool { return wk_interop.RenderStyle_isLink(p!) }
+  func isLink() -> Bool {
+    return currentNonInheritedFlags.isLink
+  }
 
-  func insideDefaultButton() -> Bool { return wk_interop.RenderStyle_insideDefaultButton(p!) }
+  func insideDefaultButton() -> Bool {
+    return currentInheritedFlags.insideDefaultButton
+  }
 
   func widows() -> UInt16 { return wk_interop.RenderStyle_widows(p!) }
 
@@ -2585,7 +2586,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func writingMode() -> WritingMode {
-    return WritingMode(rawValue: wk_interop.RenderStyle_writingMode(p!))!
+    return currentInheritedFlags.writingMode
   }
 
   func isHorizontalWritingMode() -> Bool {
@@ -2816,8 +2817,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func printColorAdjust() -> PrintColorAdjust {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentInheritedFlags.printColorAdjust
   }
 
   func usedZIndex() -> Int32 { return wk_interop.RenderStyle_usedZIndex(p!) }
@@ -3131,7 +3131,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func pointerEvents() -> PointerEvents {
-    return PointerEvents(rawValue: wk_interop.RenderStyle_pointerEvents(p!))!
+    return currentInheritedFlags.pointerEvents
   }
 
   func usedPointerEvents() -> PointerEvents {
@@ -3200,7 +3200,9 @@ class RenderStyleWrapper: Equatable {
     fatalError("Not implemented")
   }
 
-  func hasExplicitlySetColor() -> Bool { return wk_interop.RenderStyle_hasExplicitlySetColor(p!) }
+  func hasExplicitlySetColor() -> Bool {
+    return currentInheritedFlags.hasExplicitlySetColor
+  }
 
   private func strokePaintColor() -> StyleColorWrapper {
     // TODO(asuhan): implement this
