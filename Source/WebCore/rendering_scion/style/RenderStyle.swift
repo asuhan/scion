@@ -716,6 +716,35 @@ class RenderStyleWrapper: Equatable {
   var p: UnsafeRawPointer?
   var pOwner: Bool = false
 
+  // The flags are a copy of the C++ style's. Any write to a C++ style that Swift may have converted,
+  // from Swift or through RenderElement::mutableStyle, moves the epoch on, and every copy converted
+  // before is refreshed on its next read. Copies of the same style made by separate crossings all
+  // see it.
+  static var flagsEpoch: UInt64 = 0
+  private var convertedFlagsEpoch: UInt64 = 0
+
+  static func flagsMayChange() { flagsEpoch &+= 1 }
+
+  func convertFlags() {
+    inheritedFlags = InheritedFlags(RenderStyle_inheritedFlags(p!))
+    nonInheritedFlags = NonInheritedFlags(RenderStyle_nonInheritedFlags(p!))
+    convertedFlagsEpoch = RenderStyleWrapper.flagsEpoch
+  }
+
+  private func convertFlagsIfStale() {
+    if p != nil && convertedFlagsEpoch != RenderStyleWrapper.flagsEpoch { convertFlags() }
+  }
+
+  private var currentInheritedFlags: InheritedFlags {
+    convertFlagsIfStale()
+    return inheritedFlags
+  }
+
+  private var currentNonInheritedFlags: NonInheritedFlags {
+    convertFlagsIfStale()
+    return nonInheritedFlags
+  }
+
   private enum CloneTag { case Clone }
 
   init(
@@ -743,7 +772,10 @@ class RenderStyleWrapper: Equatable {
   }
 
   func replace(_ newStyle: RenderStyleWrapper) -> RenderStyleWrapper {
-    let style = convert_render_style(p: wk_interop.RenderStyle_replace(p!, newStyle.p!))
+    // The C++ style takes the contents of newStyle in place, and the result has its old ones.
+    let replaced: UnsafeRawPointer = wk_interop.RenderStyle_replace(p!, newStyle.p!)
+    RenderStyleWrapper.flagsMayChange()
+    let style = convert_render_style(p: replaced)
     style.pOwner = true
     return style
   }
@@ -790,6 +822,7 @@ class RenderStyleWrapper: Equatable {
 
   func inheritFrom(inheritParent: RenderStyleWrapper) {
     wk_interop.RenderStyle_inheritFrom(p!, inheritParent.p!)
+    RenderStyleWrapper.flagsMayChange()
   }
 
   func copyContentFrom(other: RenderStyleWrapper) {
@@ -1120,7 +1153,7 @@ class RenderStyleWrapper: Equatable {
 
   func display() -> DisplayType {
     if p == nil {
-      return nonInheritedFlags.effectiveDisplay
+      return currentNonInheritedFlags.effectiveDisplay
     }
     return DisplayType(rawValue: wk_interop.RenderStyle_display(p!))!
   }
@@ -1267,8 +1300,8 @@ class RenderStyleWrapper: Equatable {
   }
 
   func whiteSpace() -> WhiteSpace {
-    let whiteSpaceCollapse = inheritedFlags.whiteSpaceCollapse
-    let textWrapMode = inheritedFlags.textWrapMode
+    let whiteSpaceCollapse = currentInheritedFlags.whiteSpaceCollapse
+    let textWrapMode = currentInheritedFlags.textWrapMode
     if whiteSpaceCollapse == .BreakSpaces && textWrapMode == .Wrap {
       return .BreakSpaces
     }
@@ -1375,7 +1408,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func direction() -> TextDirection {
-    return inheritedFlags.direction
+    return currentInheritedFlags.direction
   }
 
   func isLeftToRightDirection() -> Bool {
@@ -1515,7 +1548,10 @@ class RenderStyleWrapper: Equatable {
     return wk_interop.RenderStyle_hasTextCombine(p!)
   }
 
-  func setFloating(v: Float) { wk_interop.RenderStyle_setFloating(p!, v.rawValue) }
+  func setFloating(v: Float) {
+    wk_interop.RenderStyle_setFloating(p!, v.rawValue)
+    RenderStyleWrapper.flagsMayChange()
+  }
 
   func getRoundedInnerBorderFor(
     borderRect: LayoutRectWrapper, topWidth: LayoutUnit, bottomWidth: LayoutUnit,
@@ -1572,7 +1608,7 @@ class RenderStyleWrapper: Equatable {
   func hasClip() -> Bool { return wk_interop.RenderStyle_hasClip(p!) }
 
   func unicodeBidi() -> UnicodeBidi {
-    return nonInheritedFlags.unicodeBidi
+    return currentNonInheritedFlags.unicodeBidi
   }
 
   func textDecorationsInEffect() -> TextDecorationLine {
@@ -1786,11 +1822,11 @@ class RenderStyleWrapper: Equatable {
   func usedZoom() -> Float32 { return wk_interop.RenderStyle_usedZoom(p!) }
 
   func whiteSpaceCollapse() -> WhiteSpaceCollapse {
-    return inheritedFlags.whiteSpaceCollapse
+    return currentInheritedFlags.whiteSpaceCollapse
   }
 
   func textWrapMode() -> TextWrapMode {
-    return inheritedFlags.textWrapMode
+    return currentInheritedFlags.textWrapMode
   }
 
   func textWrapStyle() -> TextWrapStyle {
@@ -2638,9 +2674,15 @@ class RenderStyleWrapper: Equatable {
       scopeOrdinal: Style.ScopeOrdinal(rawValue: raw.scopeOrdinal)!, isIdentifier: raw.isIdentifier)
   }
 
-  func setDisplay(value: DisplayType) { wk_interop.RenderStyle_setDisplay(p!, value.rawValue) }
+  func setDisplay(value: DisplayType) {
+    wk_interop.RenderStyle_setDisplay(p!, value.rawValue)
+    RenderStyleWrapper.flagsMayChange()
+  }
 
-  func setPosition(v: PositionType) { wk_interop.RenderStyle_setPosition(p!, v.rawValue) }
+  func setPosition(v: PositionType) {
+    wk_interop.RenderStyle_setPosition(p!, v.rawValue)
+    RenderStyleWrapper.flagsMayChange()
+  }
 
   func setWidth(length: LengthWrapper) {
     wk_interop.RenderStyle_setWidth(p!, length.p)
@@ -2679,9 +2721,13 @@ class RenderStyleWrapper: Equatable {
 
   func setTextAlign(_ v: TextAlignMode) {
     wk_interop.RenderStyle_setTextAlign(p!, v.rawValue)
+    RenderStyleWrapper.flagsMayChange()
   }
 
-  func setDirection(_ v: TextDirection) { wk_interop.RenderStyle_setDirection(p!, v == .RTL) }
+  func setDirection(_ v: TextDirection) {
+    wk_interop.RenderStyle_setDirection(p!, v == .RTL)
+    RenderStyleWrapper.flagsMayChange()
+  }
 
   func setMaskBorder(image: NinePieceImage) {
     // TODO(asuhan): implement this
@@ -3098,16 +3144,24 @@ class RenderStyleWrapper: Equatable {
 
   func preserves3D() -> Bool { return wk_interop.RenderStyle_preserves3D(p!) }
 
-  func setUnicodeBidi(v: UnicodeBidi) { wk_interop.RenderStyle_setUnicodeBidi(p!, v.rawValue) }
+  func setUnicodeBidi(v: UnicodeBidi) {
+    wk_interop.RenderStyle_setUnicodeBidi(p!, v.rawValue)
+    RenderStyleWrapper.flagsMayChange()
+  }
 
-  func setTextWrapMode(v: TextWrapMode) { wk_interop.RenderStyle_setTextWrapMode(p!, v == .NoWrap) }
+  func setTextWrapMode(v: TextWrapMode) {
+    wk_interop.RenderStyle_setTextWrapMode(p!, v == .NoWrap)
+    RenderStyleWrapper.flagsMayChange()
+  }
 
   func setWhiteSpaceCollapse(_ v: WhiteSpaceCollapse) {
     wk_interop.RenderStyle_setWhiteSpaceCollapse(p!, v.rawValue)
+    RenderStyleWrapper.flagsMayChange()
   }
 
   func setTextTransform(_ v: TextTransform) {
     wk_interop.RenderStyle_setTextTransform(p!, v.rawValue)
+    RenderStyleWrapper.flagsMayChange()
   }
 
   @discardableResult

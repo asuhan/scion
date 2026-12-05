@@ -48,9 +48,8 @@ func convert_render_style(p: UnsafeRawPointer) -> RenderStyleWrapper {
     isSpaces: RenderStyle_tabSizeIsSpaces(p) ? .SpaceValueType : .LengthValueType)
   let fontCascade = FontCascadeWrapper(p: RenderStyle_fontCascade(p))
   let style = RenderStyleWrapper(tabSize: tabSize, fontCascade: fontCascade)
-  style.inheritedFlags = RenderStyleWrapper.InheritedFlags(RenderStyle_inheritedFlags(p))
-  style.nonInheritedFlags = RenderStyleWrapper.NonInheritedFlags(RenderStyle_nonInheritedFlags(p))
   style.p = p
+  style.convertFlags()
   return style
 }
 

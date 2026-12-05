@@ -3150,6 +3150,8 @@ func RenderElementScion_firstLineStyle(_ elementRaw: UnsafeRawPointer) -> Unsafe
 @_cdecl("RenderElementScion_mutableStyle")
 func RenderElementScion_mutableStyle(_ elementRaw: UnsafeMutableRawPointer) -> UnsafeRawPointer {
   let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()
+  // C++ writes the style it gets back in place.
+  RenderStyleWrapper.flagsMayChange()
   return element.mutableStyle().p!
 }
 
