@@ -47,11 +47,6 @@
 #include <optional>
 #include <span>
 
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_unicodeBidi(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->unicodeBidi());
-}
-
 extern "C" WEBCORE_EXPORT float RenderStyle_tabSizeValue(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->tabSize().value();
@@ -65,26 +60,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_tabSizeIsSpaces(const void* p)
 extern "C" WEBCORE_EXPORT const void* RenderStyle_fontCascade(const void* p)
 {
     return &static_cast<const WebCore::RenderStyle*>(p)->fontCascade();
-}
-
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_textAlign(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->textAlign());
-}
-
-extern "C" WEBCORE_EXPORT bool RenderStyle_direction(const void* p)
-{
-    return static_cast<bool>(static_cast<const WebCore::RenderStyle*>(p)->direction());
-}
-
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_whiteSpaceCollapse(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->whiteSpaceCollapse());
-}
-
-extern "C" WEBCORE_EXPORT bool RenderStyle_textWrapMode(const void* p)
-{
-    return static_cast<bool>(static_cast<const WebCore::RenderStyle*>(p)->textWrapMode());
 }
 
 extern "C" WEBCORE_EXPORT const void* FontCascade_fontDescription(const void* p)
