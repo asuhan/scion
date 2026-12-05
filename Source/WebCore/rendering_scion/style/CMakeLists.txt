@@ -8,6 +8,7 @@ target_sources(layout_scion PRIVATE
     CounterDirectives.swift
     FillLayer.swift
     GapLength.swift
+    GeneratedStyle.swift
     GeneratedStyleEnums.swift
     GridArea.swift
     GridLength.swift

@@ -6660,6 +6660,108 @@ void RenderStyle::adjustViewTimelines()
     }
 }
 
+struct RenderStyleInheritedFlagsRaw {
+    uint8_t writingMode;
+    uint8_t direction;
+    uint8_t whiteSpaceCollapse;
+    uint8_t textWrapMode;
+    uint8_t textAlign;
+    uint8_t textWrapStyle;
+    uint8_t textTransform;
+    uint8_t textDecorationLines;
+    uint8_t pointerEvents;
+    uint8_t visibility;
+    uint8_t cursor;
+    uint8_t cursorVisibility;
+    uint8_t listStylePosition;
+    uint8_t emptyCells;
+    uint8_t borderCollapse;
+    uint8_t captionSide;
+    uint8_t boxDirection;
+    uint8_t rtlOrdering;
+    bool hasExplicitlySetColor;
+    uint8_t printColorAdjust;
+    uint8_t insideLink;
+    bool insideDefaultButton;
+};
+
+extern "C" WEBCORE_EXPORT RenderStyleInheritedFlagsRaw RenderStyle_inheritedFlags(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        static_cast<uint8_t>(style.writingMode()),
+        static_cast<uint8_t>(style.direction()),
+        static_cast<uint8_t>(style.whiteSpaceCollapse()),
+        static_cast<uint8_t>(style.textWrapMode()),
+        static_cast<uint8_t>(style.textAlign()),
+        static_cast<uint8_t>(style.textWrapStyle()),
+        style.textTransform().toRaw(),
+        style.textDecorationsInEffect().toRaw(),
+        static_cast<uint8_t>(style.pointerEvents()),
+        static_cast<uint8_t>(style.visibility()),
+        static_cast<uint8_t>(style.cursor()),
+        static_cast<uint8_t>(style.cursorVisibility()),
+        static_cast<uint8_t>(style.listStylePosition()),
+        static_cast<uint8_t>(style.emptyCells()),
+        static_cast<uint8_t>(style.borderCollapse()),
+        static_cast<uint8_t>(style.captionSide()),
+        static_cast<uint8_t>(style.boxDirection()),
+        static_cast<uint8_t>(style.rtlOrdering()),
+        style.hasExplicitlySetColor(),
+        static_cast<uint8_t>(style.printColorAdjust()),
+        static_cast<uint8_t>(style.insideLink()),
+        style.insideDefaultButton(),
+    };
+}
+
+struct RenderStyleNonInheritedFlagsRaw {
+    uint8_t effectiveDisplay;
+    uint8_t overflowX;
+    uint8_t overflowY;
+    uint8_t clear;
+    uint8_t position;
+    uint8_t unicodeBidi;
+    uint8_t floating;
+    bool usesViewportUnits;
+    bool usesContainerUnits;
+    bool isUnique;
+    bool hasContentNone;
+    uint8_t textDecorationLine;
+    bool hasExplicitlyInheritedProperties;
+    bool disallowsFastPathInheritance;
+    bool emptyState;
+    bool firstChildState;
+    bool lastChildState;
+    bool isLink;
+    uint32_t pseudoElementType;
+};
+
+extern "C" WEBCORE_EXPORT RenderStyleNonInheritedFlagsRaw RenderStyle_nonInheritedFlags(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        static_cast<uint8_t>(style.display()),
+        static_cast<uint8_t>(style.overflowX()),
+        static_cast<uint8_t>(style.overflowY()),
+        static_cast<uint8_t>(style.clear()),
+        static_cast<uint8_t>(style.position()),
+        static_cast<uint8_t>(style.unicodeBidi()),
+        static_cast<uint8_t>(style.floating()),
+        style.usesViewportUnits(),
+        style.usesContainerUnits(),
+        style.unique(),
+        style.hasUsedContentNone(),
+        style.textDecorationLine().toRaw(),
+        style.hasExplicitlyInheritedProperties(),
+        style.disallowsFastPathInheritance(),
+        style.emptyState(),
+        style.firstChildState(),
+        style.lastChildState(),
+        style.isLink(),
+        static_cast<uint32_t>(style.pseudoElementType()),
+    };
+}
+
 } // namespace WebCore
 
 #undef SET_VAR
