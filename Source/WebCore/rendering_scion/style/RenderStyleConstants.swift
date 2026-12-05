@@ -663,7 +663,7 @@ enum CaptionSide: UInt8 {
   case Bottom
 }
 
-enum ListStylePosition {
+enum ListStylePosition: UInt8 {
   case Outside
   case Inside
 }
@@ -788,7 +788,7 @@ enum TextOverflow: UInt8 {
   case Ellipsis
 }
 
-enum TextWrapMode {
+enum TextWrapMode: UInt8 {
   case Wrap
   case NoWrap
 }
