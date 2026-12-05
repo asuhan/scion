@@ -3542,8 +3542,8 @@ class RenderStyleWrapper: Equatable {
     var writingMode: WritingMode = .HorizontalTb
     var direction: TextDirection = .LTR
     var whiteSpaceCollapse: WhiteSpaceCollapse = .Collapse
-    var textWrapMode: TextWrapMode = .NoWrap
-    var textAlign: TextAlignMode = .Left
+    var textWrapMode: TextWrapMode = .Wrap
+    var textAlign: TextAlignMode = .Start
     var textWrapStyle: TextWrapStyle = .Auto
     var textTransform: TextTransform = []
     var textDecorationLines: TextDecorationLine = []
