@@ -26,8 +26,14 @@ class StyleInheritedData {
   func copy() -> StyleInheritedData {
     let c = StyleInheritedData()
     c.fontCascade = fontCascade  // TODO(asuhan): should this be deep copied?
+    c.horizontalBorderSpacing = horizontalBorderSpacing
+    c.verticalBorderSpacing = verticalBorderSpacing
     return c
   }
 
   var fontCascade: FontCascadeWrapper = FontCascadeWrapper()
+
+  // Fields RenderStyle copies from C++, in the C++ order.
+  var horizontalBorderSpacing: Float32 = 0.0
+  var verticalBorderSpacing: Float32 = 0.0
 }

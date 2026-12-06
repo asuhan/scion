@@ -42,6 +42,42 @@ class StyleRareInheritedData {
     c.wordBreak = wordBreak
     c.overflowWrap = overflowWrap
     c.hyphenationLimitLines = hyphenationLimitLines
+    c.textStrokeWidth = textStrokeWidth
+    c.usedZoom = usedZoom
+    c.miterLimit = miterLimit
+    c.widows = widows
+    c.orphans = orphans
+    c.hasAutoWidows = hasAutoWidows
+    c.hasAutoOrphans = hasAutoOrphans
+    c.textSecurity = textSecurity
+    c.userModify = userModify
+    c.userSelect = userSelect
+    c.textCombine = textCombine
+    c.textEmphasisFill = textEmphasisFill
+    c.textOrientation = textOrientation
+    c.textUnderlinePosition = textUnderlinePosition
+    c.lineBoxContain = lineBoxContain
+    c.imageRendering = imageRendering
+    c.textJustify = textJustify
+    c.textDecorationSkipInk = textDecorationSkipInk
+    c.textZoom = textZoom
+    c.hangingPunctuation = hangingPunctuation
+    c.paintOrder = paintOrder
+    c.capStyle = capStyle
+    c.joinStyle = joinStyle
+    c.hasSetStrokeWidth = hasSetStrokeWidth
+    c.hasSetStrokeColor = hasSetStrokeColor
+    c.mathStyle = mathStyle
+    c.hasAutoCaretColor = hasAutoCaretColor
+    c.hasVisitedLinkAutoCaretColor = hasVisitedLinkAutoCaretColor
+    c.hasAutoAccentColor = hasAutoAccentColor
+    c.effectiveInert = effectiveInert
+    c.isInSubtreeWithBlendMode = isInSubtreeWithBlendMode
+    c.isInVisibilityAdjustmentSubtree = isInVisibilityAdjustmentSubtree
+    c.usedContentVisibility = usedContentVisibility
+    c.eventListenerRegionTypes = eventListenerRegionTypes
+    c.hyphenationLimitBefore = hyphenationLimitBefore
+    c.hyphenationLimitAfter = hyphenationLimitAfter
     return c
   }
 
@@ -62,4 +98,42 @@ class StyleRareInheritedData {
   var wordBreak: WordBreak = .Normal
   var overflowWrap: OverflowWrap = .Normal
   var hyphenationLimitLines: Int16 = -1
+
+  // Fields RenderStyle copies from C++, in the C++ order.
+  var textStrokeWidth: Float32 = 0.0
+  var usedZoom: Float32 = 1.0
+  var miterLimit: Float32 = defaultMiterLimit
+  var widows: UInt16 = 2
+  var orphans: UInt16 = 2
+  var hasAutoWidows = true
+  var hasAutoOrphans = true
+  var textSecurity: TextSecurity = .None
+  var userModify: UserModify = .ReadOnly
+  var userSelect: UserSelect = .Text
+  var textCombine: TextCombine = .None
+  var textEmphasisFill: TextEmphasisFill = .Filled
+  var textOrientation: TextOrientation = .Mixed
+  var textUnderlinePosition: TextUnderlinePosition = []
+  var lineBoxContain: LineBoxContain = [.Block, .Inline, .Replaced]
+  var imageRendering: ImageRendering = .Auto
+  var textJustify: TextJustify = .Auto
+  var textDecorationSkipInk: TextDecorationSkipInk = .Auto
+  var textZoom: TextZoom = .Normal
+  var hangingPunctuation: HangingPunctuation = []
+  var paintOrder: PaintOrder = .Normal
+  var capStyle: LineCap = .Butt
+  var joinStyle: LineJoin = .Miter
+  var hasSetStrokeWidth = false
+  var hasSetStrokeColor = false
+  var mathStyle: MathStyle = .Normal
+  var hasAutoCaretColor = true
+  var hasVisitedLinkAutoCaretColor = true
+  var hasAutoAccentColor = true
+  var effectiveInert = false
+  var isInSubtreeWithBlendMode = false
+  var isInVisibilityAdjustmentSubtree = false
+  var usedContentVisibility: ContentVisibility = .Visible
+  var eventListenerRegionTypes: EventListenerRegionType = []
+  var hyphenationLimitBefore: Int16 = -1
+  var hyphenationLimitAfter: Int16 = -1
 }

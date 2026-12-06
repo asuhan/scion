@@ -25,5 +25,16 @@
  */
 
 class StyleNonInheritedData {
-  func copy() -> StyleNonInheritedData { return StyleNonInheritedData() }
+  func copy() -> StyleNonInheritedData {
+    let c = StyleNonInheritedData()
+    c.surroundData = surroundData
+    c.miscData = miscData
+    c.rareData = rareData
+    return c
+  }
+
+  // boxData and backgroundData are still read from C++.
+  var surroundData = StyleSurroundData()
+  var miscData = StyleMiscNonInheritedData()
+  var rareData = StyleRareNonInheritedData()
 }

@@ -32,12 +32,15 @@ target_sources(layout_scion PRIVATE
     StyleGridData.swift
     StyleImage.swift
     StyleInheritedData.swift
+    StyleMiscNonInheritedData.swift
     StyleMultiImage.swift
     StyleNonInheritedData.swift
     StyleRareInheritedData.swift
+    StyleRareNonInheritedData.swift
     StyleReflection.swift
     StyleScrollSnapPoints.swift
     StyleSelfAlignmentData.swift
+    StyleSurroundData.swift
     StyleTextEdge.swift
     SVGRenderStyle.swift
     TextDecorationThickness.swift
