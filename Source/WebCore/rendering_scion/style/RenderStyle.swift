@@ -1200,7 +1200,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func hasDisplayAffectedByAnimations() -> Bool {
-    return wk_interop.RenderStyle_hasDisplayAffectedByAnimations(p!)
+    return currentMiscData.hasDisplayAffectedByAnimations
   }
 
   func display() -> DisplayType {
@@ -1317,11 +1317,11 @@ class RenderStyleWrapper: Equatable {
   func isOverflowVisible() -> Bool { return wk_interop.RenderStyle_isOverflowVisible(p!) }
 
   func overscrollBehaviorX() -> OverscrollBehavior {
-    return OverscrollBehavior(rawValue: wk_interop.RenderStyle_overscrollBehaviorX(p!))!
+    return currentRareNonInheritedData.overscrollBehaviorX
   }
 
   func overscrollBehaviorY() -> OverscrollBehavior {
-    return OverscrollBehavior(rawValue: wk_interop.RenderStyle_overscrollBehaviorY(p!))!
+    return currentRareNonInheritedData.overscrollBehaviorY
   }
 
   func visibility() -> Visibility {
@@ -1394,14 +1394,18 @@ class RenderStyleWrapper: Equatable {
     return LayoutBoxExtent(top: top, right: right, bottom: bottom, left: left)
   }
 
-  func textStrokeWidth() -> Float32 { return wk_interop.RenderStyle_textStrokeWidth(p!) }
+  func textStrokeWidth() -> Float32 {
+    return currentRareInheritedData.textStrokeWidth
+  }
 
-  func opacity() -> Float32 { return wk_interop.RenderStyle_opacity(p!) }
+  func opacity() -> Float32 {
+    return currentMiscData.opacity
+  }
 
   func hasOpacity() -> Bool { return wk_interop.RenderStyle_hasOpacity(p!) }
 
   func usedAppearance() -> StyleAppearance {
-    return StyleAppearance(rawValue: wk_interop.RenderStyle_usedAppearance(p!))!
+    return currentMiscData.usedAppearance
   }
 
   func collapseWhiteSpace(mode: WhiteSpace) -> Bool {
@@ -1465,12 +1469,16 @@ class RenderStyleWrapper: Equatable {
   }
 
   func aspectRatioType() -> AspectRatioType {
-    return AspectRatioType(rawValue: wk_interop.RenderStyle_aspectRatioType(p!))!
+    return currentMiscData.aspectRatioType
   }
 
-  func aspectRatioWidth() -> Float64 { return wk_interop.RenderStyle_aspectRatioWidth(p!) }
+  func aspectRatioWidth() -> Float64 {
+    return currentMiscData.aspectRatioWidth
+  }
 
-  func aspectRatioHeight() -> Float64 { return wk_interop.RenderStyle_aspectRatioHeight(p!) }
+  func aspectRatioHeight() -> Float64 {
+    return currentMiscData.aspectRatioHeight
+  }
 
   func aspectRatioLogicalWidth() -> Float64 {
     return wk_interop.RenderStyle_aspectRatioLogicalWidth(p!)
@@ -1590,7 +1598,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func textEmphasisPosition() -> TextEmphasisPosition {
-    return TextEmphasisPosition(rawValue: wk_interop.RenderStyle_textEmphasisPosition(p!))
+    return currentRareInheritedData.textEmphasisPosition
   }
 
   func hasTextCombine() -> Bool {
@@ -1644,7 +1652,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func textAlignLast() -> TextAlignLast {
-    return TextAlignLast(rawValue: wk_interop.RenderStyle_textAlignLast(p!))!
+    return currentRareInheritedData.textAlignLast
   }
 
   func clip() -> LengthBox {
@@ -1654,7 +1662,9 @@ class RenderStyleWrapper: Equatable {
       bottom: LengthWrapper(p: raw.bottom), left: LengthWrapper(p: raw.left))
   }
 
-  func hasClip() -> Bool { return wk_interop.RenderStyle_hasClip(p!) }
+  func hasClip() -> Bool {
+    return currentRareNonInheritedData.hasClip
+  }
 
   func unicodeBidi() -> UnicodeBidi {
     return currentNonInheritedFlags.unicodeBidi
@@ -1669,11 +1679,11 @@ class RenderStyleWrapper: Equatable {
   }
 
   func textUnderlinePosition() -> TextUnderlinePosition {
-    return TextUnderlinePosition(rawValue: wk_interop.RenderStyle_textUnderlinePosition(p!))
+    return currentRareInheritedData.textUnderlinePosition
   }
 
   func textDecorationStyle() -> TextDecorationStyle {
-    return TextDecorationStyle(rawValue: wk_interop.RenderStyle_textDecorationStyle(p!))!
+    return currentRareNonInheritedData.textDecorationStyle
   }
 
   func borderLeftWidth() -> Float32 {
@@ -1805,7 +1815,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func fieldSizing() -> FieldSizing {
-    return wk_interop.RenderStyle_fieldSizing(p!) ? .Content : .Fixed
+    return currentRareNonInheritedData.fieldSizing
   }
 
   func textIndent() -> LengthWrapper {
@@ -1828,11 +1838,11 @@ class RenderStyleWrapper: Equatable {
   }
 
   func textIndentLine() -> TextIndentLine {
-    return rareInheritedData.textIndentLine
+    return currentRareInheritedData.textIndentLine
   }
 
   func textBoxTrim() -> TextBoxTrim {
-    return TextBoxTrim(rawValue: wk_interop.RenderStyle_textBoxTrim(p!))!
+    return currentRareNonInheritedData.textBoxTrim
   }
 
   func textBoxEdge() -> TextEdge {
@@ -1849,11 +1859,11 @@ class RenderStyleWrapper: Equatable {
   }
 
   func marginTrim() -> MarginTrimType {
-    return MarginTrimType(rawValue: wk_interop.RenderStyle_marginTrim(p!))
+    return currentRareNonInheritedData.marginTrim
   }
 
   func textIndentType() -> TextIndentType {
-    return TextIndentType(rawValue: wk_interop.RenderStyle_textIndentType(p!))!
+    return currentRareInheritedData.textIndentType
   }
 
   func textAlign() -> TextAlignMode {
@@ -1865,10 +1875,12 @@ class RenderStyleWrapper: Equatable {
   }
 
   func textDecorationSkipInk() -> TextDecorationSkipInk {
-    return TextDecorationSkipInk(rawValue: wk_interop.RenderStyle_textDecorationSkipInk(p!))!
+    return currentRareInheritedData.textDecorationSkipInk
   }
 
-  func usedZoom() -> Float32 { return wk_interop.RenderStyle_usedZoom(p!) }
+  func usedZoom() -> Float32 {
+    return currentRareInheritedData.usedZoom
+  }
 
   func whiteSpaceCollapse() -> WhiteSpaceCollapse {
     return currentInheritedFlags.whiteSpaceCollapse
@@ -1921,11 +1933,11 @@ class RenderStyleWrapper: Equatable {
   }
 
   func horizontalBorderSpacing() -> Float32 {
-    return wk_interop.RenderStyle_horizontalBorderSpacing(p!)
+    return currentInheritedData.horizontalBorderSpacing
   }
 
   func verticalBorderSpacing() -> Float32 {
-    return wk_interop.RenderStyle_verticalBorderSpacing(p!)
+    return currentInheritedData.verticalBorderSpacing
   }
 
   func emptyCells() -> EmptyCell {
@@ -2015,28 +2027,36 @@ class RenderStyleWrapper: Equatable {
     return currentInheritedFlags.insideDefaultButton
   }
 
-  func widows() -> UInt16 { return wk_interop.RenderStyle_widows(p!) }
+  func widows() -> UInt16 {
+    return currentRareInheritedData.widows
+  }
 
-  func orphans() -> UInt16 { return wk_interop.RenderStyle_orphans(p!) }
+  func orphans() -> UInt16 {
+    return currentRareInheritedData.orphans
+  }
 
-  func hasAutoWidows() -> Bool { return wk_interop.RenderStyle_hasAutoWidows(p!) }
+  func hasAutoWidows() -> Bool {
+    return currentRareInheritedData.hasAutoWidows
+  }
 
-  func hasAutoOrphans() -> Bool { return wk_interop.RenderStyle_hasAutoOrphans(p!) }
+  func hasAutoOrphans() -> Bool {
+    return currentRareInheritedData.hasAutoOrphans
+  }
 
   func breakInside() -> BreakInside {
-    return BreakInside(rawValue: wk_interop.RenderStyle_breakInside(p!))!
+    return currentRareNonInheritedData.breakInside
   }
 
   func breakBefore() -> BreakBetween {
-    return BreakBetween(rawValue: wk_interop.RenderStyle_breakBefore(p!))!
+    return currentRareNonInheritedData.breakBefore
   }
 
   func breakAfter() -> BreakBetween {
-    return BreakBetween(rawValue: wk_interop.RenderStyle_breakAfter(p!))!
+    return currentRareNonInheritedData.breakAfter
   }
 
   func hangingPunctuation() -> HangingPunctuation {
-    return HangingPunctuation(rawValue: wk_interop.RenderStyle_hangingPunctuation(p!))
+    return currentRareInheritedData.hangingPunctuation
   }
 
   func outlineOffset() -> Float32 { return wk_interop.RenderStyle_outlineOffset(p!) }
@@ -2066,30 +2086,29 @@ class RenderStyleWrapper: Equatable {
   }
 
   func containerType() -> ContainerType {
-    return ContainerType(rawValue: wk_interop.RenderStyle_containerType(p!))!
+    return currentRareNonInheritedData.containerType
   }
 
   func contentVisibility() -> ContentVisibility {
-    return ContentVisibility(rawValue: wk_interop.RenderStyle_contentVisibility(p!))!
+    return currentRareNonInheritedData.contentVisibility
   }
 
   // usedContentVisibility will return ContentVisibility::Hidden in a content-visibility: hidden subtree (overriding
   // content-visibility: auto at all times), ContentVisibility::Auto in a content-visibility: auto subtree (when the
   // content is not user relevant and thus skipped), and ContentVisibility::Visible otherwise.
   func usedContentVisibility() -> ContentVisibility {
-    return ContentVisibility(rawValue: wk_interop.RenderStyle_usedContentVisibility(p!))!
+    return currentRareInheritedData.usedContentVisibility
   }
 
   // Returns true for skipped content roots and skipped content itself.
   func hasSkippedContent() -> Bool { return wk_interop.RenderStyle_hasSkippedContent(p!) }
 
   func containIntrinsicWidthType() -> ContainIntrinsicSizeType {
-    return ContainIntrinsicSizeType(rawValue: wk_interop.RenderStyle_containIntrinsicWidthType(p!))!
+    return currentRareNonInheritedData.containIntrinsicWidthType
   }
 
   func containIntrinsicHeightType() -> ContainIntrinsicSizeType {
-    return ContainIntrinsicSizeType(
-      rawValue: wk_interop.RenderStyle_containIntrinsicHeightType(p!))!
+    return currentRareNonInheritedData.containIntrinsicHeightType
   }
 
   func containIntrinsicWidthHasAuto() -> Bool {
@@ -2122,7 +2141,9 @@ class RenderStyleWrapper: Equatable {
     return wk_interop.RenderStyle_hasAutoLengthContainIntrinsicSize(p!)
   }
 
-  func order() -> Int32 { return wk_interop.RenderStyle_order(p!) }
+  func order() -> Int32 {
+    return currentMiscData.order
+  }
 
   func flexGrow() -> Float32 { return wk_interop.RenderStyle_flexGrow(p!) }
 
@@ -2298,10 +2319,12 @@ class RenderStyleWrapper: Equatable {
   }
 
   func userModify() -> UserModify {
-    return UserModify(rawValue: wk_interop.RenderStyle_userModify(p!))!
+    return currentRareInheritedData.userModify
   }
 
-  func userDrag() -> UserDrag { return UserDrag(rawValue: wk_interop.RenderStyle_userDrag(p!))! }
+  func userDrag() -> UserDrag {
+    return currentMiscData.userDrag
+  }
 
   func usedUserSelect() -> UserSelect {
     if effectiveInert() {
@@ -2317,19 +2340,19 @@ class RenderStyleWrapper: Equatable {
   }
 
   func userSelect() -> UserSelect {
-    return UserSelect(rawValue: wk_interop.RenderStyle_userSelect(p!))!
+    return currentRareInheritedData.userSelect
   }
 
   func textOverflow() -> TextOverflow {
-    return TextOverflow(rawValue: wk_interop.RenderStyle_textOverflow(p!))!
+    return currentMiscData.textOverflow
   }
 
   func wordBreak() -> WordBreak {
-    return WordBreak(rawValue: wk_interop.RenderStyle_wordBreak(p!))!
+    return currentRareInheritedData.wordBreak
   }
 
   func overflowWrap() -> OverflowWrap {
-    return OverflowWrap(rawValue: wk_interop.RenderStyle_overflowWrap(p!))!
+    return currentRareInheritedData.overflowWrap
   }
 
   func wordSpacing() -> Float32 {
@@ -2337,41 +2360,36 @@ class RenderStyleWrapper: Equatable {
   }
 
   func nbspMode() -> NBSPMode {
-    if p == nil {
-      return rareInheritedData.nbspMode ? .Space : .Normal
-    }
-    let nbspModeRaw = UInt8(wk_interop.RenderStyle_nbspMode(p!) ? 1 : 0)
-    return NBSPMode(rawValue: nbspModeRaw)!
+    return currentRareInheritedData.nbspMode
   }
 
   func lineBreak() -> LineBreak {
-    return LineBreak(rawValue: wk_interop.RenderStyle_lineBreak(p!))!
+    return currentRareInheritedData.lineBreak
   }
 
   func hyphenationLimitLines() -> Int16 {
-    if p == nil {
-      return rareInheritedData.hyphenationLimitLines
-    }
-    return RenderStyle_hyphenationLimitLines(p!)
+    return currentRareInheritedData.hyphenationLimitLines
   }
 
   func hyphens() -> Hyphens {
-    return Hyphens(rawValue: wk_interop.RenderStyle_hyphens(p!))!
+    return currentRareInheritedData.hyphens
   }
 
   func hyphenationLimitBefore() -> Int16 {
-    return RenderStyle_hyphenationLimitBefore(p!)
+    return currentRareInheritedData.hyphenationLimitBefore
   }
 
   func hyphenationLimitAfter() -> Int16 {
-    return RenderStyle_hyphenationLimitAfter(p!)
+    return currentRareInheritedData.hyphenationLimitAfter
   }
 
   func computedLocale() -> AtomStringWrapper {
     return AtomStringWrapper(p: wk_interop.RenderStyle_computedLocale(p!))
   }
 
-  func resize() -> Resize { return Resize(rawValue: wk_interop.RenderStyle_resize(p!))! }
+  func resize() -> Resize {
+    return currentMiscData.resize
+  }
 
   func hasInlineColumnAxis() -> Bool { return wk_interop.RenderStyle_hasInlineColumnAxis(p!) }
 
@@ -2448,7 +2466,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func rubyPosition() -> RubyPosition {
-    return RubyPosition(rawValue: wk_interop.RenderStyle_rubyPosition(p!))!
+    return currentRareInheritedData.rubyPosition
   }
 
   func isInterCharacterRubyPosition() -> Bool {
@@ -2456,19 +2474,19 @@ class RenderStyleWrapper: Equatable {
   }
 
   func rubyAlign() -> RubyAlign {
-    return RubyAlign(rawValue: wk_interop.RenderStyle_rubyAlign(p!))!
+    return currentRareInheritedData.rubyAlign
   }
 
   func rubyOverhang() -> RubyOverhang {
-    return RubyOverhang(rawValue: wk_interop.RenderStyle_rubyOverhang(p!))!
+    return currentRareInheritedData.rubyOverhang
   }
 
   func textOrientation() -> TextOrientation {
-    return TextOrientation(rawValue: wk_interop.RenderStyle_textOrientation(p!))!
+    return currentRareInheritedData.textOrientation
   }
 
   func objectFit() -> ObjectFit {
-    return ObjectFit(rawValue: wk_interop.RenderStyle_objectFit(p!))!
+    return currentMiscData.objectFit
   }
 
   func objectPosition() -> LengthPoint {
@@ -2545,10 +2563,12 @@ class RenderStyleWrapper: Equatable {
   func hasMask() -> Bool { return wk_interop.RenderStyle_hasMask(p!) }
 
   func backfaceVisibility() -> BackfaceVisibility {
-    return BackfaceVisibility(rawValue: wk_interop.RenderStyle_backfaceVisibility(p!))!
+    return currentRareNonInheritedData.backfaceVisibility
   }
 
-  func perspective() -> Float32 { return wk_interop.RenderStyle_perspective(p!) }
+  func perspective() -> Float32 {
+    return currentRareNonInheritedData.perspective
+  }
 
   func usedPerspective() -> Float32 { return wk_interop.RenderStyle_usedPerspective(p!) }
 
@@ -2563,7 +2583,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func lineBoxContain() -> LineBoxContain {
-    return LineBoxContain(rawValue: wk_interop.RenderStyle_lineBoxContain(p!))
+    return currentRareInheritedData.lineBoxContain
   }
 
   func lineClamp() -> LineClampValue {
@@ -2577,10 +2597,12 @@ class RenderStyleWrapper: Equatable {
     return BlockEllipsis(type: type, string: AtomStringWrapper(p: blockEllipsisRaw.string))
   }
 
-  func maxLines() -> UInt64 { return wk_interop.RenderStyle_maxLines(p!) }
+  func maxLines() -> UInt64 {
+    return currentRareNonInheritedData.maxLines
+  }
 
   func overflowContinue() -> OverflowContinue {
-    return wk_interop.RenderStyle_overflowContinue(p!) ? .Discard : .Auto
+    return currentRareNonInheritedData.overflowContinue
   }
 
   func initialLetterDrop() -> Int32 {
@@ -2592,10 +2614,12 @@ class RenderStyleWrapper: Equatable {
   }
 
   func eventListenerRegionTypes() -> EventListenerRegionType {
-    return EventListenerRegionType(rawValue: wk_interop.RenderStyle_eventListenerRegionTypes(p!))
+    return currentRareInheritedData.eventListenerRegionTypes
   }
 
-  func effectiveInert() -> Bool { return wk_interop.RenderStyle_effectiveInert(p!) }
+  func effectiveInert() -> Bool {
+    return currentRareInheritedData.effectiveInert
+  }
 
   func scrollMargin() -> LengthBox {
     let raw = wk_interop.RenderStyle_scrollMargin(p!)
@@ -2621,7 +2645,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func scrollSnapStop() -> ScrollSnapStop {
-    return ScrollSnapStop(rawValue: wk_interop.RenderStyle_scrollSnapStop(p!))!
+    return currentRareNonInheritedData.scrollSnapStop
   }
 
   func scrollbarGutter() -> ScrollbarGutter {
@@ -2630,11 +2654,11 @@ class RenderStyleWrapper: Equatable {
   }
 
   func scrollbarWidth() -> ScrollbarWidth {
-    return ScrollbarWidth(rawValue: wk_interop.RenderStyle_scrollbarWidth(p!))!
+    return currentRareNonInheritedData.scrollbarWidth
   }
 
   func textSecurity() -> TextSecurity {
-    return TextSecurity(rawValue: wk_interop.RenderStyle_textSecurity(p!))!
+    return currentRareInheritedData.textSecurity
   }
 
   func writingMode() -> WritingMode {
@@ -2672,7 +2696,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func imageRendering() -> ImageRendering {
-    return ImageRendering(rawValue: wk_interop.RenderStyle_imageRendering(p!))!
+    return currentRareInheritedData.imageRendering
   }
 
   func filter() -> FilterOperations { return FilterOperations(wk_interop.RenderStyle_filter(p!)) }
@@ -2691,16 +2715,18 @@ class RenderStyleWrapper: Equatable {
   func hasBackdropFilter() -> Bool { return wk_interop.RenderStyle_hasBackdropFilter(p!) }
 
   func isInSubtreeWithBlendMode() -> Bool {
-    return wk_interop.RenderStyle_isInSubtreeWithBlendMode(p!)
+    return currentRareInheritedData.isInSubtreeWithBlendMode
   }
 
   func blendMode() -> BlendMode {
-    return BlendMode(rawValue: wk_interop.RenderStyle_blendMode(p!))!
+    return currentRareNonInheritedData.effectiveBlendMode
   }
 
   func hasBlendMode() -> Bool { return wk_interop.RenderStyle_hasBlendMode(p!) }
 
-  func isolation() -> Isolation { return wk_interop.RenderStyle_isolation(p!) ? .Isolate : .Auto }
+  func isolation() -> Isolation {
+    return currentRareNonInheritedData.isolation
+  }
 
   func hasIsolation() -> Bool { return isolation() != .Auto }
 
@@ -3017,7 +3043,9 @@ class RenderStyleWrapper: Equatable {
     return LengthWrapper(p: wk_interop.RenderStyle_initialShapeMargin(), owner: true)
   }
 
-  func shapeImageThreshold() -> Float32 { return wk_interop.RenderStyle_shapeImageThreshold(p!) }
+  func shapeImageThreshold() -> Float32 {
+    return currentRareNonInheritedData.shapeImageThreshold
+  }
 
   static func initialShapeImageThreshold() -> Float32 { return 0 }
 
@@ -3175,11 +3203,11 @@ class RenderStyleWrapper: Equatable {
   }
 
   func lineAlign() -> LineAlign {
-    return LineAlign(rawValue: wk_interop.RenderStyle_lineAlign(p!))!
+    return currentRareInheritedData.lineAlign
   }
 
   func lineSnap() -> LineSnap {
-    return LineSnap(rawValue: wk_interop.RenderStyle_lineSnap(p!))!
+    return currentRareInheritedData.lineSnap
   }
 
   func pointerEvents() -> PointerEvents {
@@ -3221,13 +3249,17 @@ class RenderStyleWrapper: Equatable {
     return wk_interop.RenderStyle_setFontDescription(p!, description.p)
   }
 
-  func capStyle() -> LineCap { return LineCap(rawValue: RenderStyle_capStyle(p!))! }
-
-  func paintOrder() -> PaintOrder {
-    return PaintOrder(rawValue: wk_interop.RenderStyle_paintOrder(p!))!
+  func capStyle() -> LineCap {
+    return currentRareInheritedData.capStyle
   }
 
-  func joinStyle() -> LineJoin { return LineJoin(rawValue: wk_interop.RenderStyle_joinStyle(p!))! }
+  func paintOrder() -> PaintOrder {
+    return currentRareInheritedData.paintOrder
+  }
+
+  func joinStyle() -> LineJoin {
+    return currentRareInheritedData.joinStyle
+  }
 
   private func strokeWidth() -> LengthWrapper {
     return LengthWrapper(p: wk_interop.RenderStyle_strokeWidth(p!))
@@ -3240,7 +3272,9 @@ class RenderStyleWrapper: Equatable {
     return ColorWrapper(SRGBA(red: c.red, green: c.green, blue: c.blue, alpha: c.alpha))
   }
 
-  func strokeMiterLimit() -> Float32 { return wk_interop.RenderStyle_strokeMiterLimit(p!) }
+  func strokeMiterLimit() -> Float32 {
+    return currentRareInheritedData.miterLimit
+  }
 
   func svgStyle() -> SVGRenderStyle {
     // TODO(asuhan): implement this
