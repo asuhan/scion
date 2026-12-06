@@ -6642,6 +6642,268 @@ extern "C" WEBCORE_EXPORT RenderStyleNonInheritedFlagsRaw RenderStyle_nonInherit
     };
 }
 
+struct StyleSurroundDataRaw {
+    bool hasExplicitlySetBorderBottomLeftRadius;
+    bool hasExplicitlySetBorderBottomRightRadius;
+    bool hasExplicitlySetBorderTopLeftRadius;
+    bool hasExplicitlySetBorderTopRightRadius;
+};
+
+extern "C" WEBCORE_EXPORT StyleSurroundDataRaw RenderStyle_surroundData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        style.hasExplicitlySetBorderBottomLeftRadius(),
+        style.hasExplicitlySetBorderBottomRightRadius(),
+        style.hasExplicitlySetBorderTopLeftRadius(),
+        style.hasExplicitlySetBorderTopRightRadius(),
+    };
+}
+
+struct StyleMiscNonInheritedDataRaw {
+    float opacity;
+    double aspectRatioWidth;
+    double aspectRatioHeight;
+    int32_t order;
+    bool hasAttrContent;
+    bool hasDisplayAffectedByAnimations;
+    bool hasExplicitlySetColorScheme;
+    bool hasExplicitlySetDirection;
+    bool hasExplicitlySetWritingMode;
+    uint8_t tableLayout;
+    uint8_t aspectRatioType;
+    uint8_t appearance;
+    uint8_t usedAppearance;
+    uint8_t textOverflow;
+    uint8_t userDrag;
+    uint8_t objectFit;
+    uint8_t resize;
+};
+
+extern "C" WEBCORE_EXPORT StyleMiscNonInheritedDataRaw RenderStyle_miscNonInheritedData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        static_cast<float>(style.opacity()),
+        static_cast<double>(style.aspectRatioWidth()),
+        static_cast<double>(style.aspectRatioHeight()),
+        static_cast<int32_t>(style.order()),
+        style.hasAttrContent(),
+        style.hasDisplayAffectedByAnimations(),
+        style.hasExplicitlySetColorScheme(),
+        style.hasExplicitlySetDirection(),
+        style.hasExplicitlySetWritingMode(),
+        static_cast<uint8_t>(style.tableLayout()),
+        static_cast<uint8_t>(style.aspectRatioType()),
+        static_cast<uint8_t>(style.appearance()),
+        static_cast<uint8_t>(style.usedAppearance()),
+        static_cast<uint8_t>(style.textOverflow()),
+        static_cast<uint8_t>(style.userDrag()),
+        static_cast<uint8_t>(style.objectFit()),
+        static_cast<uint8_t>(style.resize()),
+    };
+}
+
+struct StyleRareNonInheritedDataRaw {
+    uint64_t maxLines;
+    uint8_t overflowContinue;
+    float shapeImageThreshold;
+    float perspective;
+    uint8_t marginTrim;
+    uint8_t contain;
+    uint8_t scrollSnapStop;
+    uint8_t scrollbarWidth;
+    float zoom;
+    uint8_t blockStepInsert;
+    uint8_t overscrollBehaviorX;
+    uint8_t overscrollBehaviorY;
+    uint8_t pageSizeType;
+    uint8_t transformStyle3D;
+    uint8_t backfaceVisibility;
+    bool useSmoothScrolling;
+    uint8_t textDecorationStyle;
+    uint8_t textGroupAlign;
+    uint8_t contentVisibility;
+    uint8_t effectiveBlendMode;
+    uint8_t isolation;
+    uint8_t breakBefore;
+    uint8_t breakAfter;
+    uint8_t breakInside;
+    uint8_t inputSecurity;
+    uint8_t containIntrinsicWidthType;
+    uint8_t containIntrinsicHeightType;
+    uint8_t containerType;
+    uint8_t textBoxTrim;
+    uint8_t overflowAnchor;
+    bool hasClip;
+    uint8_t fieldSizing;
+};
+
+extern "C" WEBCORE_EXPORT StyleRareNonInheritedDataRaw RenderStyle_rareNonInheritedData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        static_cast<uint64_t>(style.maxLines()),
+        static_cast<uint8_t>(style.overflowContinue()),
+        static_cast<float>(style.shapeImageThreshold()),
+        static_cast<float>(style.perspective()),
+        style.marginTrim().toRaw(),
+        style.contain().toRaw(),
+        static_cast<uint8_t>(style.scrollSnapStop()),
+        static_cast<uint8_t>(style.scrollbarWidth()),
+        static_cast<float>(style.zoom()),
+        static_cast<uint8_t>(style.blockStepInsert()),
+        static_cast<uint8_t>(style.overscrollBehaviorX()),
+        static_cast<uint8_t>(style.overscrollBehaviorY()),
+        static_cast<uint8_t>(style.pageSizeType()),
+        static_cast<uint8_t>(style.transformStyle3D()),
+        static_cast<uint8_t>(style.backfaceVisibility()),
+        style.useSmoothScrolling(),
+        static_cast<uint8_t>(style.textDecorationStyle()),
+        static_cast<uint8_t>(style.textGroupAlign()),
+        static_cast<uint8_t>(style.contentVisibility()),
+        static_cast<uint8_t>(style.blendMode()),
+        static_cast<uint8_t>(style.isolation()),
+        static_cast<uint8_t>(style.breakBefore()),
+        static_cast<uint8_t>(style.breakAfter()),
+        static_cast<uint8_t>(style.breakInside()),
+        static_cast<uint8_t>(style.inputSecurity()),
+        static_cast<uint8_t>(style.containIntrinsicWidthType()),
+        static_cast<uint8_t>(style.containIntrinsicHeightType()),
+        static_cast<uint8_t>(style.containerType()),
+        static_cast<uint8_t>(style.textBoxTrim()),
+        static_cast<uint8_t>(style.overflowAnchor()),
+        style.hasClip(),
+        static_cast<uint8_t>(style.fieldSizing()),
+    };
+}
+
+struct StyleRareInheritedDataRaw {
+    float textStrokeWidth;
+    float usedZoom;
+    float miterLimit;
+    uint16_t widows;
+    uint16_t orphans;
+    bool hasAutoWidows;
+    bool hasAutoOrphans;
+    uint8_t textSecurity;
+    uint8_t userModify;
+    uint8_t wordBreak;
+    uint8_t overflowWrap;
+    uint8_t nbspMode;
+    uint8_t lineBreak;
+    uint8_t userSelect;
+    uint8_t hyphens;
+    uint8_t textCombine;
+    uint8_t textEmphasisFill;
+    uint8_t textEmphasisPosition;
+    uint8_t textOrientation;
+    uint8_t textIndentLine;
+    uint8_t textIndentType;
+    uint8_t textUnderlinePosition;
+    uint8_t lineBoxContain;
+    uint8_t imageRendering;
+    uint8_t lineSnap;
+    uint8_t lineAlign;
+    uint8_t textAlignLast;
+    uint8_t textJustify;
+    uint8_t textDecorationSkipInk;
+    uint8_t rubyPosition;
+    uint8_t rubyAlign;
+    uint8_t rubyOverhang;
+    uint8_t textZoom;
+    uint8_t hangingPunctuation;
+    uint8_t paintOrder;
+    uint8_t capStyle;
+    uint8_t joinStyle;
+    bool hasSetStrokeWidth;
+    bool hasSetStrokeColor;
+    uint8_t mathStyle;
+    bool hasAutoCaretColor;
+    bool hasVisitedLinkAutoCaretColor;
+    bool hasAutoAccentColor;
+    bool effectiveInert;
+    bool isInSubtreeWithBlendMode;
+    bool isInVisibilityAdjustmentSubtree;
+    uint8_t usedContentVisibility;
+    uint8_t eventListenerRegionTypes;
+    int16_t hyphenationLimitBefore;
+    int16_t hyphenationLimitAfter;
+    int16_t hyphenationLimitLines;
+};
+
+extern "C" WEBCORE_EXPORT StyleRareInheritedDataRaw RenderStyle_rareInheritedData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        static_cast<float>(style.textStrokeWidth()),
+        static_cast<float>(style.usedZoom()),
+        static_cast<float>(style.strokeMiterLimit()),
+        static_cast<uint16_t>(style.widows()),
+        static_cast<uint16_t>(style.orphans()),
+        style.hasAutoWidows(),
+        style.hasAutoOrphans(),
+        static_cast<uint8_t>(style.textSecurity()),
+        static_cast<uint8_t>(style.userModify()),
+        static_cast<uint8_t>(style.wordBreak()),
+        static_cast<uint8_t>(style.overflowWrap()),
+        static_cast<uint8_t>(style.nbspMode()),
+        static_cast<uint8_t>(style.lineBreak()),
+        static_cast<uint8_t>(style.userSelect()),
+        static_cast<uint8_t>(style.hyphens()),
+        static_cast<uint8_t>(style.textCombine()),
+        static_cast<uint8_t>(style.textEmphasisFill()),
+        style.textEmphasisPosition().toRaw(),
+        static_cast<uint8_t>(style.textOrientation()),
+        static_cast<uint8_t>(style.textIndentLine()),
+        static_cast<uint8_t>(style.textIndentType()),
+        style.textUnderlinePosition().toRaw(),
+        style.lineBoxContain().toRaw(),
+        static_cast<uint8_t>(style.imageRendering()),
+        static_cast<uint8_t>(style.lineSnap()),
+        static_cast<uint8_t>(style.lineAlign()),
+        static_cast<uint8_t>(style.textAlignLast()),
+        static_cast<uint8_t>(style.textJustify()),
+        static_cast<uint8_t>(style.textDecorationSkipInk()),
+        static_cast<uint8_t>(style.rubyPosition()),
+        static_cast<uint8_t>(style.rubyAlign()),
+        static_cast<uint8_t>(style.rubyOverhang()),
+        static_cast<uint8_t>(style.textZoom()),
+        style.hangingPunctuation().toRaw(),
+        static_cast<uint8_t>(style.paintOrder()),
+        static_cast<uint8_t>(style.capStyle()),
+        static_cast<uint8_t>(style.joinStyle()),
+        style.hasExplicitlySetStrokeWidth(),
+        style.hasExplicitlySetStrokeColor(),
+        static_cast<uint8_t>(style.mathStyle()),
+        style.hasAutoCaretColor(),
+        style.hasVisitedLinkAutoCaretColor(),
+        style.hasAutoAccentColor(),
+        style.effectiveInert(),
+        style.isInSubtreeWithBlendMode(),
+        style.isInVisibilityAdjustmentSubtree(),
+        static_cast<uint8_t>(style.usedContentVisibility()),
+        style.eventListenerRegionTypes().toRaw(),
+        static_cast<int16_t>(style.hyphenationLimitBefore()),
+        static_cast<int16_t>(style.hyphenationLimitAfter()),
+        static_cast<int16_t>(style.hyphenationLimitLines()),
+    };
+}
+
+struct StyleInheritedDataRaw {
+    float horizontalBorderSpacing;
+    float verticalBorderSpacing;
+};
+
+extern "C" WEBCORE_EXPORT StyleInheritedDataRaw RenderStyle_inheritedData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        static_cast<float>(style.horizontalBorderSpacing()),
+        static_cast<float>(style.verticalBorderSpacing()),
+    };
+}
+
 } // namespace WebCore
 
 #undef SET_VAR

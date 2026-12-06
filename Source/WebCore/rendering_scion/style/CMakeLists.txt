@@ -9,6 +9,7 @@ target_sources(layout_scion PRIVATE
     FillLayer.swift
     GapLength.swift
     GeneratedStyle.swift
+    GeneratedStyleData.swift
     GeneratedStyleDataEnums.swift
     GeneratedStyleEnums.swift
     GridArea.swift
