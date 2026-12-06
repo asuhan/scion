@@ -745,6 +745,58 @@ class RenderStyleWrapper: Equatable {
     return nonInheritedFlags
   }
 
+  // Each data group is copied on its first read after the epoch moves, so a style crossing into
+  // Swift does not convert groups it never reads.
+  private var convertedSurroundEpoch = UInt64.max
+  private var convertedMiscEpoch = UInt64.max
+  private var convertedRareNonInheritedEpoch = UInt64.max
+  private var convertedRareInheritedEpoch = UInt64.max
+  private var convertedInheritedEpoch = UInt64.max
+
+  private func isStale(_ convertedEpoch: UInt64) -> Bool {
+    return p != nil && convertedEpoch != RenderStyleWrapper.copiesEpoch
+  }
+
+  private var currentSurroundData: StyleSurroundData {
+    if isStale(convertedSurroundEpoch) {
+      nonInheritedData.surroundData = StyleSurroundData(RenderStyle_surroundData(p!))
+      convertedSurroundEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return nonInheritedData.surroundData
+  }
+
+  private var currentMiscData: StyleMiscNonInheritedData {
+    if isStale(convertedMiscEpoch) {
+      nonInheritedData.miscData = StyleMiscNonInheritedData(RenderStyle_miscNonInheritedData(p!))
+      convertedMiscEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return nonInheritedData.miscData
+  }
+
+  private var currentRareNonInheritedData: StyleRareNonInheritedData {
+    if isStale(convertedRareNonInheritedEpoch) {
+      nonInheritedData.rareData = StyleRareNonInheritedData(RenderStyle_rareNonInheritedData(p!))
+      convertedRareNonInheritedEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return nonInheritedData.rareData
+  }
+
+  private var currentRareInheritedData: StyleRareInheritedData {
+    if isStale(convertedRareInheritedEpoch) {
+      rareInheritedData.update(from: RenderStyle_rareInheritedData(p!))
+      convertedRareInheritedEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return rareInheritedData
+  }
+
+  private var currentInheritedData: StyleInheritedData {
+    if isStale(convertedInheritedEpoch) {
+      inheritedData.update(from: RenderStyle_inheritedData(p!))
+      convertedInheritedEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return inheritedData
+  }
+
   private enum CloneTag { case Clone }
 
   init(
