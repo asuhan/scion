@@ -6607,7 +6607,6 @@ struct RenderStyleNonInheritedFlagsRaw {
     bool usesViewportUnits;
     bool usesContainerUnits;
     bool isUnique;
-    bool hasContentNone;
     uint8_t textDecorationLine;
     bool hasExplicitlyInheritedProperties;
     bool disallowsFastPathInheritance;
@@ -6632,7 +6631,6 @@ extern "C" WEBCORE_EXPORT RenderStyleNonInheritedFlagsRaw RenderStyle_nonInherit
         style.usesViewportUnits(),
         style.usesContainerUnits(),
         style.unique(),
-        style.hasUsedContentNone(),
         style.textDecorationLine().toRaw(),
         style.hasExplicitlyInheritedProperties(),
         style.disallowsFastPathInheritance(),

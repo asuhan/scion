@@ -2992,7 +2992,6 @@ struct RenderStyleNonInheritedFlagsRaw {
     bool usesViewportUnits;
     bool usesContainerUnits;
     bool isUnique;
-    bool hasContentNone;
     uint8_t textDecorationLine;
     bool hasExplicitlyInheritedProperties;
     bool disallowsFastPathInheritance;

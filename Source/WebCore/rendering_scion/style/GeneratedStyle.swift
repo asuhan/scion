@@ -43,7 +43,6 @@ extension RenderStyleWrapper.NonInheritedFlags {
     usesViewportUnits = raw.usesViewportUnits
     usesContainerUnits = raw.usesContainerUnits
     isUnique = raw.isUnique
-    hasContentNone = raw.hasContentNone
     textDecorationLine = TextDecorationLine(rawValue: raw.textDecorationLine)
     hasExplicitlyInheritedProperties = raw.hasExplicitlyInheritedProperties
     disallowsFastPathInheritance = raw.disallowsFastPathInheritance
