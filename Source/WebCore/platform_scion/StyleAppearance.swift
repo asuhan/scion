@@ -49,6 +49,7 @@ enum StyleAppearance: UInt8 {
   case ColorWell
   // Internal-only Values
   case InnerSpinButton
+  case ListButton  // ENABLE(DATALIST_ELEMENT), on in the GTK port.
   case SearchFieldDecoration
   case SearchFieldResultsDecoration
   case SearchFieldResultsButton

@@ -217,6 +217,9 @@ struct RenderTheme {
     case .SwitchTrack:
       return paintSwitchTrack(
         renderer: box, paintInfo: paintInfo, devicePixelSnappedRect: devicePixelSnappedRect)
+    case .ListButton:
+      return paintListButton(
+        renderer: box, paintInfo: paintInfo, devicePixelSnappedRect: devicePixelSnappedRect)
     case .None, .Auto, .Base, .InnerSpinButton:
       return true  // We don't support the appearance, so let the normal background/border paint.
     }
@@ -264,6 +267,7 @@ struct RenderTheme {
       .SliderThumbVertical,
       .SearchFieldCancelButton,
       .InnerSpinButton,
+      .ListButton,
       .SearchFieldDecoration,
       .SearchFieldResultsDecoration,
       .SearchFieldResultsButton,
@@ -686,6 +690,13 @@ struct RenderTheme {
   ) -> Bool {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
+  }
+
+  func paintListButton(
+    renderer: RenderObjectWrapper, paintInfo: PaintInfoWrapper,
+    devicePixelSnappedRect: FloatRectWrapper
+  ) -> Bool {
+    return true
   }
 
   private func extractControlStyleStatesForRendererInternal(renderer: RenderObjectWrapper)
