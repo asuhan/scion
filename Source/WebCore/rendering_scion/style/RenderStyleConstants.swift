@@ -747,7 +747,7 @@ enum LineClamp {
   case Percentage
 }
 
-enum OverflowContinue {
+enum OverflowContinue: UInt8 {
   case Auto
   case Discard
 }
@@ -895,7 +895,7 @@ enum TextIndentType: UInt8 {
   case Hanging
 }
 
-enum Isolation {
+enum Isolation: UInt8 {
   case Auto
   case Isolate
 }
