@@ -3575,7 +3575,6 @@ class RenderStyleWrapper: Equatable {
     var usesViewportUnits = false
     var usesContainerUnits = false
     var isUnique = false  // Style cannot be shared.
-    var hasContentNone = false
     var textDecorationLine: TextDecorationLine = []
     var hasExplicitlyInheritedProperties = false  // Explicitly inherits a non-inherited property.
     var disallowsFastPathInheritance = false
