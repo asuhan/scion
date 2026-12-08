@@ -46,17 +46,17 @@ class StyleRareInheritedData {
   }
 
   var indent = LengthWrapper()
-  var nbspMode = false
+  var nbspMode: NBSPMode = .Normal
   var lineBreak: LineBreak = .Auto
   var lineSnap: LineSnap = .None
   var lineAlign: LineAlign = .None
-  var hyphens: Hyphens = .None
-  var textEmphasisPosition = TextEmphasisPosition()
+  var hyphens: Hyphens = .Manual
+  var textEmphasisPosition: TextEmphasisPosition = [.Over, .Right]
   var textIndentLine: TextIndentLine = .FirstLine
   var textIndentType: TextIndentType = .Normal
   var textAlignLast: TextAlignLast = .Auto
   var rubyPosition: RubyPosition = .Over
-  var rubyAlign: RubyAlign = .Start
+  var rubyAlign: RubyAlign = .SpaceAround
   var rubyOverhang: RubyOverhang = .Auto
   var tabSize: TabSizeWrapper = TabSizeWrapper(numOrLength: 0, isSpaces: .LengthValueType)
   var wordBreak: WordBreak = .Normal
