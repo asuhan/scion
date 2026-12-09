@@ -988,10 +988,10 @@ class RenderStyleWrapper: Equatable {
     // The C++ style takes over ownership, like the std::unique_ptr it is passed in upstream.
     assert(pseudo.p != nil && pseudo.pOwner)
     pseudo.pOwner = false
-    guard
-      let cached = wk_interop.RenderStyle_addCachedPseudoStyle(
-        p!, UnsafeMutableRawPointer(mutating: pseudo.p!))
-    else { return nil }
+    let cached = wk_interop.RenderStyle_addCachedPseudoStyle(
+      p!, UnsafeMutableRawPointer(mutating: pseudo.p!))
+    RenderStyleWrapper.copiesMayChange()
+    guard let cached else { return nil }
     return convert_render_style(p: cached)
   }
 
@@ -2765,23 +2765,33 @@ class RenderStyleWrapper: Equatable {
 
   func setWidth(length: LengthWrapper) {
     wk_interop.RenderStyle_setWidth(p!, length.p)
+    RenderStyleWrapper.copiesMayChange()
   }
 
   func setHeight(length: LengthWrapper) {
     wk_interop.RenderStyle_setHeight(p!, length.p)
+    RenderStyleWrapper.copiesMayChange()
   }
 
   func setLogicalWidth(_ width: LengthWrapper) {
     wk_interop.RenderStyle_setLogicalWidth(p!, width.p)
+    RenderStyleWrapper.copiesMayChange()
   }
 
   func setLogicalHeight(_ height: LengthWrapper) {
     wk_interop.RenderStyle_setLogicalHeight(p!, height.p)
+    RenderStyleWrapper.copiesMayChange()
   }
 
-  func setMinWidth(_ length: LengthWrapper) { wk_interop.RenderStyle_setMinWidth(p!, length.p) }
+  func setMinWidth(_ length: LengthWrapper) {
+    wk_interop.RenderStyle_setMinWidth(p!, length.p)
+    RenderStyleWrapper.copiesMayChange()
+  }
 
-  func setMinHeight(_ length: LengthWrapper) { wk_interop.RenderStyle_setMinHeight(p!, length.p) }
+  func setMinHeight(_ length: LengthWrapper) {
+    wk_interop.RenderStyle_setMinHeight(p!, length.p)
+    RenderStyleWrapper.copiesMayChange()
+  }
 
   func setLogicalMinWidth(_ width: LengthWrapper) {
     // TODO(asuhan): implement this
@@ -2813,16 +2823,24 @@ class RenderStyleWrapper: Equatable {
     fatalError("Not implemented")
   }
 
-  func setMarginTop(_ length: LengthWrapper) { wk_interop.RenderStyle_setMarginTop(p!, length.p) }
+  func setMarginTop(_ length: LengthWrapper) {
+    wk_interop.RenderStyle_setMarginTop(p!, length.p)
+    RenderStyleWrapper.copiesMayChange()
+  }
 
   func setMarginBottom(_ length: LengthWrapper) {
     wk_interop.RenderStyle_setMarginBottom(p!, length.p)
+    RenderStyleWrapper.copiesMayChange()
   }
 
-  func setMarginLeft(_ length: LengthWrapper) { wk_interop.RenderStyle_setMarginLeft(p!, length.p) }
+  func setMarginLeft(_ length: LengthWrapper) {
+    wk_interop.RenderStyle_setMarginLeft(p!, length.p)
+    RenderStyleWrapper.copiesMayChange()
+  }
 
   func setMarginRight(_ length: LengthWrapper) {
     wk_interop.RenderStyle_setMarginRight(p!, length.p)
+    RenderStyleWrapper.copiesMayChange()
   }
 
   func setMarginStart(_ margin: LengthWrapper) {
@@ -2902,11 +2920,20 @@ class RenderStyleWrapper: Equatable {
 
   func hasAutoUsedZIndex() -> Bool { return wk_interop.RenderStyle_hasAutoUsedZIndex(p!) }
 
-  func setUsedZIndex(index: Int32) { wk_interop.RenderStyle_setUsedZIndex(p!, index) }
+  func setUsedZIndex(index: Int32) {
+    wk_interop.RenderStyle_setUsedZIndex(p!, index)
+    RenderStyleWrapper.copiesMayChange()
+  }
 
-  func setFlexGrow(_ grow: Float32) { wk_interop.RenderStyle_setFlexGrow(p!, grow) }
+  func setFlexGrow(_ grow: Float32) {
+    wk_interop.RenderStyle_setFlexGrow(p!, grow)
+    RenderStyleWrapper.copiesMayChange()
+  }
 
-  func setFlexShrink(_ shrink: Float32) { wk_interop.RenderStyle_setFlexShrink(p!, shrink) }
+  func setFlexShrink(_ shrink: Float32) {
+    wk_interop.RenderStyle_setFlexShrink(p!, shrink)
+    RenderStyleWrapper.copiesMayChange()
+  }
 
   func setAlignContent(_ data: StyleContentAlignmentData) {
     wk_interop.RenderStyle_setAlignContent(
@@ -2914,6 +2941,7 @@ class RenderStyleWrapper: Equatable {
       StyleContentAlignmentDataRaw(
         position: data.position.rawValue, distribution: data.distribution.rawValue,
         overflow: data.overflow.rawValue))
+    RenderStyleWrapper.copiesMayChange()
   }
 
   func setAlignItems(_ data: StyleSelfAlignmentData) {
@@ -2922,17 +2950,23 @@ class RenderStyleWrapper: Equatable {
       StyleSelfAlignmentDataRaw(
         position: data.position.rawValue, overflow: data.overflow.rawValue,
         isLegacy: data.positionType == .Legacy))
+    RenderStyleWrapper.copiesMayChange()
   }
 
   func setAlignSelfPosition(_ position: ItemPosition) {
     wk_interop.RenderStyle_setAlignSelfPosition(p!, position.rawValue)
+    RenderStyleWrapper.copiesMayChange()
   }
 
   func setFlexDirection(_ direction: FlexDirection) {
     wk_interop.RenderStyle_setFlexDirection(p!, direction.rawValue)
+    RenderStyleWrapper.copiesMayChange()
   }
 
-  func setFlexWrap(_ wrap: FlexWrap) { wk_interop.RenderStyle_setFlexWrap(p!, wrap.rawValue) }
+  func setFlexWrap(_ wrap: FlexWrap) {
+    wk_interop.RenderStyle_setFlexWrap(p!, wrap.rawValue)
+    RenderStyleWrapper.copiesMayChange()
+  }
 
   func setJustifyContent(_ data: StyleContentAlignmentData) {
     wk_interop.RenderStyle_setJustifyContent(
@@ -2940,10 +2974,12 @@ class RenderStyleWrapper: Equatable {
       StyleContentAlignmentDataRaw(
         position: data.position.rawValue, distribution: data.distribution.rawValue,
         overflow: data.overflow.rawValue))
+    RenderStyleWrapper.copiesMayChange()
   }
 
   func setColumnSpan(_ span: ColumnSpan) {
     wk_interop.RenderStyle_setColumnSpan(p!, span == .All)
+    RenderStyleWrapper.copiesMayChange()
   }
 
   func inheritColumnPropertiesFrom(_ parent: RenderStyleWrapper) {
@@ -2968,6 +3004,7 @@ class RenderStyleWrapper: Equatable {
 
   func setLineBoxContain(c: LineBoxContain) {
     wk_interop.RenderStyle_setLineBoxContain(p!, c.rawValue)
+    RenderStyleWrapper.copiesMayChange()
   }
 
   static func paintTypesForPaintOrder(order: PaintOrder) -> ArraySlice<PaintType> {
@@ -3246,7 +3283,9 @@ class RenderStyleWrapper: Equatable {
 
   @discardableResult
   func setFontDescription(description: FontCascadeDescriptionWrapper) -> Bool {
-    return wk_interop.RenderStyle_setFontDescription(p!, description.p)
+    let changed = wk_interop.RenderStyle_setFontDescription(p!, description.p)
+    RenderStyleWrapper.copiesMayChange()
+    return changed
   }
 
   func capStyle() -> LineCap {
