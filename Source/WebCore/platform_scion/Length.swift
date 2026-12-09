@@ -39,6 +39,27 @@ enum LengthType: UInt8 {
   case Undefined
 }
 
+struct Length {
+  init(calculationValue: CalculationValue) {
+    self.m_calculationValue = calculationValue
+    self.m_type = .Calculated
+  }
+
+  func calculationValue() -> CalculationValue {
+    assert(m_type == .Calculated)
+    return m_calculationValue!
+  }
+
+  // C++ keeps these in a union, and a handle into its CalculationValueMap rather than the value.
+  private var m_intValue: Int32 = 0
+  private var m_floatValue: Float32 = 0
+  private var m_calculationValue: CalculationValue?
+  private var m_type: LengthType
+  private var m_hasQuirk: Bool = false
+  private var m_isFloat: Bool = false
+  private var m_isEmptyValue: Bool = false
+}
+
 class LengthWrapper: Equatable {
   init(type: LengthType = .Auto) {
     self.p = wk_interop.Length_empty_new(type.rawValue)

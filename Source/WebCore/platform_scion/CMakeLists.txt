@@ -1,4 +1,5 @@
 target_sources(layout_scion PRIVATE
+    CalculationValue.swift
     CaretAnimator.swift
     FloatConversion.swift
     GraphicsClient.swift

@@ -81,3 +81,23 @@ TextStream& operator<<(TextStream& ts, const CalculationValue& value)
 }
 
 } // namespace WebCore
+
+extern "C" WEBCORE_EXPORT void CalculationValue_ref(const void* p)
+{
+    static_cast<const WebCore::CalculationValue*>(p)->ref();
+}
+
+extern "C" WEBCORE_EXPORT void CalculationValue_deref(const void* p)
+{
+    static_cast<const WebCore::CalculationValue*>(p)->deref();
+}
+
+extern "C" WEBCORE_EXPORT double CalculationValue_evaluate(const void* p, double percentResolutionLength)
+{
+    return static_cast<const WebCore::CalculationValue*>(p)->evaluate(percentResolutionLength);
+}
+
+extern "C" WEBCORE_EXPORT bool CalculationValue_eq(const void* a, const void* b)
+{
+    return *static_cast<const WebCore::CalculationValue*>(a) == *static_cast<const WebCore::CalculationValue*>(b);
+}

@@ -776,6 +776,11 @@ const void* Length_new_float32(float value, uint8_t type, bool has_quirk);
 const void* Length_new_float64(double value, uint8_t type, bool has_quirk);
 const void* Length_copy(const void*);
 void Length_destroy(const void*);
+
+void CalculationValue_ref(const void*);
+void CalculationValue_deref(const void*);
+double CalculationValue_evaluate(const void*, double percent_resolution_length);
+bool CalculationValue_eq(const void*, const void*);
 const void* FloatRect_new(float x, float y, float width, float height);
 void FloatRect_destroy(const void*);
 const void* Expansion_new(uint8_t left, uint8_t right, float horizontal_expansion);
