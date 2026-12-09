@@ -639,8 +639,24 @@ struct InlineInvalidation {
   }
 
   func restartForPagination(lineIndex: UInt64, pageTopAdjustment: LayoutUnit) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    guard
+      let leadingContentDisplayBoxOnDamagedLine = leadingContentDisplayForLineIndex(
+        lineIndex, displayBoxes())
+    else {
+      return false
+    }
+    guard
+      let inlineItemPositionForLeadingDisplayBox = inlineItemPositionForDisplayBox(
+        leadingContentDisplayBoxOnDamagedLine, m_inlineItemList),
+      inlineItemPositionForLeadingDisplayBox.bool()
+    else {
+      return false
+    }
+
+    return updateInlineDamage(
+      InvalidatedLine(
+        index: lineIndex, leadingInlineItemPosition: inlineItemPositionForLeadingDisplayBox,
+        damagedLineIndex: 0), .Pagination, .Yes, pageTopAdjustment)
   }
 
   static func mayOnlyNeedPartialLayout(inlineDamage: InlineDamageWrapper?) -> Bool {
