@@ -454,3 +454,33 @@ extension Length {
   }
 
 }
+
+extension Length: Equatable {
+  static func == (a: Length, b: Length) -> Bool {
+    if a.type() != b.type() || a.hasQuirk() != b.hasQuirk() {
+      return false
+    }
+    if a.isEmptyValue() || b.isEmptyValue() {
+      return a.isEmptyValue() && b.isEmptyValue()
+    }
+    if a.isUndefined() {
+      return true
+    }
+    if a.isCalculated() {
+      return a.isCalculatedEqual(other: b)
+    }
+    return a.value() == b.value()
+  }
+
+  static func *= (this: inout Length, value: Float32) {
+    assert(!this.isCalculated())
+    if this.isCalculated() {
+      return
+    }
+    if this.m_isFloat {
+      this.m_floatValue *= value
+    } else {
+      this.m_intValue = Int32(Float32(this.m_intValue) * value)
+    }
+  }
+}
