@@ -42,7 +42,7 @@ extension LayoutIntegration {
 
     if let widthConstraint = widthConstraint {
       renderer.setOverridingLogicalWidthLength(
-        height: LengthWrapper(value: widthConstraint, type: .Fixed))
+        height: Length(value: widthConstraint, type: .Fixed))
       renderer.setNeedsLayout(markParents: .MarkOnlyThis)
     }
 

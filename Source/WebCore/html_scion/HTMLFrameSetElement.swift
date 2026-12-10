@@ -34,12 +34,12 @@ final class HTMLFrameSetElementWrapper: HTMLElementWrapper {
 
   func hasBorderColor() -> Bool { return wk_interop.HTMLFrameSetElement_hasBorderColor(p) }
 
-  func rowLengths() -> ArraySlice<LengthWrapper> {
+  func rowLengths() -> ArraySlice<Length> {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
 
-  func colLengths() -> ArraySlice<LengthWrapper> {
+  func colLengths() -> ArraySlice<Length> {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }

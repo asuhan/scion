@@ -114,7 +114,7 @@ final class RenderTextControlMultiLineWrapper: RenderTextControlWrapper {
       return
     }
     placeholderBox.mutableStyle().setLogicalWidth(
-      LengthWrapper(
+      Length(
         value: contentLogicalWidth() - placeholderBox.borderAndPaddingLogicalWidth(), type: .Fixed))
     placeholderBox.layoutIfNeeded()
     placeholderBox.setX(x: borderLeft() + paddingLeft())

@@ -1311,7 +1311,7 @@ class RenderTableWrapper: RenderBlockWrapper {
         if logicalMinHeightLength.isMinContent() || logicalMinHeightLength.isMaxContent()
           || logicalMinHeightLength.isFitContent()
         {
-          logicalMinHeightLength = LengthWrapper(type: .Auto)
+          logicalMinHeightLength = Length(type: .Auto)
         }
         if logicalMinHeightLength.isIntrinsic()
           || (logicalMinHeightLength.isSpecified() && !logicalMinHeightLength.isNegative())
@@ -1758,7 +1758,7 @@ class RenderTableWrapper: RenderBlockWrapper {
 
   // This method takes a RenderStyle's logical width, min-width, or max-width length and computes its actual value.
   private func convertStyleLogicalWidthToComputedWidth(
-    styleLogicalWidth: LengthWrapper, availableWidth: LayoutUnit
+    styleLogicalWidth: Length, availableWidth: LayoutUnit
   ) -> LayoutUnit {
     if styleLogicalWidth.isIntrinsic() {
       return computeIntrinsicLogicalWidthUsing(
@@ -1780,7 +1780,7 @@ class RenderTableWrapper: RenderBlockWrapper {
     return minimumValueForLength(length: styleLogicalWidth, maximumValue: availableWidth) + borders
   }
 
-  private func convertStyleLogicalHeightToComputedHeight(styleLogicalHeight: LengthWrapper)
+  private func convertStyleLogicalHeightToComputedHeight(styleLogicalHeight: Length)
     -> LayoutUnit
   {
     let zero = LayoutUnit(value: UInt64(0))

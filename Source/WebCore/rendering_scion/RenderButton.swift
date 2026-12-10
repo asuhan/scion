@@ -70,13 +70,13 @@ final class RenderButtonWrapper: RenderFlexibleBoxWrapper {
     // Use margin-block:auto instead of align-items:center to get safe centering, i.e.
     // when the content overflows, treat it the same as align-items: flex-start.
     if isHorizontalWritingMode() {
-      childStyle.setMinWidth(LengthWrapper(value: Int32(0), type: .Fixed))
-      childStyle.setMarginTop(LengthWrapper())
-      childStyle.setMarginBottom(LengthWrapper())
+      childStyle.setMinWidth(Length(value: Int32(0), type: .Fixed))
+      childStyle.setMarginTop(Length())
+      childStyle.setMarginBottom(Length())
     } else {
-      childStyle.setMinHeight(LengthWrapper(value: Int32(0), type: .Fixed))
-      childStyle.setMarginLeft(LengthWrapper())
-      childStyle.setMarginRight(LengthWrapper())
+      childStyle.setMinHeight(Length(value: Int32(0), type: .Fixed))
+      childStyle.setMarginLeft(Length())
+      childStyle.setMarginRight(Length())
     }
     childStyle.setFlexDirection(style().flexDirection())
     childStyle.setJustifyContent(style().justifyContent())

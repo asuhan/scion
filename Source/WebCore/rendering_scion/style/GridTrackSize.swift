@@ -52,13 +52,13 @@ struct GridTrackSize: Equatable {
     m_type = trackSizeType
     minTrackBreadth =
       trackSizeType == .FitContentTrackSizing
-      ? GridLength(length: LengthWrapper(type: .Auto)) : length
+      ? GridLength(length: Length(type: .Auto)) : length
     maxTrackBreadth =
       trackSizeType == .FitContentTrackSizing
-      ? GridLength(length: LengthWrapper(type: .Auto)) : length
+      ? GridLength(length: Length(type: .Auto)) : length
     m_fitContentTrackBreadth =
       trackSizeType == .FitContentTrackSizing
-      ? length : GridLength(length: LengthWrapper(type: .Fixed))
+      ? length : GridLength(length: Length(type: .Fixed))
     assert(trackSizeType == .LengthTrackSizing || trackSizeType == .FitContentTrackSizing)
     assert(trackSizeType != .FitContentTrackSizing || length.isLength())
     cacheMinMaxTrackBreadthTypes()
@@ -68,7 +68,7 @@ struct GridTrackSize: Equatable {
     m_type = .MinMaxTrackSizing
     self.minTrackBreadth = minTrackBreadth
     self.maxTrackBreadth = maxTrackBreadth
-    m_fitContentTrackBreadth = GridLength(length: LengthWrapper(type: .Fixed))
+    m_fitContentTrackBreadth = GridLength(length: Length(type: .Fixed))
     cacheMinMaxTrackBreadthTypes()
   }
 

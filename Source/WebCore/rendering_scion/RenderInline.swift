@@ -62,8 +62,7 @@ private func updateStyleOfAnonymousBlockContinuations(
   }
 }
 
-private func computeMargin(_ renderer: RenderInlineWrapper?, _ margin: LengthWrapper) -> LayoutUnit
-{
+private func computeMargin(_ renderer: RenderInlineWrapper?, _ margin: Length) -> LayoutUnit {
   if margin.isAuto() {
     return LayoutUnit(value: 0)
   }

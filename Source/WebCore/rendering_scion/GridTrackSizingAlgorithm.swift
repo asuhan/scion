@@ -986,7 +986,7 @@ final class GridTrackSizingAlgorithm {
       && grid.isEmptyAutoRepeatTrack(direction: direction, line: translatedIndex)
     {
       return GridTrackSize(
-        length: GridLength(length: LengthWrapper(type: .Fixed)), trackSizeType: .LengthTrackSizing)
+        length: GridLength(length: Length(type: .Fixed)), trackSizeType: .LengthTrackSizing)
     }
 
     let trackSize = rawGridTrackSize(direction: direction, translatedIndex: translatedIndex)
@@ -994,8 +994,8 @@ final class GridTrackSizingAlgorithm {
       return isRelativeGridLengthAsAuto(
         length: trackSize.fitContentTrackBreadth(), direction: direction)
         ? GridTrackSize(
-          minTrackBreadth: GridLength(length: LengthWrapper(type: .Auto)),
-          maxTrackBreadth: GridLength(length: LengthWrapper(type: .MaxContent))) : trackSize
+          minTrackBreadth: GridLength(length: Length(type: .Auto)),
+          maxTrackBreadth: GridLength(length: Length(type: .MaxContent))) : trackSize
     }
 
     var minTrackBreadth = trackSize.minTrackBreadth
@@ -1003,16 +1003,16 @@ final class GridTrackSizingAlgorithm {
     // If the logical width/height of the grid container is indefinite, percentage
     // values are treated as <auto>.
     if isRelativeGridLengthAsAuto(length: trackSize.minTrackBreadth, direction: direction) {
-      minTrackBreadth = GridLength(length: LengthWrapper(type: .Auto))
+      minTrackBreadth = GridLength(length: Length(type: .Auto))
     }
     if isRelativeGridLengthAsAuto(length: trackSize.maxTrackBreadth, direction: direction) {
-      maxTrackBreadth = GridLength(length: LengthWrapper(type: .Auto))
+      maxTrackBreadth = GridLength(length: Length(type: .Auto))
     }
 
     // Flex sizes are invalid as a min sizing function. However we still can have a flexible |minTrackBreadth|
     // if the track size is just a flex size (e.g. "1fr"), the spec says that in this case it implies an automatic minimum.
     if minTrackBreadth.isFlex() {
-      minTrackBreadth = GridLength(length: LengthWrapper(type: .Auto))
+      minTrackBreadth = GridLength(length: Length(type: .Auto))
     }
 
     return GridTrackSize(minTrackBreadth: minTrackBreadth, maxTrackBreadth: maxTrackBreadth)
@@ -2493,7 +2493,7 @@ private class GridTrackSizingAlgorithmStrategy {
   init(algorithm: GridTrackSizingAlgorithm) { self.algorithm = algorithm }
 
   private func minLogicalSizeForGridItem(
-    _ gridItem: RenderBoxWrapper, _ gridItemMinSize: LengthWrapper, _ availableSize: LayoutUnit?
+    _ gridItem: RenderBoxWrapper, _ gridItemMinSize: Length, _ availableSize: LayoutUnit?
   ) -> LayoutUnit {
     let gridItemInlineDirection = GridLayoutFunctions.flowAwareDirectionForGridItem(
       grid: renderGrid()!, gridItem: gridItem, direction: .ForColumns)

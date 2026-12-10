@@ -400,7 +400,7 @@ final class AutoTableLayout: TableLayout {
       spanCells[i] = nil
     }
 
-    var groupLogicalWidth = LengthWrapper()
+    var groupLogicalWidth = Length()
     var currentColumn: UInt32 = 0
     var column = table.firstColumn()
     while column != nil {
@@ -415,14 +415,14 @@ final class AutoTableLayout: TableLayout {
         if (colLogicalWidth.isFixed() || colLogicalWidth.isPercentOrCalculated())
           && colLogicalWidth.isZero()
         {
-          colLogicalWidth = LengthWrapper()
+          colLogicalWidth = Length()
         }
         let effCol = Int(table.colToEffCol(column: currentColumn))
         let span = column!.span
         if !colLogicalWidth.isAuto() && span == 1 && effCol < nEffCols
           && table.spanOfEffCol(effCol: UInt32(effCol)) == 1
         {
-          layoutStruct[effCol].logicalWidth = LengthWrapper(copyOf: colLogicalWidth)
+          layoutStruct[effCol].logicalWidth = colLogicalWidth
           if colLogicalWidth.isFixed()
             && layoutStruct[effCol].maxLogicalWidth < colLogicalWidth.value()
           {
@@ -434,7 +434,7 @@ final class AutoTableLayout: TableLayout {
 
       // For the last column in a column-group, we invalidate our group logical width.
       if column!.isTableColumn() && column!.nextSibling() == nil {
-        groupLogicalWidth = LengthWrapper()
+        groupLogicalWidth = Length()
       }
 
       column = column!.nextColumn()
@@ -500,7 +500,7 @@ final class AutoTableLayout: TableLayout {
             // Our limit is based on KHTML's representation that used 16 bits widths.
             // FIXME: Other browsers have a lower limit for the cell's max width.
             let cCellMaxWidth: Float32 = 32760
-            let cellLogicalWidth = cell!.styleOrColLogicalWidth()
+            var cellLogicalWidth = cell!.styleOrColLogicalWidth()
             if cellLogicalWidth.isFixed() {
               if cellLogicalWidth.value() > cCellMaxWidth {
                 cellLogicalWidth.setValue(type: .Fixed, value: cCellMaxWidth)
@@ -538,10 +538,10 @@ final class AutoTableLayout: TableLayout {
                 && (!layoutStruct[ec].logicalWidth.isPercent()
                   || cellLogicalWidth.percent() > layoutStruct[ec].logicalWidth.percent())
               {
-                layoutStruct[ec].logicalWidth = LengthWrapper(copyOf: cellLogicalWidth)
+                layoutStruct[ec].logicalWidth = cellLogicalWidth
               }
             case .Calculated:
-              layoutStruct[ec].logicalWidth = LengthWrapper()
+              layoutStruct[ec].logicalWidth = Length()
             default:
               break
             }
@@ -562,7 +562,7 @@ final class AutoTableLayout: TableLayout {
         && layoutStruct[ec].maxLogicalWidth > layoutStruct[ec].logicalWidth.value()
         && CPtrToInt(fixedContributor?.id()) != CPtrToInt(maxContributor?.id())
       {
-        layoutStruct[ec].logicalWidth = LengthWrapper()
+        layoutStruct[ec].logicalWidth = Length()
         fixedContributor = nil
       }
     }
@@ -583,7 +583,7 @@ final class AutoTableLayout: TableLayout {
     let spacingInRowDirection = table.hBorderSpacing().float()
 
     for i in 0..<nEffCols {
-      layoutStruct[i].effectiveLogicalWidth = LengthWrapper(copyOf: layoutStruct[i].logicalWidth)
+      layoutStruct[i].effectiveLogicalWidth = layoutStruct[i].logicalWidth
       layoutStruct[i].effectiveMinLogicalWidth = layoutStruct[i].minLogicalWidth
       layoutStruct[i].effectiveMaxLogicalWidth = layoutStruct[i].maxLogicalWidth
     }
@@ -597,7 +597,7 @@ final class AutoTableLayout: TableLayout {
 
       var cellLogicalWidth = cell!.styleOrColLogicalWidth()
       if cellLogicalWidth.isZero() {
-        cellLogicalWidth = LengthWrapper()  // make it Auto
+        cellLogicalWidth = Length()  // make it Auto
       }
 
       let effCol = table.colToEffCol(column: cell!.col())
@@ -639,7 +639,7 @@ final class AutoTableLayout: TableLayout {
           //   <tr><td>1</td><td colspan=2 width=100%>2-3</td></tr>
           // </table>
           if !columnLayout.effectiveLogicalWidth.isPercent() {
-            columnLayout.effectiveLogicalWidth = LengthWrapper()
+            columnLayout.effectiveLogicalWidth = Length()
             allColsArePercent = false
           } else {
             totalPercent += columnLayout.effectiveLogicalWidth.percent()
@@ -661,7 +661,7 @@ final class AutoTableLayout: TableLayout {
       if cellLogicalWidth.isPercent() {
         if totalPercent > cellLogicalWidth.percent() || allColsArePercent {
           // can't satify this condition, treat as variable
-          cellLogicalWidth = LengthWrapper()
+          cellLogicalWidth = Length()
         } else {
           maxLogicalWidth = max(
             maxLogicalWidth,
@@ -687,7 +687,7 @@ final class AutoTableLayout: TableLayout {
               if percent > 0 {
                 layoutStruct[pos].effectiveLogicalWidth.setValue(type: .Percent, value: percent)
               } else {
-                layoutStruct[pos].effectiveLogicalWidth = LengthWrapper()
+                layoutStruct[pos].effectiveLogicalWidth = Length()
               }
             }
             if totalWidth <= 0 {
@@ -853,8 +853,8 @@ final class AutoTableLayout: TableLayout {
   }
 
   private struct Layout {
-    var logicalWidth = LengthWrapper()
-    var effectiveLogicalWidth = LengthWrapper()
+    var logicalWidth = Length()
+    var effectiveLogicalWidth = Length()
     var minLogicalWidth: Float32 = 0
     var maxLogicalWidth: Float32 = 0
     var effectiveMinLogicalWidth: Float32 = 0

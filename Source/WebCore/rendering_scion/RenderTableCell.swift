@@ -327,8 +327,8 @@ final class RenderTableCellWrapper: RenderBlockFlowWrapper {
     return row()!.rowIndex()
   }
 
-  func styleOrColLogicalWidth() -> LengthWrapper {
-    let styleWidth = LengthWrapper(copyOf: style().logicalWidth())
+  func styleOrColLogicalWidth() -> Length {
+    let styleWidth = style().logicalWidth()
     if !styleWidth.isAuto() {
       return styleWidth
     }
@@ -1999,15 +1999,15 @@ final class RenderTableCellWrapper: RenderBlockFlowWrapper {
   }
 
   private func logicalWidthFromColumns(
-    _ firstColForThisCell: RenderTableColWrapper, _ widthFromStyle: LengthWrapper
-  ) -> LengthWrapper {
+    _ firstColForThisCell: RenderTableColWrapper, _ widthFromStyle: Length
+  ) -> Length {
     assert(CPtrToInt(firstColForThisCell.id()) == CPtrToInt(table()!.colElement(col: col())?.id()))
     var tableCol: RenderTableColWrapper? = firstColForThisCell
 
     let colSpanCount = colSpan()
     var colWidthSum = LayoutUnit()
     for _ in 1...colSpanCount {
-      let colWidth = LengthWrapper(copyOf: tableCol!.style().logicalWidth())
+      let colWidth = tableCol!.style().logicalWidth()
 
       // Percentage value should be returned only for colSpan == 1.
       // Otherwise we return original width for the cell.
@@ -2029,11 +2029,11 @@ final class RenderTableCellWrapper: RenderBlockFlowWrapper {
     // Column widths specified on <col> apply to the border box of the cell, see bug 8126.
     // FIXME: Why is border/padding ignored in the negative width case?
     if colWidthSum > 0 {
-      return LengthWrapper(
+      return Length(
         value: max(LayoutUnit(value: 0), colWidthSum - borderAndPaddingLogicalWidth()), type: .Fixed
       )
     }
-    return LengthWrapper(value: colWidthSum, type: .Fixed)
+    return Length(value: colWidthSum, type: .Fixed)
   }
 
   override func hasLineIfEmpty() -> Bool {

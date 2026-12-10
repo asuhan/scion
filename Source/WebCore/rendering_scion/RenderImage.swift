@@ -889,8 +889,8 @@ class RenderImageWrapper: RenderReplacedWrapper {
         p: LayoutPointWrapper(x: borderLeft(), y: borderTop())
           + LayoutSizeWrapper(width: paddingLeft(), height: paddingTop()))
       renderBox.mutableStyle().setHeight(
-        length: LengthWrapper(value: newSize.height(), type: .Fixed))
-      renderBox.mutableStyle().setWidth(length: LengthWrapper(value: newSize.width(), type: .Fixed))
+        length: Length(value: newSize.height(), type: .Fixed))
+      renderBox.mutableStyle().setWidth(length: Length(value: newSize.width(), type: .Fixed))
       renderBox.setNeedsLayout(markParents: .MarkOnlyThis)
       renderBox.layout()
     }

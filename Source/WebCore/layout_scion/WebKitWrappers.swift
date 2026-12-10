@@ -6854,7 +6854,7 @@ func RenderBoxScion_setOverridingLogicalWidthLength(
   _ boxRaw: UnsafeMutableRawPointer, _ lengthRaw: UnsafeRawPointer
 ) {
   let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
-  box.setOverridingLogicalWidthLength(height: LengthWrapper(p: lengthRaw))
+  box.setOverridingLogicalWidthLength(height: Length(p: lengthRaw))
 }
 
 @_cdecl("RenderBoxScion_computeLogicalWidthInFragmentUsing")
@@ -6869,7 +6869,7 @@ func RenderBoxScion_computeLogicalWidthInFragmentUsing(
     ? (createRenderObjectWrapperOrNative(fragmentRaw!) as! RenderFragmentContainerWrapper) : nil
   return box.computeLogicalWidthInFragmentUsing(
     widthType: RenderBoxWrapper.SizeType(rawValue: widthType)!,
-    logicalWidth: LengthWrapper(p: logicalWidthRaw),
+    logicalWidth: Length(p: logicalWidthRaw),
     availableLogicalWidth: LayoutUnit.fromRawValue(value: availableLogicalWidth),
     cb: createRenderObjectWrapperOrNative(containingBlockRaw) as! RenderBlockWrapper,
     fragment: fragment
@@ -7039,7 +7039,7 @@ func RenderBoxScion_setOverridingLogicalHeightLength(
   _ boxRaw: UnsafeMutableRawPointer, _ lengthRaw: UnsafeRawPointer
 ) {
   let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
-  box.setOverridingLogicalHeightLength(height: LengthWrapper(p: lengthRaw))
+  box.setOverridingLogicalHeightLength(height: Length(p: lengthRaw))
 }
 
 @_cdecl("RenderBoxScion_clearOverridingLogicalHeightLength")
@@ -7083,7 +7083,7 @@ func RenderBoxScion_computePercentageLogicalHeight(
   let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
   return toOptionalLayoutUnitRaw(
     box.computePercentageLogicalHeight(
-      height: LengthWrapper(p: heightRaw), updateDescendants: updateDescendants ? .Yes : .No))
+      height: Length(p: heightRaw), updateDescendants: updateDescendants ? .Yes : .No))
 }
 
 @_cdecl("RenderBoxScion_computeContentLogicalHeight")
@@ -7095,7 +7095,7 @@ func RenderBoxScion_computeContentLogicalHeight(
   return toOptionalLayoutUnitRaw(
     box.computeContentLogicalHeight(
       heightType: RenderBoxWrapper.SizeType(rawValue: heightType)!,
-      height: LengthWrapper(p: heightRaw),
+      height: Length(p: heightRaw),
       intrinsicContentHeight: convertOptionalLayoutUnitRaw(intrinsicContentHeight)))
 }
 

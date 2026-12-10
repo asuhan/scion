@@ -612,8 +612,20 @@ func isSkippedContentRoot(style: RenderStyleWrapper, element: ElementWrapper?) -
   return element != nil && !element!.isRelevantToUser()
 }
 
+// Heap C++ copies of the size's Lengths, for one call; destroyLengthSizeRaw deletes them.
 func convertLengthSize(_ lengthSize: LengthSize) -> LengthSizeRaw {
-  return LengthSizeRaw(width: lengthSize.width.p, height: lengthSize.height.p)
+  return LengthSizeRaw(
+    width: wk_interop.Length_new_from_raw(lengthSize.width.raw()),
+    height: wk_interop.Length_new_from_raw(lengthSize.height.raw()))
+}
+
+func destroyLengthSizeRaw(_ lengthSize: LengthSizeRaw) {
+  if let width = lengthSize.width {
+    wk_interop.Length_destroy(width)
+  }
+  if let height = lengthSize.height {
+    wk_interop.Length_destroy(height)
+  }
 }
 
 private func convertLayoutSizeRaw(_ layoutSize: LayoutSizeRaw) -> LayoutSizeWrapper {
@@ -647,7 +659,7 @@ private func convertLayoutBoxExtentRaw(_ extent: LayoutBoxExtentRaw) -> LayoutBo
 
 private func convertLengthSizeRaw(_ lengthSize: LengthSizeRaw) -> LengthSize {
   return LengthSize(
-    width: LengthWrapper(p: lengthSize.width), height: LengthWrapper(p: lengthSize.height))
+    width: Length(p: lengthSize.width), height: Length(p: lengthSize.height))
 }
 
 // Builds the Swift shadow list over the C++ one. The Lengths and the color point into the
@@ -665,8 +677,8 @@ private func convertShadowData(_ first: UnsafeRawPointer?) -> ShadowData? {
   var next: ShadowData? = nil
   for raw in raws.reversed() {
     next = ShadowData(
-      location: LengthPoint(x: LengthWrapper(p: raw.x!), y: LengthWrapper(p: raw.y!)),
-      spread: LengthWrapper(p: raw.spread!), radius: LengthWrapper(p: raw.radius!),
+      location: LengthPoint(x: Length(p: raw.x!), y: Length(p: raw.y!)),
+      spread: Length(p: raw.spread!), radius: Length(p: raw.radius!),
       color: StyleColorWrapper(raw.color!), style: ShadowStyle(rawValue: raw.style)!,
       isWebkitBoxShadow: raw.isWebkitBoxShadow, next: next)
   }
@@ -1012,44 +1024,44 @@ class RenderStyleWrapper: Equatable {
 
   func hasInFlowPosition() -> Bool { return position() == .Relative || position() == .Sticky }
 
-  func width() -> LengthWrapper { return LengthWrapper(p: wk_interop.RenderStyle_width(p!)) }
+  func width() -> Length { return Length(p: wk_interop.RenderStyle_width(p!)) }
 
-  func height() -> LengthWrapper { return LengthWrapper(p: wk_interop.RenderStyle_height(p!)) }
+  func height() -> Length { return Length(p: wk_interop.RenderStyle_height(p!)) }
 
-  func minWidth() -> LengthWrapper { return LengthWrapper(p: wk_interop.RenderStyle_minWidth(p!)) }
+  func minWidth() -> Length { return Length(p: wk_interop.RenderStyle_minWidth(p!)) }
 
-  func maxWidth() -> LengthWrapper { return LengthWrapper(p: wk_interop.RenderStyle_maxWidth(p!)) }
+  func maxWidth() -> Length { return Length(p: wk_interop.RenderStyle_maxWidth(p!)) }
 
-  func minHeight() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_minHeight(p!))
+  func minHeight() -> Length {
+    return Length(p: wk_interop.RenderStyle_minHeight(p!))
   }
 
-  func maxHeight() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_maxHeight(p!))
+  func maxHeight() -> Length {
+    return Length(p: wk_interop.RenderStyle_maxHeight(p!))
   }
 
-  func logicalWidth() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_logicalWidth(p!))
+  func logicalWidth() -> Length {
+    return Length(p: wk_interop.RenderStyle_logicalWidth(p!))
   }
 
-  func logicalHeight() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_logicalHeight(p!))
+  func logicalHeight() -> Length {
+    return Length(p: wk_interop.RenderStyle_logicalHeight(p!))
   }
 
-  func logicalMinWidth() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_logicalMinWidth(p!))
+  func logicalMinWidth() -> Length {
+    return Length(p: wk_interop.RenderStyle_logicalMinWidth(p!))
   }
 
-  func logicalMaxWidth() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_logicalMaxWidth(p!))
+  func logicalMaxWidth() -> Length {
+    return Length(p: wk_interop.RenderStyle_logicalMaxWidth(p!))
   }
 
-  func logicalMinHeight() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_logicalMinHeight(p!))
+  func logicalMinHeight() -> Length {
+    return Length(p: wk_interop.RenderStyle_logicalMinHeight(p!))
   }
 
-  func logicalMaxHeight() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_logicalMaxHeight(p!))
+  func logicalMaxHeight() -> Length {
+    return Length(p: wk_interop.RenderStyle_logicalMaxHeight(p!))
   }
 
   func border() -> BorderData {
@@ -1207,28 +1219,28 @@ class RenderStyleWrapper: Equatable {
     return currentNonInheritedFlags.effectiveDisplay
   }
 
-  func left() -> LengthWrapper { return LengthWrapper(p: wk_interop.RenderStyle_left(p!)) }
+  func left() -> Length { return Length(p: wk_interop.RenderStyle_left(p!)) }
 
-  func right() -> LengthWrapper { return LengthWrapper(p: wk_interop.RenderStyle_right(p!)) }
+  func right() -> Length { return Length(p: wk_interop.RenderStyle_right(p!)) }
 
-  func top() -> LengthWrapper { return LengthWrapper(p: wk_interop.RenderStyle_top(p!)) }
+  func top() -> Length { return Length(p: wk_interop.RenderStyle_top(p!)) }
 
-  func bottom() -> LengthWrapper { return LengthWrapper(p: wk_interop.RenderStyle_bottom(p!)) }
+  func bottom() -> Length { return Length(p: wk_interop.RenderStyle_bottom(p!)) }
 
-  func logicalLeft() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_logicalLeft(p!))
+  func logicalLeft() -> Length {
+    return Length(p: wk_interop.RenderStyle_logicalLeft(p!))
   }
 
-  func logicalRight() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_logicalRight(p!))
+  func logicalRight() -> Length {
+    return Length(p: wk_interop.RenderStyle_logicalRight(p!))
   }
 
-  func logicalTop() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_logicalTop(p!))
+  func logicalTop() -> Length {
+    return Length(p: wk_interop.RenderStyle_logicalTop(p!))
   }
 
-  func logicalBottom() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_logicalBottom(p!))
+  func logicalBottom() -> Length {
+    return Length(p: wk_interop.RenderStyle_logicalBottom(p!))
   }
 
   // Whether or not a positioned element requires normal flow x/y to be computed to determine its position.
@@ -1336,12 +1348,12 @@ class RenderStyleWrapper: Equatable {
     return VerticalAlign(rawValue: wk_interop.RenderStyle_verticalAlign(p!))!
   }
 
-  func verticalAlignLength() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_verticalAlignLength(p!))
+  func verticalAlignLength() -> Length {
+    return Length(p: wk_interop.RenderStyle_verticalAlignLength(p!))
   }
 
-  func lineHeight() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_lineHeight(p!))
+  func lineHeight() -> Length {
+    return Length(p: wk_interop.RenderStyle_lineHeight(p!))
   }
 
   func computedLineHeight() -> Float32 {
@@ -1428,36 +1440,36 @@ class RenderStyleWrapper: Equatable {
     }
   }
 
-  func marginStart() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginStart(p!))
+  func marginStart() -> Length {
+    return Length(p: wk_interop.RenderStyle_marginStart(p!))
   }
 
-  func marginBefore() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginBefore(p!))
+  func marginBefore() -> Length {
+    return Length(p: wk_interop.RenderStyle_marginBefore(p!))
   }
 
-  func marginAfter() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginAfter(p!))
+  func marginAfter() -> Length {
+    return Length(p: wk_interop.RenderStyle_marginAfter(p!))
   }
 
-  func marginEnd() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginEnd(p!))
+  func marginEnd() -> Length {
+    return Length(p: wk_interop.RenderStyle_marginEnd(p!))
   }
 
-  func marginStartUsing(otherStyle: RenderStyleWrapper) -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginStartUsing(p!, otherStyle.p!))
+  func marginStartUsing(otherStyle: RenderStyleWrapper) -> Length {
+    return Length(p: wk_interop.RenderStyle_marginStartUsing(p!, otherStyle.p!))
   }
 
-  func marginEndUsing(otherStyle: RenderStyleWrapper) -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginEndUsing(p!, otherStyle.p!))
+  func marginEndUsing(otherStyle: RenderStyleWrapper) -> Length {
+    return Length(p: wk_interop.RenderStyle_marginEndUsing(p!, otherStyle.p!))
   }
 
-  func marginBeforeUsing(otherStyle: RenderStyleWrapper) -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginBeforeUsing(p!, otherStyle.p!))
+  func marginBeforeUsing(otherStyle: RenderStyleWrapper) -> Length {
+    return Length(p: wk_interop.RenderStyle_marginBeforeUsing(p!, otherStyle.p!))
   }
 
-  func marginAfterUsing(otherStyle: RenderStyleWrapper) -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginAfterUsing(p!, otherStyle.p!))
+  func marginAfterUsing(otherStyle: RenderStyleWrapper) -> Length {
+    return Length(p: wk_interop.RenderStyle_marginAfterUsing(p!, otherStyle.p!))
   }
 
   func direction() -> TextDirection {
@@ -1642,6 +1654,12 @@ class RenderStyleWrapper: Equatable {
       convertLayoutRect(borderRect), topWidth.rawValue(), bottomWidth.rawValue(),
       leftWidth.rawValue(), rightWidth.rawValue(), radiiRaw, isHorizontalWritingMode,
       includeLogicalLeftEdge, includeLogicalRightEdge)
+    if radiiRaw.is_valid {
+      destroyLengthSizeRaw(radiiRaw.value.topLeft)
+      destroyLengthSizeRaw(radiiRaw.value.topRight)
+      destroyLengthSizeRaw(radiiRaw.value.bottomLeft)
+      destroyLengthSizeRaw(radiiRaw.value.bottomRight)
+    }
     return RoundedRect(
       rect: convertLayoutRect(roundedRectRaw.rect),
       radii: convertRoundedRectRadiiRaw(roundedRectRaw.radii))
@@ -1658,8 +1676,8 @@ class RenderStyleWrapper: Equatable {
   func clip() -> LengthBox {
     let raw = wk_interop.RenderStyle_clip(p!)
     return LengthBox(
-      top: LengthWrapper(p: raw.top), right: LengthWrapper(p: raw.right),
-      bottom: LengthWrapper(p: raw.bottom), left: LengthWrapper(p: raw.left))
+      top: Length(p: raw.top), right: Length(p: raw.right),
+      bottom: Length(p: raw.bottom), left: Length(p: raw.left))
   }
 
   func hasClip() -> Bool {
@@ -1776,18 +1794,18 @@ class RenderStyleWrapper: Equatable {
     return wk_interop.RenderStyle_hasOutlineInVisualOverflow(p!)
   }
 
-  func clipLeft() -> LengthWrapper { return LengthWrapper(p: wk_interop.RenderStyle_clipLeft(p!)) }
+  func clipLeft() -> Length { return Length(p: wk_interop.RenderStyle_clipLeft(p!)) }
 
-  func clipRight() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_clipRight(p!))
+  func clipRight() -> Length {
+    return Length(p: wk_interop.RenderStyle_clipRight(p!))
   }
 
-  func clipTop() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_clipTop(p!))
+  func clipTop() -> Length {
+    return Length(p: wk_interop.RenderStyle_clipTop(p!))
   }
 
-  func clipBottom() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_clipBottom(p!))
+  func clipBottom() -> Length {
+    return Length(p: wk_interop.RenderStyle_clipBottom(p!))
   }
 
   func clear() -> Clear {
@@ -1818,8 +1836,8 @@ class RenderStyleWrapper: Equatable {
     return currentRareNonInheritedData.fieldSizing
   }
 
-  func textIndent() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_textIndent(p!))
+  func textIndent() -> Length {
+    return Length(p: wk_interop.RenderStyle_textIndent(p!))
   }
 
   func textDecorationThickness() -> TextDecorationThickness {
@@ -1831,7 +1849,7 @@ class RenderStyleWrapper: Equatable {
       return TextDecorationThickness.createFromFont()
     case TextDecorationThickness.Type_.Length.rawValue:
       return TextDecorationThickness.createWithLength(
-        LengthWrapper(p: raw.length!, owner: true))
+        Length(adopting: raw.length!))
     default:
       fatalError("Not reached")
     }
@@ -1905,7 +1923,7 @@ class RenderStyleWrapper: Equatable {
   func backgroundSizeLength() -> LengthSize {
     let length = wk_interop.RenderStyle_backgroundSizeLength(p!)
     return LengthSize(
-      width: LengthWrapper(p: length.width), height: LengthWrapper(p: length.height))
+      width: Length(p: length.width), height: Length(p: length.height))
   }
 
   func backgroundLayers() -> FillLayerWrapper {
@@ -1967,52 +1985,52 @@ class RenderStyleWrapper: Equatable {
 
   func isFixedTableLayout() -> Bool { return wk_interop.RenderStyle_isFixedTableLayout(p!) }
 
-  func marginTop() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginTop(p!))
+  func marginTop() -> Length {
+    return Length(p: wk_interop.RenderStyle_marginTop(p!))
   }
 
-  func marginBottom() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginBottom(p!))
+  func marginBottom() -> Length {
+    return Length(p: wk_interop.RenderStyle_marginBottom(p!))
   }
 
-  func marginLeft() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginLeft(p!))
+  func marginLeft() -> Length {
+    return Length(p: wk_interop.RenderStyle_marginLeft(p!))
   }
 
-  func marginRight() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_marginRight(p!))
+  func marginRight() -> Length {
+    return Length(p: wk_interop.RenderStyle_marginRight(p!))
   }
 
-  func paddingTop() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_paddingTop(p!))
+  func paddingTop() -> Length {
+    return Length(p: wk_interop.RenderStyle_paddingTop(p!))
   }
 
-  func paddingBottom() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_paddingBottom(p!))
+  func paddingBottom() -> Length {
+    return Length(p: wk_interop.RenderStyle_paddingBottom(p!))
   }
 
-  func paddingLeft() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_paddingLeft(p!))
+  func paddingLeft() -> Length {
+    return Length(p: wk_interop.RenderStyle_paddingLeft(p!))
   }
 
-  func paddingRight() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_paddingRight(p!))
+  func paddingRight() -> Length {
+    return Length(p: wk_interop.RenderStyle_paddingRight(p!))
   }
 
-  func paddingBefore() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_paddingBefore(p!))
+  func paddingBefore() -> Length {
+    return Length(p: wk_interop.RenderStyle_paddingBefore(p!))
   }
 
-  func paddingAfter() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_paddingAfter(p!))
+  func paddingAfter() -> Length {
+    return Length(p: wk_interop.RenderStyle_paddingAfter(p!))
   }
 
-  func paddingStart() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_paddingStart(p!))
+  func paddingStart() -> Length {
+    return Length(p: wk_interop.RenderStyle_paddingStart(p!))
   }
 
-  func paddingEnd() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_paddingEnd(p!))
+  func paddingEnd() -> Length {
+    return Length(p: wk_interop.RenderStyle_paddingEnd(p!))
   }
 
   func insideLink() -> InsideLink {
@@ -2127,14 +2145,14 @@ class RenderStyleWrapper: Equatable {
     return wk_interop.RenderStyle_containIntrinsicLogicalHeightHasAuto(p!)
   }
 
-  func containIntrinsicWidth() -> LengthWrapper? {
+  func containIntrinsicWidth() -> Length? {
     guard let raw = wk_interop.RenderStyle_containIntrinsicWidth(p!) else { return nil }
-    return LengthWrapper(p: raw, owner: true)
+    return Length(adopting: raw)
   }
 
-  func containIntrinsicHeight() -> LengthWrapper? {
+  func containIntrinsicHeight() -> Length? {
     guard let raw = wk_interop.RenderStyle_containIntrinsicHeight(p!) else { return nil }
-    return LengthWrapper(p: raw, owner: true)
+    return Length(adopting: raw)
   }
 
   func hasAutoLengthContainIntrinsicSize() -> Bool {
@@ -2149,8 +2167,8 @@ class RenderStyleWrapper: Equatable {
 
   func flexShrink() -> Float32 { return wk_interop.RenderStyle_flexShrink(p!) }
 
-  func flexBasis() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_flexBasis(p!))
+  func flexBasis() -> Length {
+    return Length(p: wk_interop.RenderStyle_flexBasis(p!))
   }
 
   func alignContent() -> StyleContentAlignmentData {
@@ -2420,7 +2438,7 @@ class RenderStyleWrapper: Equatable {
   private static func convertGapLength(_ gapRaw: GapLengthRaw) -> GapLength {
     return gapRaw.isNormal
       ? RenderStyleWrapper.normalGap
-      : GapLength(length: LengthWrapper(p: gapRaw.length, owner: false))
+      : GapLength(length: Length(p: gapRaw.length))
   }
 
   func transform() -> TransformOperations {
@@ -2430,12 +2448,12 @@ class RenderStyleWrapper: Equatable {
 
   func hasTransform() -> Bool { return wk_interop.RenderStyle_hasTransform(p!) }
 
-  func transformOriginX() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_transformOriginX(p!))
+  func transformOriginX() -> Length {
+    return Length(p: wk_interop.RenderStyle_transformOriginX(p!))
   }
 
-  func transformOriginY() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_transformOriginY(p!))
+  func transformOriginY() -> Length {
+    return Length(p: wk_interop.RenderStyle_transformOriginY(p!))
   }
 
   func transformOriginZ() -> Float32 { return wk_interop.RenderStyle_transformOriginZ(p!) }
@@ -2491,7 +2509,7 @@ class RenderStyleWrapper: Equatable {
 
   func objectPosition() -> LengthPoint {
     let position = wk_interop.RenderStyle_objectPosition(p!)
-    return LengthPoint(x: LengthWrapper(p: position.x), y: LengthWrapper(p: position.y))
+    return LengthPoint(x: Length(p: position.x), y: Length(p: position.y))
   }
 
   // Return true if any transform related property (currently transform, translate, scale, rotate, transformStyle3D or perspective)
@@ -2574,12 +2592,12 @@ class RenderStyleWrapper: Equatable {
 
   func hasPerspective() -> Bool { return wk_interop.RenderStyle_hasPerspective(p!) }
 
-  func perspectiveOriginX() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_perspectiveOriginX(p!))
+  func perspectiveOriginX() -> Length {
+    return Length(p: wk_interop.RenderStyle_perspectiveOriginX(p!))
   }
 
-  func perspectiveOriginY() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_perspectiveOriginY(p!))
+  func perspectiveOriginY() -> Length {
+    return Length(p: wk_interop.RenderStyle_perspectiveOriginY(p!))
   }
 
   func lineBoxContain() -> LineBoxContain {
@@ -2624,15 +2642,15 @@ class RenderStyleWrapper: Equatable {
   func scrollMargin() -> LengthBox {
     let raw = wk_interop.RenderStyle_scrollMargin(p!)
     return LengthBox(
-      top: LengthWrapper(p: raw.top), right: LengthWrapper(p: raw.right),
-      bottom: LengthWrapper(p: raw.bottom), left: LengthWrapper(p: raw.left))
+      top: Length(p: raw.top), right: Length(p: raw.right),
+      bottom: Length(p: raw.bottom), left: Length(p: raw.left))
   }
 
   func scrollPadding() -> LengthBox {
     let raw = wk_interop.RenderStyle_scrollPadding(p!)
     return LengthBox(
-      top: LengthWrapper(p: raw.top), right: LengthWrapper(p: raw.right),
-      bottom: LengthWrapper(p: raw.bottom), left: LengthWrapper(p: raw.left))
+      top: Length(p: raw.top), right: Length(p: raw.right),
+      bottom: Length(p: raw.bottom), left: Length(p: raw.left))
   }
 
   func hasSnapPosition() -> Bool { return wk_interop.RenderStyle_hasSnapPosition(p!) }
@@ -2763,37 +2781,37 @@ class RenderStyleWrapper: Equatable {
     RenderStyleWrapper.copiesMayChange()
   }
 
-  func setWidth(length: LengthWrapper) {
-    wk_interop.RenderStyle_setWidth(p!, length.p)
+  func setWidth(length: Length) {
+    length.withCxxLength { wk_interop.RenderStyle_setWidth(p!, $0) }
     RenderStyleWrapper.copiesMayChange()
   }
 
-  func setHeight(length: LengthWrapper) {
-    wk_interop.RenderStyle_setHeight(p!, length.p)
+  func setHeight(length: Length) {
+    length.withCxxLength { wk_interop.RenderStyle_setHeight(p!, $0) }
     RenderStyleWrapper.copiesMayChange()
   }
 
-  func setLogicalWidth(_ width: LengthWrapper) {
-    wk_interop.RenderStyle_setLogicalWidth(p!, width.p)
+  func setLogicalWidth(_ width: Length) {
+    width.withCxxLength { wk_interop.RenderStyle_setLogicalWidth(p!, $0) }
     RenderStyleWrapper.copiesMayChange()
   }
 
-  func setLogicalHeight(_ height: LengthWrapper) {
-    wk_interop.RenderStyle_setLogicalHeight(p!, height.p)
+  func setLogicalHeight(_ height: Length) {
+    height.withCxxLength { wk_interop.RenderStyle_setLogicalHeight(p!, $0) }
     RenderStyleWrapper.copiesMayChange()
   }
 
-  func setMinWidth(_ length: LengthWrapper) {
-    wk_interop.RenderStyle_setMinWidth(p!, length.p)
+  func setMinWidth(_ length: Length) {
+    length.withCxxLength { wk_interop.RenderStyle_setMinWidth(p!, $0) }
     RenderStyleWrapper.copiesMayChange()
   }
 
-  func setMinHeight(_ length: LengthWrapper) {
-    wk_interop.RenderStyle_setMinHeight(p!, length.p)
+  func setMinHeight(_ length: Length) {
+    length.withCxxLength { wk_interop.RenderStyle_setMinHeight(p!, $0) }
     RenderStyleWrapper.copiesMayChange()
   }
 
-  func setLogicalMinWidth(_ width: LengthWrapper) {
+  func setLogicalMinWidth(_ width: Length) {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
@@ -2803,7 +2821,7 @@ class RenderStyleWrapper: Equatable {
     fatalError("Not implemented")
   }
 
-  func setTextIndent(_ length: LengthWrapper) {
+  func setTextIndent(_ length: Length) {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
@@ -2823,27 +2841,27 @@ class RenderStyleWrapper: Equatable {
     fatalError("Not implemented")
   }
 
-  func setMarginTop(_ length: LengthWrapper) {
-    wk_interop.RenderStyle_setMarginTop(p!, length.p)
+  func setMarginTop(_ length: Length) {
+    length.withCxxLength { wk_interop.RenderStyle_setMarginTop(p!, $0) }
     RenderStyleWrapper.copiesMayChange()
   }
 
-  func setMarginBottom(_ length: LengthWrapper) {
-    wk_interop.RenderStyle_setMarginBottom(p!, length.p)
+  func setMarginBottom(_ length: Length) {
+    length.withCxxLength { wk_interop.RenderStyle_setMarginBottom(p!, $0) }
     RenderStyleWrapper.copiesMayChange()
   }
 
-  func setMarginLeft(_ length: LengthWrapper) {
-    wk_interop.RenderStyle_setMarginLeft(p!, length.p)
+  func setMarginLeft(_ length: Length) {
+    length.withCxxLength { wk_interop.RenderStyle_setMarginLeft(p!, $0) }
     RenderStyleWrapper.copiesMayChange()
   }
 
-  func setMarginRight(_ length: LengthWrapper) {
-    wk_interop.RenderStyle_setMarginRight(p!, length.p)
+  func setMarginRight(_ length: Length) {
+    length.withCxxLength { wk_interop.RenderStyle_setMarginRight(p!, $0) }
     RenderStyleWrapper.copiesMayChange()
   }
 
-  func setMarginStart(_ margin: LengthWrapper) {
+  func setMarginStart(_ margin: Length) {
     if isHorizontalWritingMode() {
       if isLeftToRightDirection() {
         setMarginLeft(margin)
@@ -2859,7 +2877,7 @@ class RenderStyleWrapper: Equatable {
     }
   }
 
-  func setMarginEnd(_ margin: LengthWrapper) {
+  func setMarginEnd(_ margin: Length) {
     if isHorizontalWritingMode() {
       if isLeftToRightDirection() {
         setMarginRight(margin)
@@ -2875,7 +2893,7 @@ class RenderStyleWrapper: Equatable {
     }
   }
 
-  func setMarginBefore(_ margin: LengthWrapper) {
+  func setMarginBefore(_ margin: Length) {
     if isHorizontalWritingMode() {
       if isFlippedBlocksWritingMode() {
         setMarginBottom(margin)
@@ -2891,7 +2909,7 @@ class RenderStyleWrapper: Equatable {
     }
   }
 
-  func setMarginAfter(_ margin: LengthWrapper) {
+  func setMarginAfter(_ margin: Length) {
     if isHorizontalWritingMode() {
       if isFlippedBlocksWritingMode() {
         setMarginTop(margin)
@@ -2992,12 +3010,12 @@ class RenderStyleWrapper: Equatable {
     fatalError("Not implemented")
   }
 
-  func setTransformOriginX(length: LengthWrapper) {
+  func setTransformOriginX(length: Length) {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
 
-  func setTransformOriginY(length: LengthWrapper) {
+  func setTransformOriginY(length: Length) {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
@@ -3072,12 +3090,12 @@ class RenderStyleWrapper: Equatable {
     return shapeOutside()  // TODO(asuhan): just remove this wrapper, not needed in Swift
   }
 
-  func shapeMargin() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_shapeMargin(p!))
+  func shapeMargin() -> Length {
+    return Length(p: wk_interop.RenderStyle_shapeMargin(p!))
   }
 
-  static func initialShapeMargin() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_initialShapeMargin(), owner: true)
+  static func initialShapeMargin() -> Length {
+    return Length(adopting: wk_interop.RenderStyle_initialShapeMargin())
   }
 
   func shapeImageThreshold() -> Float32 {
@@ -3192,12 +3210,12 @@ class RenderStyleWrapper: Equatable {
     return .Start
   }
 
-  static func initialTextIndent() -> LengthWrapper {
+  static func initialTextIndent() -> Length {
     return zeroLength()
   }
 
-  static func zeroLength() -> LengthWrapper {
-    return LengthWrapper(type: .Fixed)
+  static func zeroLength() -> Length {
+    return Length(type: .Fixed)
   }
 
   static func initialZoom() -> Float32 { return 1 }
@@ -3300,8 +3318,8 @@ class RenderStyleWrapper: Equatable {
     return currentRareInheritedData.joinStyle
   }
 
-  private func strokeWidth() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_strokeWidth(p!))
+  private func strokeWidth() -> Length {
+    return Length(p: wk_interop.RenderStyle_strokeWidth(p!))
   }
 
   func hasVisibleStroke() -> Bool { return wk_interop.RenderStyle_hasVisibleStroke(p!) }
@@ -3487,15 +3505,15 @@ class RenderStyleWrapper: Equatable {
   static func initialObjectPosition() -> LengthPoint {
     let raw = wk_interop.RenderStyle_initialObjectPosition()
     return LengthPoint(
-      x: LengthWrapper(p: raw.x, owner: true), y: LengthWrapper(p: raw.y, owner: true))
+      x: Length(adopting: raw.x), y: Length(adopting: raw.y))
   }
 
-  static func initialMinSize() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_initialMinSize(), owner: true)
+  static func initialMinSize() -> Length {
+    return Length(adopting: wk_interop.RenderStyle_initialMinSize())
   }
 
-  static func initialMaxSize() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_initialMaxSize(), owner: true)
+  static func initialMaxSize() -> Length {
+    return Length(adopting: wk_interop.RenderStyle_initialMaxSize())
   }
 
   private func borderLeftColor() -> StyleColorWrapper {
@@ -3655,18 +3673,18 @@ class RenderStyleWrapper: Equatable {
     fatalError("Not implemented")
   }
 
-  func offsetDistance() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.RenderStyle_offsetDistance(p!))
+  func offsetDistance() -> Length {
+    return Length(p: wk_interop.RenderStyle_offsetDistance(p!))
   }
 
   func offsetPosition() -> LengthPoint {
     let position = wk_interop.RenderStyle_offsetPosition(p!)
-    return LengthPoint(x: LengthWrapper(p: position.x), y: LengthWrapper(p: position.y))
+    return LengthPoint(x: Length(p: position.x), y: Length(p: position.y))
   }
 
   func offsetAnchor() -> LengthPoint {
     let anchor = wk_interop.RenderStyle_offsetAnchor(p!)
-    return LengthPoint(x: LengthWrapper(p: anchor.x), y: LengthWrapper(p: anchor.y))
+    return LengthPoint(x: Length(p: anchor.x), y: Length(p: anchor.y))
   }
 
   func offsetRotate() -> OffsetRotation {
@@ -3674,9 +3692,9 @@ class RenderStyleWrapper: Equatable {
     return OffsetRotation(angle: offsetRotation.angle, hasAuto: offsetRotation.hasAuto)
   }
 
-  func blockStepSize() -> LengthWrapper? {
+  func blockStepSize() -> Length? {
     guard let raw = wk_interop.RenderStyle_blockStepSize(p!) else { return nil }
-    return LengthWrapper(p: raw, owner: true)
+    return Length(adopting: raw)
   }
 
   func scrollAnchoringSuppressionStyleDidChange(_ other: RenderStyleWrapper?) -> Bool {
@@ -3831,7 +3849,7 @@ private func convertGridLength(_ raw: GridLengthRaw) -> GridLength {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
-  return GridLength(length: LengthWrapper(copyOf: LengthWrapper(p: raw.length!)))
+  return GridLength(length: Length(p: raw.length!))
 }
 
 private func convertGridTrackSizes(_ vector: UnsafeRawPointer) -> [GridTrackSize] {

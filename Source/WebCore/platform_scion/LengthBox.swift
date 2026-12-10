@@ -22,20 +22,20 @@
 class LengthBox: Equatable {
   init(top: Int32, right: Int32, bottom: Int32, left: Int32) {
     base = RectEdges(
-      top: LengthWrapper(value: top, type: .Fixed),
-      right: LengthWrapper(value: right, type: .Fixed),
-      bottom: LengthWrapper(value: bottom, type: .Fixed),
-      left: LengthWrapper(value: left, type: .Fixed))
+      top: Length(value: top, type: .Fixed),
+      right: Length(value: right, type: .Fixed),
+      bottom: Length(value: bottom, type: .Fixed),
+      left: Length(value: left, type: .Fixed))
   }
 
-  init(top: LengthWrapper, right: LengthWrapper, bottom: LengthWrapper, left: LengthWrapper) {
+  init(top: Length, right: Length, bottom: Length, left: Length) {
     base = RectEdges(top: top, right: right, bottom: bottom, left: left)
   }
 
-  func top() -> LengthWrapper { return base.top }
-  func right() -> LengthWrapper { return base.right }
-  func bottom() -> LengthWrapper { return base.bottom }
-  func left() -> LengthWrapper { return base.left }
+  func top() -> Length { return base.top }
+  func right() -> Length { return base.right }
+  func bottom() -> Length { return base.bottom }
+  func left() -> Length { return base.left }
 
   static func == (lhs: LengthBox, rhs: LengthBox) -> Bool { return lhs.base == rhs.base }
 
@@ -43,7 +43,7 @@ class LengthBox: Equatable {
     return top().isZero() && right().isZero() && bottom().isZero() && left().isZero()
   }
 
-  private let base: RectEdges<LengthWrapper>
+  private let base: RectEdges<Length>
 }
 
 typealias IntBoxExtent = RectEdges<Int32>

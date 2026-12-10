@@ -26,7 +26,7 @@ private func resetOverriddenHeight(_ box: RenderBoxWrapper?, _ ancestor: RenderO
   if box == nil || box!.style().logicalHeight().isAuto() {
     return  // Null box or its height was not overridden.
   }
-  box!.mutableStyle().setLogicalHeight(LengthWrapper(type: .Auto))
+  box!.mutableStyle().setLogicalHeight(Length(type: .Auto))
   var renderer: RenderObjectWrapper? = box
   while CPtrToInt(renderer?.id()) != CPtrToInt(ancestor?.id()) {
     assert(renderer == nil)
@@ -143,11 +143,11 @@ class RenderTextControlSingleLineWrapper: RenderTextControlWrapper {
       }
 
       innerTextRenderer!.mutableStyle().setLogicalHeight(
-        LengthWrapper(value: inputContentBoxLogicalHeight, type: .Fixed))
+        Length(value: inputContentBoxLogicalHeight, type: .Fixed))
       innerTextRenderer!.setNeedsLayout(markParents: .MarkOnlyThis)
       if innerBlockRenderer != nil {
         innerBlockRenderer!.mutableStyle().setLogicalHeight(
-          LengthWrapper(value: inputContentBoxLogicalHeight, type: .Fixed))
+          Length(value: inputContentBoxLogicalHeight, type: .Fixed))
         innerBlockRenderer!.setNeedsLayout(markParents: .MarkOnlyThis)
       }
       innerTextLogicalHeight = inputContentBoxLogicalHeight
@@ -182,19 +182,19 @@ class RenderTextControlSingleLineWrapper: RenderTextControlWrapper {
         }
 
         containerRenderer!.mutableStyle().setLogicalHeight(
-          LengthWrapper(value: newContainerHeight, type: .Fixed))
+          Length(value: newContainerHeight, type: .Fixed))
         setNeedsLayout(markParents: .MarkOnlyThis)
       } else if containerLogicalHeight > logicalHeightLimit {
         containerRenderer!.mutableStyle().setLogicalHeight(
-          LengthWrapper(value: logicalHeightLimit, type: .Fixed))
+          Length(value: logicalHeightLimit, type: .Fixed))
         setNeedsLayout(markParents: .MarkOnlyThis)
       } else if containerRenderer!.logicalHeight() < contentLogicalHeight() {
         containerRenderer!.mutableStyle().setLogicalHeight(
-          LengthWrapper(value: contentLogicalHeight(), type: .Fixed))
+          Length(value: contentLogicalHeight(), type: .Fixed))
         setNeedsLayout(markParents: .MarkOnlyThis)
       } else {
         containerRenderer!.mutableStyle().setLogicalHeight(
-          LengthWrapper(value: containerLogicalHeight, type: .Fixed))
+          Length(value: containerLogicalHeight, type: .Fixed))
       }
     }
 
@@ -240,7 +240,7 @@ class RenderTextControlSingleLineWrapper: RenderTextControlWrapper {
     if let placeholderBox = placeholderElement?.renderBox() {
       let innerTextWidth = innerTextRenderer?.logicalWidth() ?? LayoutUnit()
       placeholderBox.mutableStyle().setWidth(
-        length: LengthWrapper(
+        length: Length(
           value: innerTextWidth - placeholderBox.horizontalBorderAndPaddingExtent(), type: .Fixed))
       let neededLayout = placeholderBox.needsLayout()
       let placeholderBoxHadLayout = placeholderBox.everHadLayout()
@@ -426,13 +426,13 @@ class RenderTextControlSingleLineWrapper: RenderTextControlWrapper {
     // Reset them now to avoid getting a spurious layout hint.
     let innerBlock = innerBlockElement()
     if let innerBlockRenderer = innerBlock?.containerRenderer() {
-      innerBlockRenderer.mutableStyle().setHeight(length: LengthWrapper())
-      innerBlockRenderer.mutableStyle().setWidth(length: LengthWrapper())
+      innerBlockRenderer.mutableStyle().setHeight(length: Length())
+      innerBlockRenderer.mutableStyle().setWidth(length: Length())
     }
     let container = containerElement()
     if let containerRenderer = container?.containerRenderer() {
-      containerRenderer.mutableStyle().setHeight(length: LengthWrapper())
-      containerRenderer.mutableStyle().setWidth(length: LengthWrapper())
+      containerRenderer.mutableStyle().setHeight(length: Length())
+      containerRenderer.mutableStyle().setWidth(length: Length())
     }
     if diff == .Layout {
       if let innerTextRenderer = innerTextElement()!.renderer() {

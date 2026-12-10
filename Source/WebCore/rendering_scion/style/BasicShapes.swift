@@ -45,11 +45,11 @@ class BasicShape {
 }
 
 struct BasicShapeCenterCoordinate {
-  init() { m_length = LengthWrapper(value: Int32(100), type: .Percent) }
+  init() { m_length = Length(value: Int32(100), type: .Percent) }
 
-  func length() -> LengthWrapper { return m_length }
+  func length() -> Length { return m_length }
 
-  private let m_length: LengthWrapper
+  private let m_length: Length
 }
 
 struct BasicShapeRadius {
@@ -61,7 +61,7 @@ struct BasicShapeRadius {
     case FarthestCorner
   }
 
-  let value = LengthWrapper(type: .Undefined)
+  let value = Length(type: .Undefined)
   let type: `Type` = .ClosestSide
 }
 
@@ -135,19 +135,19 @@ final class BasicShapeEllipse: BasicShapeCircleOrEllipse {
 }
 
 final class BasicShapePolygon: BasicShape {
-  func values() -> ArraySlice<LengthWrapper> { return m_values[...] }
+  func values() -> ArraySlice<Length> { return m_values[...] }
 
   func windRule() -> WindRule { return m_windRule }
 
   private let m_windRule: WindRule = .NonZero
-  private let m_values: [LengthWrapper] = []
+  private let m_values: [Length] = []
 }
 
 final class BasicShapeInset: BasicShape {
-  let right = LengthWrapper()
-  let top = LengthWrapper()
-  let bottom = LengthWrapper()
-  let left = LengthWrapper()
+  let right = Length()
+  let top = Length()
+  let bottom = Length()
+  let left = Length()
 
   let topLeftRadius = LengthSize()
   let topRightRadius = LengthSize()

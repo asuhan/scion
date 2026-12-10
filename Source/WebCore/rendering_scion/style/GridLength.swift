@@ -33,7 +33,7 @@
 // or <flex>. This class avoids spreading the knowledge of <flex> throughout the rendering directory by adding
 // an new unit to Length.h.
 struct GridLength: Equatable {
-  init(length: LengthWrapper) {
+  init(length: Length) {
     // TODO(asuhan): deep copy might be needed here
     m_lengthOrFlex = .Length(length)
     assert(!length.isUndefined())
@@ -57,7 +57,7 @@ struct GridLength: Equatable {
     }
   }
 
-  func length() -> LengthWrapper {
+  func length() -> Length {
     switch m_lengthOrFlex {
     case .Length(let length):
       return length
@@ -113,7 +113,7 @@ struct GridLength: Equatable {
   }
 
   private enum LengthOrFlex {
-    case Length(LengthWrapper)
+    case Length(Length)
     case Flex(Float64)
   }
   private let m_lengthOrFlex: LengthOrFlex

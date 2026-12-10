@@ -62,6 +62,19 @@ struct Length {
     self.init(raw: wk_interop.Length_raw(p))
   }
 
+  // A copy of the heap C++ Length at |p|, which it then destroys.
+  init(adopting p: UnsafeRawPointer) {
+    self.init(p: p)
+    wk_interop.Length_destroy(p)
+  }
+
+  // Lends C++ a heap copy of this Length for the call: the C++ setters take a const Length&.
+  func withCxxLength<Result>(_ body: (UnsafeRawPointer) -> Result) -> Result {
+    let p = wk_interop.Length_new_from_raw(raw())!
+    defer { wk_interop.Length_destroy(p) }
+    return body(p)
+  }
+
   func raw() -> LengthRaw {
     return LengthRaw(
       int_value: m_intValue, float_value: m_floatValue, calculation_value: m_calculationValue?.p,
@@ -117,6 +130,15 @@ class LengthWrapper: Equatable {
 
   // Upstream stores Length by value; use this wherever a wrapper has to outlive the C++ Length it
   // was handed, e.g. when putting one in a map.
+  // The native Length's ways to C++, while callers move over to it.
+  func withCxxLength<Result>(_ body: (UnsafeRawPointer) -> Result) -> Result {
+    return body(p)
+  }
+
+  func raw() -> LengthRaw {
+    return wk_interop.Length_raw(p)
+  }
+
   init(copyOf other: LengthWrapper) {
     self.p = wk_interop.Length_copy(other.p)
     self.owner = true

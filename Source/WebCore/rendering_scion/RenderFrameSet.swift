@@ -229,7 +229,7 @@ final class RenderFrameSetWrapper: RenderBoxWrapper {
   }
 
   private func layOutAxis(
-    _ axis: inout GridAxis, _ grid: ArraySlice<LengthWrapper>, _ availableLen: Int32
+    _ axis: inout GridAxis, _ grid: ArraySlice<Length>, _ availableLen: Int32
   ) {
     let availableLen = max(availableLen, 0)
 

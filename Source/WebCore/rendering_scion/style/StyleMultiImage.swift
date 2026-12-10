@@ -35,8 +35,8 @@ class StyleMultiImage: StyleImage {
   }
 
   override final func computeIntrinsicDimensions(
-    renderer: RenderElementWrapper?, intrinsicWidth: inout LengthWrapper,
-    intrinsicHeight: inout LengthWrapper, intrinsicRatio: inout FloatSize
+    renderer: RenderElementWrapper?, intrinsicWidth: inout Length,
+    intrinsicHeight: inout Length, intrinsicRatio: inout FloatSize
   ) {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

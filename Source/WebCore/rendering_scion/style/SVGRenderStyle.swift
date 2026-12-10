@@ -169,22 +169,22 @@ class SVGRenderStyle {
     fatalError("Not implemented")
   }
 
-  func rx() -> LengthWrapper {
+  func rx() -> Length {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
 
-  func ry() -> LengthWrapper {
+  func ry() -> Length {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
 
-  func x() -> LengthWrapper {
+  func x() -> Length {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
 
-  func y() -> LengthWrapper {
+  func y() -> Length {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }

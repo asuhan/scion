@@ -75,7 +75,7 @@ private func updateLogicalHeightForCell(
   }
 }
 
-private func resolveLogicalHeightForRow(rowLogicalHeight: LengthWrapper) -> LayoutUnit {
+private func resolveLogicalHeightForRow(rowLogicalHeight: Length) -> LayoutUnit {
   if rowLogicalHeight.isFixed() {
     return LayoutUnit(value: rowLogicalHeight.value())
   }
@@ -537,7 +537,7 @@ final class RenderTableSectionWrapper: RenderBoxWrapper {
     var row = Row()
     var rowRenderer: RenderTableRowWrapper? = nil
     var baseline = LayoutUnit()
-    var logicalHeight = LengthWrapper()
+    var logicalHeight = Length()
   }
 
   func borderAdjoiningTableStart() -> BorderValue {

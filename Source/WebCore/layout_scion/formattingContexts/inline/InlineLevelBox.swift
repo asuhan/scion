@@ -303,7 +303,7 @@ class InlineLevelBox {
 
   struct Style {
     var primaryFontMetrics: FontMetricsWrapper
-    var lineHeight: LengthWrapper
+    var lineHeight: Length
     var lineFitEdge = TextEdge()
     var lineBoxContain = LineBoxContain()
     var primaryFontSize = InlineLayoutUnit()

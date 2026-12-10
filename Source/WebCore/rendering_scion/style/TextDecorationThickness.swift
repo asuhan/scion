@@ -32,7 +32,7 @@ struct TextDecorationThickness {
     return TextDecorationThickness(type: .FromFont)
   }
 
-  static func createWithLength(_ length: LengthWrapper) -> TextDecorationThickness {
+  static func createWithLength(_ length: Length) -> TextDecorationThickness {
     return TextDecorationThickness(type: .Length, length: length)
   }
 
@@ -74,15 +74,15 @@ struct TextDecorationThickness {
 
   private init(type: Type_) {
     self.type = type
-    self.length = LengthWrapper()
+    self.length = Length()
   }
 
-  private init(type: Type_, length: LengthWrapper) {
+  private init(type: Type_, length: Length) {
     self.type = type
     self.length = length
   }
 
   private let type: Type_
-  private let length: LengthWrapper
+  private let length: Length
   private static let textDecorationBaseFontSize = 16
 }

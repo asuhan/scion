@@ -23,17 +23,17 @@
  */
 
 final class TranslateTransformOperation: TransformOperation {
-  static func create(tx: LengthWrapper, ty: LengthWrapper, type: TransformOperation.`Type`)
+  static func create(tx: Length, ty: Length, type: TransformOperation.`Type`)
     -> TranslateTransformOperation
   {
     return TranslateTransformOperation(
-      tx: tx, ty: ty, tz: LengthWrapper(value: Int32(0), type: .Fixed), type: type)
+      tx: tx, ty: ty, tz: Length(value: Int32(0), type: .Fixed), type: type)
   }
 
   override final func isRepresentableIn2D() -> Bool { return m_z.isZero() }
 
   private init(
-    tx: LengthWrapper, ty: LengthWrapper, tz: LengthWrapper, type: TransformOperation.`Type`
+    tx: Length, ty: Length, tz: Length, type: TransformOperation.`Type`
   ) {
     m_x = tx
     m_y = ty
@@ -42,7 +42,7 @@ final class TranslateTransformOperation: TransformOperation {
     assert(TranslateTransformOperation.isTranslateTransformOperationType(type))
   }
 
-  private let m_x: LengthWrapper
-  private let m_y: LengthWrapper
-  private let m_z: LengthWrapper
+  private let m_x: Length
+  private let m_y: Length
+  private let m_z: Length
 }

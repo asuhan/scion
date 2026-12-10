@@ -26,7 +26,7 @@ private typealias OverrideSizeMap = WeakHashMap<RenderBoxWrapper, LayoutUnit>
 private var gOverridingLogicalHeightMap: OverrideSizeMap? = nil
 private var gOverridingLogicalWidthMap: OverrideSizeMap? = nil
 
-private typealias OverridingLengthMap = WeakHashMap<RenderBoxWrapper, LengthWrapper>
+private typealias OverridingLengthMap = WeakHashMap<RenderBoxWrapper, Length>
 private var gOverridingLogicalHeightLengthMap: OverridingLengthMap? = nil
 private var gOverridingLogicalWidthLengthMap: OverridingLengthMap? = nil
 
@@ -168,7 +168,7 @@ private func allowMinMaxPercentagesInAutoHeightBlocksQuirk() -> Bool {
 }
 
 private func computeInlineStaticDistance(
-  logicalLeft: inout LengthWrapper, logicalRight: inout LengthWrapper, child: RenderBoxWrapper,
+  logicalLeft: inout Length, logicalRight: inout Length, child: RenderBoxWrapper,
   containerBlock: RenderBoxModelObjectWrapper, containerLogicalWidth: LayoutUnit,
   fragment: RenderFragmentContainerWrapper?
 ) {
@@ -353,7 +353,7 @@ private func shouldFlipStaticPositionInParent(
 }
 
 private func computeBlockStaticDistance(
-  logicalTop: LengthWrapper, logicalBottom: LengthWrapper, child: RenderBoxWrapper?,
+  logicalTop: inout Length, logicalBottom: inout Length, child: RenderBoxWrapper?,
   containerBlock: RenderBoxModelObjectWrapper
 ) {
   if !logicalTop.isAuto() || !logicalBottom.isAuto() {
@@ -725,7 +725,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
       && !(self is RenderReplacedWrapper) && effectiveOverflowInlineDirection() == .Visible
     {
       // The automatic minimum size in the ratio-dependent axis is  its min-content size. See https://www.w3.org/TR/css-sizing-4/#aspect-ratio-minimum
-      logicalMinWidth = LengthWrapper(type: .MinContent)
+      logicalMinWidth = Length(type: .MinContent)
       minimumSizeType = .Yes
     }
     computedMinWidth = computeLogicalWidthInFragmentUsing(
@@ -770,11 +770,11 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
       if firstChild() == nil {
         heightFromAspectRatio = max(heightFromAspectRatio, intrinsicContentHeight!)
       }
-      logicalMinHeight = LengthWrapper(value: heightFromAspectRatio, type: .Fixed)
+      logicalMinHeight = Length(value: heightFromAspectRatio, type: .Fixed)
       minimumSizeType = .Yes
     }
     if logicalMinHeight.isMinContent() || logicalMinHeight.isMaxContent() {
-      logicalMinHeight = LengthWrapper()
+      logicalMinHeight = Length()
     }
     let computedLogicalMinHeight = computeLogicalHeightUsing(
       heightType: .MinSize, height: logicalMinHeight, intrinsicContentHeight: intrinsicContentHeight
@@ -2183,50 +2183,50 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   // These are currently only used by Flexbox code. In some cases we must layout flex items with a different main size
   // (the size in the main direction) than the one specified by the item in order to compute the value of flex basis, i.e.,
   // the initial main size of the flex item before the free space is distributed.
-  func overridingLogicalHeightLength() -> LengthWrapper? {
+  func overridingLogicalHeightLength() -> Length? {
     assert(isNativeImpl())
     if gOverridingLogicalHeightLengthMap == nil {
       return nil
     }
     // TODO(asuhan): implement find in WeakHashMap and use it here
     if gOverridingLogicalHeightLengthMap!.contains(self) {
-      return gOverridingLogicalHeightLengthMap!.get(self, LengthWrapper())
+      return gOverridingLogicalHeightLengthMap!.get(self, Length())
     }
     return nil
   }
 
-  func overridingLogicalWidthLength() -> LengthWrapper? {
+  func overridingLogicalWidthLength() -> Length? {
     assert(isNativeImpl())
     if gOverridingLogicalWidthLengthMap == nil {
       return nil
     }
     // TODO(asuhan): implement find in WeakHashMap and use it here
     if gOverridingLogicalWidthLengthMap!.contains(self) {
-      return gOverridingLogicalWidthLengthMap!.get(self, LengthWrapper())
+      return gOverridingLogicalWidthLengthMap!.get(self, Length())
     }
     return nil
   }
 
-  func setOverridingLogicalHeightLength(height: LengthWrapper) {
+  func setOverridingLogicalHeightLength(height: Length) {
     if !isNativeImpl() {
-      wk_interop.RenderBox_setOverridingLogicalHeightLength(id(), height.p)
+      height.withCxxLength { wk_interop.RenderBox_setOverridingLogicalHeightLength(id(), $0) }
       return
     }
     if gOverridingLogicalHeightLengthMap == nil {
       gOverridingLogicalHeightLengthMap = OverridingLengthMap()
     }
-    gOverridingLogicalHeightLengthMap!.set(self, LengthWrapper(copyOf: height))
+    gOverridingLogicalHeightLengthMap!.set(self, height)
   }
 
-  func setOverridingLogicalWidthLength(height: LengthWrapper) {
+  func setOverridingLogicalWidthLength(height: Length) {
     if !isNativeImpl() {
-      wk_interop.RenderBox_setOverridingLogicalWidthLength(id(), height.p)
+      height.withCxxLength { wk_interop.RenderBox_setOverridingLogicalWidthLength(id(), $0) }
       return
     }
     if gOverridingLogicalWidthLengthMap == nil {
       gOverridingLogicalWidthLengthMap = OverridingLengthMap()
     }
-    gOverridingLogicalWidthLengthMap!.set(self, LengthWrapper(copyOf: height))
+    gOverridingLogicalWidthLengthMap!.set(self, height)
   }
 
   func clearOverridingLogicalHeightLength() {
@@ -2307,7 +2307,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     return offset
   }
 
-  func adjustBorderBoxLogicalWidthForBoxSizing(logicalWidth: LengthWrapper) -> LayoutUnit {
+  func adjustBorderBoxLogicalWidthForBoxSizing(logicalWidth: Length) -> LayoutUnit {
     assert(isNativeImpl())
     let width = LayoutUnit(value: logicalWidth.value())
     let bordersPlusPadding = borderAndPaddingLogicalWidth()
@@ -2317,7 +2317,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     return max(width, bordersPlusPadding)
   }
 
-  func adjustContentBoxLogicalWidthForBoxSizing(logicalWidth: LengthWrapper) -> LayoutUnit {
+  func adjustContentBoxLogicalWidthForBoxSizing(logicalWidth: Length) -> LayoutUnit {
     assert(isNativeImpl())
     let width = LayoutUnit(value: logicalWidth.value())
     if style().boxSizing() == .ContentBox || logicalWidth.isIntrinsicOrAuto() {
@@ -2332,10 +2332,10 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     assert(isNativeImpl())
     if originalType == .Calculated {
       return adjustContentBoxLogicalWidthForBoxSizing(
-        logicalWidth: LengthWrapper(value: computedLogicalWidth, type: .Fixed, hasQuirk: false))
+        logicalWidth: Length(value: computedLogicalWidth, type: .Fixed, hasQuirk: false))
     }
     return adjustContentBoxLogicalWidthForBoxSizing(
-      logicalWidth: LengthWrapper(value: computedLogicalWidth, type: originalType, hasQuirk: false))
+      logicalWidth: Length(value: computedLogicalWidth, type: originalType, hasQuirk: false))
   }
 
   func adjustBorderBoxLogicalWidthForBoxSizing(
@@ -2344,10 +2344,10 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     assert(isNativeImpl())
     if originalType == .Calculated {
       return adjustBorderBoxLogicalWidthForBoxSizing(
-        logicalWidth: LengthWrapper(value: computedLogicalWidth, type: .Fixed, hasQuirk: false))
+        logicalWidth: Length(value: computedLogicalWidth, type: .Fixed, hasQuirk: false))
     }
     return adjustBorderBoxLogicalWidthForBoxSizing(
-      logicalWidth: LengthWrapper(value: computedLogicalWidth, type: originalType, hasQuirk: false))
+      logicalWidth: Length(value: computedLogicalWidth, type: originalType, hasQuirk: false))
   }
 
   private func adjustBorderBoxLogicalWidthForBoxSizing(
@@ -2447,10 +2447,10 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
       // will think we're wider than we actually are and calculate line sizes
       // wrong. See also http://dev.w3.org/csswg/css-flexbox/#auto-margins
       if marginStartLength.isAuto() {
-        marginStartLength = LengthWrapper(value: Int32(0), type: .Fixed)
+        marginStartLength = Length(value: Int32(0), type: .Fixed)
       }
       if marginEndLength.isAuto() {
-        marginEndLength = LengthWrapper(value: Int32(0), type: .Fixed)
+        marginEndLength = Length(value: Int32(0), type: .Fixed)
       }
     }
 
@@ -2481,8 +2481,8 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     containingBlock: RenderBlockWrapper, containerWidth: LayoutUnit,
     availableSpaceAdjustedWithFloats: LayoutUnit?,
     childWidth: LayoutUnit, marginStart: inout LayoutUnit, marginEnd: inout LayoutUnit,
-    containingBlockStyle: RenderStyleWrapper, marginStartLength: LengthWrapper,
-    marginEndLength: LengthWrapper
+    containingBlockStyle: RenderStyleWrapper, marginStartLength: Length,
+    marginEndLength: Length
   ) -> Bool {
     assert(isNativeImpl())
     let containerWidthForMarginAuto = availableSpaceAdjustedWithFloats ?? containerWidth
@@ -3131,7 +3131,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
       return computedValues
     }
 
-    var h = LengthWrapper()
+    var h = Length()
     if isOutOfFlowPositioned() {
       computePositionedLogicalHeight(computedValues: &computedValues)
     } else {
@@ -3198,9 +3198,9 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
         (parent()!.isFlexibleBoxIncludingDeprecated() || parent()!.isRenderGrid()
           ? overridingLogicalHeight() : nil)
       {
-        h = LengthWrapper(value: overridingLogicalHeightForFlexOrGrid, type: .Fixed)
+        h = Length(value: overridingLogicalHeightForFlexOrGrid, type: .Fixed)
       } else if treatAsReplaced {
-        h = LengthWrapper(
+        h = Length(
           value: computeReplacedLogicalHeight() + borderAndPaddingLogicalHeight(), type: .Fixed)
       } else {
         h = overridingLogicalHeightLength() ?? style().logicalHeight()
@@ -3214,7 +3214,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
         && parent()!.style().boxOrient() == .Horizontal
         && (parent() as! RenderDeprecatedFlexibleBoxWrapper).isStretchingChildren()
       {
-        h = LengthWrapper(
+        h = Length(
           value: parentBox()!.contentLogicalHeight() - marginBefore() - marginAfter(), type: .Fixed)
         checkMinMaxHeight = false
       }
@@ -3333,7 +3333,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     flexibleBox!.setCachedFlexItemIntrinsicContentLogicalHeight(flexItem: self, height: height)
   }
 
-  private func paginatedContentNeedsBaseHeight(h: LengthWrapper) -> Bool {
+  private func paginatedContentNeedsBaseHeight(h: Length) -> Bool {
     assert(isNativeImpl())
     if !document().printing() || !h.isPercentOrCalculated() || isInline() {
       return false
@@ -3423,7 +3423,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     treatAsReplaced = treatAsReplaced && (!isGridItem() || !hasStretchedLogicalWidth())
 
     let styleToUse = style()
-    var logicalWidthLength = LengthWrapper()
+    var logicalWidthLength = Length()
     var hasOverridingLogicalWidthLength = false
     if let overridingLogicalWidthLength = overridingLogicalWidthLength() {
       logicalWidthLength = overridingLogicalWidthLength
@@ -3431,7 +3431,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     } else {
       logicalWidthLength =
         treatAsReplaced
-        ? LengthWrapper(value: computeReplacedLogicalWidth(), type: .Fixed)
+        ? Length(value: computeReplacedLogicalWidth(), type: .Fixed)
         : styleToUse.logicalWidth()
     }
 
@@ -3796,7 +3796,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   func computeLogicalWidthInFragmentUsing(
-    widthType: SizeType, logicalWidth: LengthWrapper, availableLogicalWidth: LayoutUnit,
+    widthType: SizeType, logicalWidth: Length, availableLogicalWidth: LayoutUnit,
     cb: RenderBlockWrapper, fragment: RenderFragmentContainerWrapper?
   ) -> LayoutUnit {
     assert(isNativeImpl())
@@ -3840,7 +3840,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   func computeLogicalHeightUsing(
-    heightType: SizeType, height: LengthWrapper, intrinsicContentHeight: LayoutUnit?
+    heightType: SizeType, height: Length, intrinsicContentHeight: LayoutUnit?
   ) -> LayoutUnit? {
     assert(isNativeImpl())
     if self is RenderReplacedWrapper {
@@ -3861,7 +3861,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   func computeContentLogicalHeight(
-    heightType: SizeType, height: LengthWrapper, intrinsicContentHeight: LayoutUnit?
+    heightType: SizeType, height: Length, intrinsicContentHeight: LayoutUnit?
   ) -> LayoutUnit? {
     assert(isNativeImpl())
     if let heightIncludingScrollbar = computeContentAndScrollbarLogicalHeightUsing(
@@ -3876,7 +3876,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   func computeContentAndScrollbarLogicalHeightUsing(
-    heightType: SizeType, height: LengthWrapper, intrinsicContentHeight: LayoutUnit?
+    heightType: SizeType, height: Length, intrinsicContentHeight: LayoutUnit?
   ) -> LayoutUnit? {
     assert(isNativeImpl())
     if height.isAuto() {
@@ -3907,7 +3907,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     return nil
   }
 
-  func computeReplacedLogicalWidthUsing(_ widthType: SizeType, _ logicalWidth: LengthWrapper)
+  func computeReplacedLogicalWidthUsing(_ widthType: SizeType, _ logicalWidth: Length)
     -> LayoutUnit
   {
     assert(isNativeImpl())
@@ -3984,7 +3984,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     return max(minLogicalWidth, min(logicalWidth, maxLogicalWidth))
   }
 
-  func computeReplacedLogicalHeightUsing(heightType: SizeType, logicalHeight: LengthWrapper)
+  func computeReplacedLogicalHeightUsing(heightType: SizeType, logicalHeight: Length)
     -> LayoutUnit
   {
     assert(isNativeImpl())
@@ -4157,7 +4157,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   func computePercentageLogicalHeight(
-    height: LengthWrapper, updateDescendants: UpdatePercentageHeightDescendants = .Yes
+    height: Length, updateDescendants: UpdatePercentageHeightDescendants = .Yes
   ) -> LayoutUnit? {
     assert(isNativeImpl())
     var skippedAutoHeightContainingBlock = false
@@ -4255,7 +4255,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   private func availableLogicalHeightUsing(
-    _ h: LengthWrapper, _ heightType: AvailableLogicalHeightType
+    _ h: Length, _ heightType: AvailableLogicalHeightType
   ) -> LayoutUnit {
     assert(isNativeImpl())
     // We need to stop here, since we don't want to increase the height of the table
@@ -4565,7 +4565,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     assert(isNativeImpl())
     // Do this to avoid duplicating all the logic that already exists when computing
     // an actual percentage height.
-    let fakeLength = LengthWrapper(value: Int32(100), type: .Percent)
+    let fakeLength = Length(value: Int32(100), type: .Percent)
     return computePercentageLogicalHeight(height: fakeLength) != nil
   }
 
@@ -6415,8 +6415,8 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     let marginLogicalLeft = isHorizontal ? style().marginLeft() : style().marginTop()
     let marginLogicalRight = isHorizontal ? style().marginRight() : style().marginBottom()
 
-    var logicalLeftLength = LengthWrapper(copyOf: style().logicalLeft())
-    var logicalRightLength = LengthWrapper(copyOf: style().logicalRight())
+    var logicalLeftLength = style().logicalLeft()
+    var logicalRightLength = style().logicalRight()
 
     /*---------------------------------------------------------------------------*\
      * For the purposes of this section and the next, the term "static position"
@@ -6478,7 +6478,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     }
     if transferredMaxSize < maxValues.extent {
       computePositionedLogicalWidthUsing(
-        widthType: .MaxSize, logicalWidth: LengthWrapper(value: transferredMaxSize, type: .Fixed),
+        widthType: .MaxSize, logicalWidth: Length(value: transferredMaxSize, type: .Fixed),
         containerBlock: containerBlock, containerDirection: containerDirection,
         containerLogicalWidth: containerLogicalWidth, bordersPlusPadding: bordersPlusPadding,
         logicalLeft: logicalLeftLength, logicalRight: logicalRightLength,
@@ -6506,7 +6506,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     }
     if transferredMinSize > minValues.extent {
       computePositionedLogicalWidthUsing(
-        widthType: .MinSize, logicalWidth: LengthWrapper(value: transferredMinSize, type: .Fixed),
+        widthType: .MinSize, logicalWidth: Length(value: transferredMinSize, type: .Fixed),
         containerBlock: containerBlock,
         containerDirection: containerDirection,
         containerLogicalWidth: containerLogicalWidth, bordersPlusPadding: bordersPlusPadding,
@@ -6550,7 +6550,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   func computeIntrinsicLogicalWidthUsing(
-    logicalWidthLength: LengthWrapper, availableLogicalWidth: LayoutUnit,
+    logicalWidthLength: Length, availableLogicalWidth: LayoutUnit,
     borderAndPadding: LayoutUnit
   ) -> LayoutUnit {
     assert(isNativeImpl())
@@ -6597,7 +6597,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   func computeIntrinsicLogicalContentHeightUsing(
-    logicalHeightLength: LengthWrapper, intrinsicContentHeight: LayoutUnit?,
+    logicalHeightLength: Length, intrinsicContentHeight: LayoutUnit?,
     borderAndPadding: LayoutUnit
   ) -> LayoutUnit? {
     assert(isNativeImpl())
@@ -7014,14 +7014,14 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   func computePreferredLogicalWidths(
-    _ minWidth: LengthWrapper, _ maxWidth: LengthWrapper, _ borderAndPadding: LayoutUnit
+    _ minWidth: Length, _ maxWidth: Length, _ borderAndPadding: LayoutUnit
   ) {
     assert(isNativeImpl())
     renderBoxComputePreferredLogicalWidths(minWidth, maxWidth, borderAndPadding)
   }
 
   func renderBoxComputePreferredLogicalWidths(
-    _ minWidth: LengthWrapper, _ maxWidth: LengthWrapper, _ borderAndPadding: LayoutUnit
+    _ minWidth: Length, _ maxWidth: Length, _ borderAndPadding: LayoutUnit
   ) {
     assert(isNativeImpl())
     if !style().logicalWidth().isFixed() && shouldComputeLogicalHeightFromAspectRatio() {
@@ -7201,8 +7201,8 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     let bordersPlusPadding = borderAndPaddingLogicalHeight()
     let marginBefore = styleToUse.marginBefore()
     let marginAfter = styleToUse.marginAfter()
-    let logicalTopLength = LengthWrapper(copyOf: styleToUse.logicalTop())
-    let logicalBottomLength = LengthWrapper(copyOf: styleToUse.logicalBottom())
+    var logicalTopLength = styleToUse.logicalTop()
+    var logicalBottomLength = styleToUse.logicalBottom()
 
     /*---------------------------------------------------------------------------*\
      * For the purposes of this section and the next, the term "static position"
@@ -7224,7 +7224,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     // see FIXME 1
     // Calculate the static distance if needed.
     computeBlockStaticDistance(
-      logicalTop: logicalTopLength, logicalBottom: logicalBottomLength, child: self,
+      logicalTop: &logicalTopLength, logicalBottom: &logicalBottomLength, child: self,
       containerBlock: containerBlock)
 
     // Calculate constraint equation values for 'height' case.
@@ -7303,10 +7303,10 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   private func computePositionedLogicalWidthUsing(
-    widthType: SizeType, logicalWidth: LengthWrapper, containerBlock: RenderBoxModelObjectWrapper,
+    widthType: SizeType, logicalWidth: Length, containerBlock: RenderBoxModelObjectWrapper,
     containerDirection: TextDirection, containerLogicalWidth: LayoutUnit,
-    bordersPlusPadding: LayoutUnit, logicalLeft: LengthWrapper, logicalRight: LengthWrapper,
-    marginLogicalLeft: LengthWrapper, marginLogicalRight: LengthWrapper,
+    bordersPlusPadding: LayoutUnit, logicalLeft: Length, logicalRight: Length,
+    marginLogicalLeft: Length, marginLogicalRight: Length,
     computedValues: inout LogicalExtentComputedValues
   ) {
     assert(isNativeImpl())
@@ -7319,16 +7319,16 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
         var maxLogicalWidth = LayoutUnit()
         computeIntrinsicLogicalWidths(
           minLogicalWidth: &minLogicalWidth, maxLogicalWidth: &maxLogicalWidth)
-        logicalWidth = LengthWrapper(value: minLogicalWidth, type: .Fixed)
+        logicalWidth = Length(value: minLogicalWidth, type: .Fixed)
       } else {
-        logicalWidth = LengthWrapper(value: Int32(0), type: .Fixed)
+        logicalWidth = Length(value: Int32(0), type: .Fixed)
       }
     } else if widthType == .MainOrPreferredSize && logicalWidth.isAuto()
       && shouldComputeLogicalWidthFromAspectRatio()
     {
-      logicalWidth = LengthWrapper(value: computeLogicalWidthFromAspectRatio(), type: .Fixed)
+      logicalWidth = Length(value: computeLogicalWidthFromAspectRatio(), type: .Fixed)
     } else if logicalWidth.isIntrinsic() {
-      logicalWidth = LengthWrapper(
+      logicalWidth = Length(
         value: computeIntrinsicLogicalWidthUsing(
           logicalWidthLength: logicalWidth, availableLogicalWidth: containerLogicalWidth,
           borderAndPadding: bordersPlusPadding) - bordersPlusPadding,
@@ -7603,10 +7603,10 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   private func computePositionedLogicalHeightUsing(
-    heightType: SizeType, logicalHeightLength: LengthWrapper,
+    heightType: SizeType, logicalHeightLength: Length,
     containerBlock: RenderBoxModelObjectWrapper, containerLogicalHeight: LayoutUnit,
-    bordersPlusPadding: LayoutUnit, logicalHeight: LayoutUnit, logicalTop: LengthWrapper,
-    logicalBottom: LengthWrapper, marginBefore: LengthWrapper, marginAfter: LengthWrapper,
+    bordersPlusPadding: LayoutUnit, logicalHeight: LayoutUnit, logicalTop: Length,
+    logicalBottom: Length, marginBefore: Length, marginAfter: Length,
     computedValues: inout LogicalExtentComputedValues
   ) {
     assert(isNativeImpl())
@@ -7615,9 +7615,9 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     var logicalHeightLength = logicalHeightLength
     if heightType == .MinSize && logicalHeightLength.isAuto() {
       if shouldComputeLogicalHeightFromAspectRatio() {
-        logicalHeightLength = LengthWrapper(value: logicalHeight, type: .Fixed)
+        logicalHeightLength = Length(value: logicalHeight, type: .Fixed)
       } else {
-        logicalHeightLength = LengthWrapper(value: Int32(0), type: .Fixed)
+        logicalHeightLength = Length(value: Int32(0), type: .Fixed)
       }
     }
 
@@ -7827,13 +7827,13 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
       containingBlock: containerBlock, fragment: nil, checkForPerpendicularWritingMode: false)
 
     // Variables to solve.
-    let marginBefore = LengthWrapper(copyOf: style().marginBefore())
-    let marginAfter = LengthWrapper(copyOf: style().marginAfter())
+    var marginBefore = style().marginBefore()
+    var marginAfter = style().marginAfter()
 
     let originalLogicalTop = style().logicalTop()
     let originalLogicalBottom = style().logicalBottom()
-    let logicalTop = LengthWrapper(copyOf: originalLogicalTop)
-    let logicalBottom = LengthWrapper(copyOf: originalLogicalBottom)
+    var logicalTop = originalLogicalTop
+    var logicalBottom = originalLogicalBottom
 
     /*-----------------------------------------------------------------------*\
      * 1. The used value of 'height' is determined as for inline replaced
@@ -7851,7 +7851,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     \*-----------------------------------------------------------------------*/
     // see FIXME 1
     computeBlockStaticDistance(
-      logicalTop: logicalTop, logicalBottom: logicalBottom, child: self,
+      logicalTop: &logicalTop, logicalBottom: &logicalBottom, child: self,
       containerBlock: containerBlock)
 
     /*-----------------------------------------------------------------------*\
@@ -7993,13 +7993,11 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     let isHorizontal = isHorizontalWritingMode()
     let originalLogicalLeft = style().logicalLeft()
     let originalLogicalRight = style().logicalRight()
-    var logicalLeft = LengthWrapper(copyOf: originalLogicalLeft)
-    var logicalRight = LengthWrapper(copyOf: originalLogicalRight)
+    var logicalLeft = originalLogicalLeft
+    var logicalRight = originalLogicalRight
 
-    let marginLogicalLeft = LengthWrapper(
-      copyOf: isHorizontal ? style().marginLeft() : style().marginTop())
-    let marginLogicalRight = LengthWrapper(
-      copyOf: isHorizontal ? style().marginRight() : style().marginBottom())
+    var marginLogicalLeft = isHorizontal ? style().marginLeft() : style().marginTop()
+    var marginLogicalRight = isHorizontal ? style().marginRight() : style().marginBottom()
     var marginLogicalLeftAlias = MarginLogicalLeftValue(
       isLeftToRightDirection: style().isLeftToRightDirection())
     var marginLogicalRightAlias = MarginLogicalRightValue(
@@ -8241,7 +8239,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   func computePreferredLogicalWidths(
-    minWidth: LengthWrapper, maxWidth: LengthWrapper, borderAndPadding: LayoutUnit
+    minWidth: Length, maxWidth: Length, borderAndPadding: LayoutUnit
   ) {
     assert(isNativeImpl())
     if !style().logicalWidth().isFixed() && shouldComputeLogicalHeightFromAspectRatio() {

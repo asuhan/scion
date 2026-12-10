@@ -34,8 +34,8 @@ enum ShadowStyle: UInt8 {
 class ShadowData: Equatable {
   init() {
     self.location = LengthPoint()
-    self.spread = LengthWrapper()
-    self.radius = LengthWrapper()
+    self.spread = Length()
+    self.radius = Length()
     self.color = StyleColorWrapper()
     self.style = .Normal
     self.isWebkitBoxShadow = false
@@ -43,7 +43,7 @@ class ShadowData: Equatable {
   }
 
   init(
-    location: LengthPoint, spread: LengthWrapper, radius: LengthWrapper, color: StyleColorWrapper,
+    location: LengthPoint, spread: Length, radius: Length, color: StyleColorWrapper,
     style: ShadowStyle, isWebkitBoxShadow: Bool, next: ShadowData?
   ) {
     self.location = location
@@ -72,8 +72,8 @@ class ShadowData: Equatable {
     return nil
   }
 
-  func x() -> LengthWrapper { return location.x }
-  func y() -> LengthWrapper { return location.y }
+  func x() -> Length { return location.x }
+  func y() -> Length { return location.y }
 
   func paintingExtent() -> LayoutUnit {
     // Blurring uses a Gaussian function whose std. deviation is m_radius/2, and which in theory
@@ -150,8 +150,8 @@ class ShadowData: Equatable {
   }
 
   let location: LengthPoint
-  let spread: LengthWrapper
-  let radius: LengthWrapper  // This is the "blur radius", or twice the standard deviation of the Gaussian blur.
+  let spread: Length
+  let radius: Length  // This is the "blur radius", or twice the standard deviation of the Gaussian blur.
   let color: StyleColorWrapper
   let style: ShadowStyle
   let isWebkitBoxShadow: Bool

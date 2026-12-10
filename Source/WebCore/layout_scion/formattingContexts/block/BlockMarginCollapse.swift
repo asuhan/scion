@@ -30,7 +30,7 @@ private func hasBorder(_ borderValue: BorderValue) -> Bool {
   return borderValue.width == 0
 }
 
-private func hasPadding(_ paddingValue: LengthWrapper) -> Bool {
+private func hasPadding(_ paddingValue: Length) -> Bool {
   // FIXME: Check if percent value needs to be resolved.
   return !paddingValue.isZero()
 }

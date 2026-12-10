@@ -54,12 +54,12 @@ final class SVGSVGElementWrapper: SVGGraphicsElementWrapper, SVGFitToViewBox {
     return wk_interop.SVGSVGElement_hasIntrinsicHeight(p)
   }
 
-  func intrinsicWidth() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.SVGSVGElement_intrinsicWidth(p), owner: true)
+  func intrinsicWidth() -> Length {
+    return Length(adopting: wk_interop.SVGSVGElement_intrinsicWidth(p))
   }
 
-  func intrinsicHeight() -> LengthWrapper {
-    return LengthWrapper(p: wk_interop.SVGSVGElement_intrinsicHeight(p), owner: true)
+  func intrinsicHeight() -> Length {
+    return Length(adopting: wk_interop.SVGSVGElement_intrinsicHeight(p))
   }
 
   func viewBoxToViewTransform(_ viewWidth: Float32, _ viewHeight: Float32) -> AffineTransform {

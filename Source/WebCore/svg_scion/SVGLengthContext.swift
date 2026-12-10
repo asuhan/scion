@@ -34,7 +34,7 @@ class SVGLengthContext {
     fatalError("Not implemented")
   }
 
-  func valueForLength(_ length: LengthWrapper, _ lengthMode: SVGLengthMode) -> Float32 {
+  func valueForLength(_ length: Length, _ lengthMode: SVGLengthMode) -> Float32 {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }

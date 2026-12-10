@@ -191,7 +191,7 @@ final class FixedTableLayout: TableLayout {
 
     // iterate over all <col> elements
     var nEffCols = table.numEffCols()
-    width = [LengthWrapper](repeating: LengthWrapper(type: .Auto), count: Int(nEffCols))
+    width = [Length](repeating: Length(type: .Auto), count: Int(nEffCols))
 
     var currentEffectiveColumn: UInt32 = 0
     var col = table.firstColumn()
@@ -212,7 +212,7 @@ final class FixedTableLayout: TableLayout {
       if colStyleLogicalWidth.isFixed() && colStyleLogicalWidth.value() > 0 {
         effectiveColWidth = colStyleLogicalWidth.value()
       } else if colStyleLogicalWidth.isCalculated() {
-        colStyleLogicalWidth = LengthWrapper()
+        colStyleLogicalWidth = Length()
       }
 
       var span = col!.span
@@ -221,20 +221,20 @@ final class FixedTableLayout: TableLayout {
         if currentEffectiveColumn >= nEffCols {
           table.appendColumn(span: span)
           nEffCols += 1
-          width.append(LengthWrapper())
+          width.append(Length())
           spanInCurrentEffectiveColumn = span
         } else {
           if span < table.spanOfEffCol(effCol: currentEffectiveColumn) {
             table.splitColumn(position: currentEffectiveColumn, firstSpan: span)
             nEffCols += 1
-            width.append(LengthWrapper())
+            width.append(Length())
           }
           spanInCurrentEffectiveColumn = table.spanOfEffCol(effCol: currentEffectiveColumn)
         }
         if (colStyleLogicalWidth.isFixed() || colStyleLogicalWidth.isPercent())
           && colStyleLogicalWidth.isPositive()
         {
-          width[Int(currentEffectiveColumn)] = LengthWrapper(copyOf: colStyleLogicalWidth)
+          width[Int(currentEffectiveColumn)] = colStyleLogicalWidth
           width[Int(currentEffectiveColumn)] *= Float32(spanInCurrentEffectiveColumn)
           usedWidth += effectiveColWidth * Float32(spanInCurrentEffectiveColumn)
         }
@@ -267,7 +267,7 @@ final class FixedTableLayout: TableLayout {
         ).float()
         logicalWidth.setValue(type: .Fixed, value: fixedBorderBoxLogicalWidth)
       } else if logicalWidth.isCalculated() {
-        logicalWidth = LengthWrapper()
+        logicalWidth = Length()
       }
 
       var usedSpan: UInt32 = 0
@@ -275,7 +275,7 @@ final class FixedTableLayout: TableLayout {
         let eSpan = table.spanOfEffCol(effCol: UInt32(currentColumn))
         // Only set if no col element has already set it.
         if width[currentColumn].isAuto() && !logicalWidth.isAuto() {
-          width[currentColumn] = LengthWrapper(copyOf: logicalWidth)
+          width[currentColumn] = logicalWidth
           width[currentColumn] *= Float32(eSpan) / Float32(span)
           usedWidth += fixedBorderBoxLogicalWidth * Float32(eSpan) / Float32(span)
         }
@@ -295,5 +295,5 @@ final class FixedTableLayout: TableLayout {
     return usedWidth
   }
 
-  private var width: [LengthWrapper] = []
+  private var width: [Length] = []
 }

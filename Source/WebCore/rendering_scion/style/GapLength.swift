@@ -33,14 +33,14 @@
 struct GapLength {
   init() {
     self.isNormal = true
-    self.length = LengthWrapper()
+    self.length = Length()
   }
 
-  init(length: LengthWrapper) {
+  init(length: Length) {
     self.isNormal = false
     self.length = length
   }
 
   let isNormal: Bool
-  let length: LengthWrapper
+  let length: Length
 }

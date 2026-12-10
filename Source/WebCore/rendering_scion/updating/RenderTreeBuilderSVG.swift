@@ -165,9 +165,9 @@ extension RenderTreeBuilder {
         parentStyle: parent.style(), display: RenderStyleWrapper.initialDisplay())
       viewportContainerStyle.setUsedZIndex(index: 0)  // Enforce a stacking context.
       viewportContainerStyle.setTransformOriginX(
-        length: LengthWrapper(value: Int32(0), type: .Fixed))
+        length: Length(value: Int32(0), type: .Fixed))
       viewportContainerStyle.setTransformOriginY(
-        length: LengthWrapper(value: Int32(0), type: .Fixed))
+        length: Length(value: Int32(0), type: .Fixed))
 
       let viewportContainer = CreateRenderer.RenderSVGViewportContainer(
         parent: parent, style: viewportContainerStyle)

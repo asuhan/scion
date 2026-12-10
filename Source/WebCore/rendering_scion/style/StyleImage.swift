@@ -75,8 +75,8 @@ class StyleImage: Equatable {
   func usesImageContainerSize() -> Bool { fatalError("Not reached") }
 
   func computeIntrinsicDimensions(
-    renderer: RenderElementWrapper?, intrinsicWidth: inout LengthWrapper,
-    intrinsicHeight: inout LengthWrapper, intrinsicRatio: inout FloatSize
+    renderer: RenderElementWrapper?, intrinsicWidth: inout Length,
+    intrinsicHeight: inout Length, intrinsicRatio: inout FloatSize
   ) {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

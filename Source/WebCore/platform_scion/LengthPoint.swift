@@ -25,16 +25,16 @@
 
 struct LengthPoint: Equatable {
   init() {
-    self.init(x: LengthWrapper(), y: LengthWrapper())
+    self.init(x: Length(), y: Length())
   }
 
-  init(x: LengthWrapper, y: LengthWrapper) {
+  init(x: Length, y: Length) {
     self.x = x
     self.y = y
   }
 
-  let x: LengthWrapper
-  let y: LengthWrapper
+  let x: Length
+  let y: Length
 
   func isZero() -> Bool { return x.isZero() && y.isZero() }
 }

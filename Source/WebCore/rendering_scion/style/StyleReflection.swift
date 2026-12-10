@@ -30,7 +30,7 @@ class StyleReflection {
     fatalError("Not implemented")
   }
 
-  func offset() -> LengthWrapper {
+  func offset() -> Length {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }

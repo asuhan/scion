@@ -534,7 +534,7 @@ class FormattingGeometry {
         geometryProperty: style.marginRight(), containingBlockWidth: containingBlockWidth))
   }
 
-  func computedValue(geometryProperty: LengthWrapper, containingBlockWidth: LayoutUnit)
+  func computedValue(geometryProperty: Length, containingBlockWidth: LayoutUnit)
     -> LayoutUnit?
   {
     //  In general, the computed value resolves the specified value as far as possible without laying out the content.
@@ -545,7 +545,7 @@ class FormattingGeometry {
     return nil
   }
 
-  static func fixedValue(geometryProperty: LengthWrapper) -> LayoutUnit? {
+  static func fixedValue(geometryProperty: Length) -> LayoutUnit? {
     if !geometryProperty.isFixed() {
       return nil
     }
@@ -1593,7 +1593,7 @@ class FormattingGeometry {
     return nil
   }
 
-  static func nonAnonymousContainingBlockLogicalHeight(layoutBox: BoxWrapper) -> LengthWrapper {
+  static func nonAnonymousContainingBlockLogicalHeight(layoutBox: BoxWrapper) -> Length {
     // When the block level box is a direct child of an inline level box (<span><div></div></span>) and we wrap it into a continuation,
     // the containing block (anonymous wrapper) is not the box we need to check for fixed height.
     for containingBlock in containingBlockChain(layoutBox: layoutBox) {

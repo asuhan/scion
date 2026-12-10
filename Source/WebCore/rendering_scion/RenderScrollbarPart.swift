@@ -24,7 +24,7 @@
  */
 
 private func calcScrollbarThicknessUsing(
-  _ sizeType: RenderBoxWrapper.SizeType, _ length: LengthWrapper
+  _ sizeType: RenderBoxWrapper.SizeType, _ length: Length
 ) -> Int32 {
   // TODO(asuhan): implement this
   fatalError("Not implemented")

@@ -47,7 +47,7 @@ private func getSpace(areaSize: LayoutUnit, tileSize: LayoutUnit) -> LayoutUnit?
 }
 
 private func resolveEdgeRelativeLength(
-  length: LengthWrapper, edge: Edge, availableSpace: LayoutUnit, areaSize: LayoutSizeWrapper,
+  length: Length, edge: Edge, availableSpace: LayoutUnit, areaSize: LayoutSizeWrapper,
   tileSize: LayoutSizeWrapper
 ) -> LayoutUnit {
   let result = minimumValueForLength(length: length, maximumValue: availableSpace)
@@ -1116,7 +1116,7 @@ class BackgroundPainter {
       if let space = getSpace(areaSize: positioningAreaSize.width(), tileSize: tileSize.width()) {
         let actualWidth = tileSize.width() + space
         computedXPosition = minimumValueForLength(
-          length: LengthWrapper(), maximumValue: availableWidth)
+          length: Length(), maximumValue: availableWidth)
         spaceSize.setWidth(width: space)
         spaceSize.setHeight(height: Int32(0))
         phase.setWidth(
@@ -1148,7 +1148,7 @@ class BackgroundPainter {
       if let space = getSpace(areaSize: positioningAreaSize.height(), tileSize: tileSize.height()) {
         let actualHeight = tileSize.height() + space
         computedYPosition = minimumValueForLength(
-          length: LengthWrapper(), maximumValue: availableHeight)
+          length: Length(), maximumValue: availableHeight)
         spaceSize.setHeight(height: space)
         phase.setHeight(
           height: actualHeight.bool()

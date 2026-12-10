@@ -1451,8 +1451,8 @@ class RenderBoxModelObjectWrapper: RenderLayerModelObjectWrapper {
         width: positioningAreaSize.width(), height: positioningAreaSize.height())
     }
 
-    var intrinsicWidth = LengthWrapper()
-    var intrinsicHeight = LengthWrapper()
+    var intrinsicWidth = Length()
+    var intrinsicHeight = Length()
     var intrinsicRatio = FloatSize()
     image.computeIntrinsicDimensions(
       renderer: self, intrinsicWidth: &intrinsicWidth, intrinsicHeight: &intrinsicHeight,
@@ -1500,7 +1500,7 @@ class RenderBoxModelObjectWrapper: RenderLayerModelObjectWrapper {
     return positioningAreaSize
   }
 
-  func containingBlockForAutoHeightDetection(logicalHeight: LengthWrapper) -> RenderBlockWrapper? {
+  func containingBlockForAutoHeightDetection(logicalHeight: Length) -> RenderBlockWrapper? {
     assert(isNativeImpl())
     // For percentage heights: The percentage is calculated with respect to the
     // height of the generated box's containing block. If the height of the
@@ -1610,7 +1610,7 @@ class RenderBoxModelObjectWrapper: RenderLayerModelObjectWrapper {
 
   fileprivate static var continuationChainNodeMap = ContinuationChainNodeMap()
 
-  func resolveLengthPercentageUsingContainerLogicalWidth(_ value: LengthWrapper) -> LayoutUnit {
+  func resolveLengthPercentageUsingContainerLogicalWidth(_ value: Length) -> LayoutUnit {
     assert(isNativeImpl())
     var containerWidth = LayoutUnit()
     if value.isPercentOrCalculated() {

@@ -18,15 +18,15 @@
 */
 
 struct LengthSize {
-  let width: LengthWrapper
-  let height: LengthWrapper
+  let width: Length
+  let height: Length
 
-  init(width: LengthWrapper, height: LengthWrapper) {
+  init(width: Length, height: Length) {
     self.width = width
     self.height = height
   }
 
-  init() { self.init(width: LengthWrapper(), height: LengthWrapper()) }
+  init() { self.init(width: Length(), height: Length()) }
 
   func isEmpty() -> Bool { return width.isZero() || height.isZero() }
 }

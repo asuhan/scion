@@ -81,7 +81,7 @@ class StyleRareInheritedData {
     return c
   }
 
-  var indent = LengthWrapper()
+  var indent = Length()
   var nbspMode: NBSPMode = .Normal
   var lineBreak: LineBreak = .Auto
   var lineSnap: LineSnap = .None

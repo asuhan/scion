@@ -164,13 +164,13 @@ final class RenderMenuListWrapper: RenderFlexibleBoxWrapper {
     innerStyle.setFlexGrow(1)
     innerStyle.setFlexShrink(1)
     // min-width: 0; is needed for correct shrinking.
-    innerStyle.setLogicalMinWidth(LengthWrapper(value: Int32(0), type: .Fixed))
+    innerStyle.setLogicalMinWidth(Length(value: Int32(0), type: .Fixed))
     // Use margin:auto instead of align-items:center to get safe centering, i.e.
     // when the content overflows, treat it the same as align-items: flex-start.
     // But we only do that for the cases where html.css would otherwise use center.
     if style().alignItems().position == .Center {
-      innerStyle.setMarginBefore(LengthWrapper())
-      innerStyle.setMarginAfter(LengthWrapper())
+      innerStyle.setMarginBefore(Length())
+      innerStyle.setMarginAfter(Length())
 
       innerStyle.setAlignSelfPosition(.FlexStart)
     }

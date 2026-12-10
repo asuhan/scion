@@ -277,7 +277,7 @@ private struct InlineMinMaxIterator {
   private var initial: Bool
 }
 
-private func borderPaddingAndMarginWidth(childValue: LayoutUnit, cssUnit: LengthWrapper)
+private func borderPaddingAndMarginWidth(childValue: LayoutUnit, cssUnit: Length)
   -> LayoutUnit
 {
   if cssUnit.isFixed() {

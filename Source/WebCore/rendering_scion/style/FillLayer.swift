@@ -49,9 +49,9 @@ class FillLayerWrapper {
   // TODO(asuhan): remove this, it's not needed in Swift
   func protectedImage() -> StyleImage? { return image() }
 
-  var xPosition: LengthWrapper { return LengthWrapper(p: wk_interop.FillLayer_xPosition(p)) }
+  var xPosition: Length { return Length(p: wk_interop.FillLayer_xPosition(p)) }
 
-  var yPosition: LengthWrapper { return LengthWrapper(p: wk_interop.FillLayer_yPosition(p)) }
+  var yPosition: Length { return Length(p: wk_interop.FillLayer_yPosition(p)) }
 
   var backgroundXOrigin: Edge { return Edge(rawValue: wk_interop.FillLayer_backgroundXOrigin(p))! }
 
@@ -74,7 +74,7 @@ class FillLayerWrapper {
 
   var sizeLength: LengthSize {
     let raw = wk_interop.FillLayer_sizeLength(p)
-    return LengthSize(width: LengthWrapper(p: raw.width), height: LengthWrapper(p: raw.height))
+    return LengthSize(width: Length(p: raw.width), height: Length(p: raw.height))
   }
 
   var sizeType: FillSizeType { return FillSizeType(rawValue: wk_interop.FillLayer_sizeType(p))! }

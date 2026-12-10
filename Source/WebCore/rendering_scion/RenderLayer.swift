@@ -6230,11 +6230,11 @@ class RenderLayerWrapper {
     case .Below:
       operations = [
         TranslateTransformOperation.create(
-          tx: LengthWrapper(value: Int32(0), type: .Fixed),
-          ty: LengthWrapper(value: 100.0, type: .Percent),
+          tx: Length(value: Int32(0), type: .Fixed),
+          ty: Length(value: 100.0, type: .Percent),
           type: .Translate),
         TranslateTransformOperation.create(
-          tx: LengthWrapper(value: Int32(0), type: .Fixed),
+          tx: Length(value: Int32(0), type: .Fixed),
           ty: renderer().style().boxReflect()!.offset(),
           type: .Translate),
         ScaleTransformOperation.create(sx: 1.0, sy: -1.0, type: .Scale),
@@ -6243,35 +6243,35 @@ class RenderLayerWrapper {
       operations = [
         ScaleTransformOperation.create(sx: 1.0, sy: -1.0, type: .Scale),
         TranslateTransformOperation.create(
-          tx: LengthWrapper(value: Int32(0), type: .Fixed),
-          ty: LengthWrapper(value: 100.0, type: .Percent),
+          tx: Length(value: Int32(0), type: .Fixed),
+          ty: Length(value: 100.0, type: .Percent),
           type: .Translate),
         TranslateTransformOperation.create(
-          tx: LengthWrapper(value: Int32(0), type: .Fixed),
+          tx: Length(value: Int32(0), type: .Fixed),
           ty: renderer().style().boxReflect()!.offset(),
           type: .Translate),
       ]
     case .Right:
       operations = [
         TranslateTransformOperation.create(
-          tx: LengthWrapper(value: 100.0, type: .Percent),
-          ty: LengthWrapper(value: Int32(0), type: .Fixed),
+          tx: Length(value: 100.0, type: .Percent),
+          ty: Length(value: Int32(0), type: .Fixed),
           type: .Translate),
         TranslateTransformOperation.create(
           tx: renderer().style().boxReflect()!.offset(),
-          ty: LengthWrapper(value: Int32(0), type: .Fixed), type: .Translate),
+          ty: Length(value: Int32(0), type: .Fixed), type: .Translate),
         ScaleTransformOperation.create(sx: -1.0, sy: 1.0, type: .Scale),
       ]
     case .Left:
       operations = [
         ScaleTransformOperation.create(sx: -1.0, sy: 1.0, type: .Scale),
         TranslateTransformOperation.create(
-          tx: LengthWrapper(value: 100.0, type: .Percent),
-          ty: LengthWrapper(value: Int32(0), type: .Fixed),
+          tx: Length(value: 100.0, type: .Percent),
+          ty: Length(value: Int32(0), type: .Fixed),
           type: .Translate),
         TranslateTransformOperation.create(
           tx: renderer().style().boxReflect()!.offset(),
-          ty: LengthWrapper(value: Int32(0), type: .Fixed), type: .Translate),
+          ty: Length(value: Int32(0), type: .Fixed), type: .Translate),
       ]
     }
     newStyle.setTransform(operations: TransformOperations(operations: operations))

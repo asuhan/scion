@@ -135,7 +135,7 @@ func use(_ x: borrowing ScopedFlexBasisAsFlexItemMainSize) {}
 
 // This is a RAII class that is used to temporarily set the flex basis as the child size in the main axis.
 struct ScopedFlexBasisAsFlexItemMainSize: ~Copyable {
-  init(flexItem: RenderBoxWrapper, flexBasis: LengthWrapper, mainAxisIsInlineAxis: Bool) {
+  init(flexItem: RenderBoxWrapper, flexBasis: Length, mainAxisIsInlineAxis: Bool) {
     self.flexItem = flexItem
     self.mainAxisIsInlineAxis = mainAxisIsInlineAxis
     if self.mainAxisIsInlineAxis {
@@ -988,7 +988,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
     return style().flexWrap() != .NoWrap
   }
 
-  private func flexBasisForFlexItem(flexItem: RenderBoxWrapper) -> LengthWrapper {
+  private func flexBasisForFlexItem(flexItem: RenderBoxWrapper) -> Length {
     var flexLength = flexItem.style().flexBasis()
     if flexLength.isAuto() {
       flexLength = mainSizeLengthForFlexItem(sizeType: .MainOrPreferredSize, flexItem: flexItem)
@@ -998,7 +998,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
 
   private func mainSizeLengthForFlexItem(
     sizeType: RenderBoxWrapper.SizeType, flexItem: RenderBoxWrapper
-  ) -> LengthWrapper {
+  ) -> Length {
     switch sizeType {
     case .MinSize:
       return isHorizontalFlow() ? flexItem.style().minWidth() : flexItem.style().minHeight()
@@ -1011,7 +1011,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
 
   private func crossSizeLengthForFlexItem(
     sizeType: RenderBoxWrapper.SizeType, flexItem: RenderBoxWrapper
-  ) -> LengthWrapper {
+  ) -> Length {
     switch sizeType {
     case .MinSize:
       return isHorizontalFlow() ? flexItem.style().minHeight() : flexItem.style().minWidth()
@@ -1115,7 +1115,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
   }
 
   private func computeMainAxisExtentForFlexItem(
-    flexItem: RenderBoxWrapper, sizeType: RenderBoxWrapper.SizeType, size: LengthWrapper
+    flexItem: RenderBoxWrapper, sizeType: RenderBoxWrapper.SizeType, size: Length
   ) -> LayoutUnit? {
     // If we have a horizontal flow, that means the main size is the width.
     // That's the logical width for horizontal writing modes, and the logical
@@ -1458,7 +1458,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
   // FIXME: computeMainSizeFromAspectRatioUsing may need to return an std::optional<LayoutUnit> in the future
   // rather than returning indefinite sizes as 0/-1.
   private func computeMainSizeFromAspectRatioUsing(
-    flexItem: RenderBoxWrapper, crossSizeLength: LengthWrapper
+    flexItem: RenderBoxWrapper, crossSizeLength: Length
   ) -> LayoutUnit {
     assert(flexItemHasAspectRatio(flexItem: flexItem))
 
@@ -1553,7 +1553,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
     let flexBasis = flexBasisForFlexItem(flexItem: flexItem)
     let scoped = ScopedFlexBasisAsFlexItemMainSize(
       flexItem: flexItem,
-      flexBasis: flexBasis.isContent() ? LengthWrapper(type: .MaxContent) : flexBasis,
+      flexBasis: flexBasis.isContent() ? Length(type: .MaxContent) : flexBasis,
       mainAxisIsInlineAxis: mainAxisIsFlexItemInlineAxis(flexItem: flexItem))
     use(scoped)
     // FIXME: While we are supposed to ignore min/max here, clients of maybeCacheFlexItemMainIntrinsicSize may expect min/max constrained size.
@@ -1702,7 +1702,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
   }
 
   private func canComputePercentageFlexBasis(
-    flexItem: RenderBoxWrapper, flexBasis: LengthWrapper,
+    flexItem: RenderBoxWrapper, flexBasis: Length,
     updateDescendants: UpdatePercentageHeightDescendants
   ) -> Bool {
     if !isColumnFlow() || hasDefiniteHeight == .Definite {
@@ -1722,7 +1722,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
     return definite
   }
 
-  private func flexItemMainSizeIsDefinite(flexItem: RenderBoxWrapper, flexBasis: LengthWrapper)
+  private func flexItemMainSizeIsDefinite(flexItem: RenderBoxWrapper, flexBasis: Length)
     -> Bool
   {
     if flexBasis.isAuto() || flexBasis.isContent() {
@@ -1740,7 +1740,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
     return true
   }
 
-  private func flexItemCrossSizeIsDefinite(flexItem: RenderBoxWrapper, length: LengthWrapper)
+  private func flexItemCrossSizeIsDefinite(flexItem: RenderBoxWrapper, length: Length)
     -> Bool
   {
     if length.isAuto() {
@@ -1876,7 +1876,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
     // If the flex container has a definite main size the flex item post-flexing main size is also treated
     // as definite. We make up a percentage to check whether we have a definite size.
     if !canComputePercentageFlexBasis(
-      flexItem: flexItem, flexBasis: LengthWrapper(value: Int32(0), type: .Percent),
+      flexItem: flexItem, flexBasis: Length(value: Int32(0), type: .Percent),
       updateDescendants: .Yes)
     {
       return nil
@@ -2360,7 +2360,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
     return ascent! + flowAwareMarginBeforeForFlexItem(flexItem: flexItem)
   }
 
-  private func computeFlexItemMarginValue(margin: LengthWrapper) -> LayoutUnit {
+  private func computeFlexItemMarginValue(margin: Length) -> LayoutUnit {
     // When resolving the margins, we use the content size for resolving percent and calc (for percents in calc expressions) margins.
     // Fortunately, percent margins are always computed with respect to the block's width, even for margin-top and margin-bottom.
     let availableSize = contentLogicalWidth()
@@ -2435,7 +2435,7 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
       } else {
         contentSize =
           computeMainAxisExtentForFlexItem(
-            flexItem: flexItem, sizeType: .MinSize, size: LengthWrapper(type: .MinContent))
+            flexItem: flexItem, sizeType: .MinSize, size: Length(type: .MinContent))
           ?? LayoutUnit(value: UInt64(0))
       }
 

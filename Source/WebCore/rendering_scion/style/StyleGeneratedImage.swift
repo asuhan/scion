@@ -54,15 +54,15 @@ class StyleGeneratedImage: StyleImage {
   }
 
   override final func computeIntrinsicDimensions(
-    renderer: RenderElementWrapper?, intrinsicWidth: inout LengthWrapper,
-    intrinsicHeight: inout LengthWrapper, intrinsicRatio: inout FloatSize
+    renderer: RenderElementWrapper?, intrinsicWidth: inout Length,
+    intrinsicHeight: inout Length, intrinsicRatio: inout FloatSize
   ) {
     // At a zoom level of 1 the image is guaranteed to have a device pixel size.
     let size = floorSizeToDevicePixels(
       LayoutSizeWrapper(size: imageSize(renderer, 1)), renderer?.document().deviceScaleFactor() ?? 1
     )
-    intrinsicWidth = LengthWrapper(value: size.width, type: .Fixed)
-    intrinsicHeight = LengthWrapper(value: size.height, type: .Fixed)
+    intrinsicWidth = Length(value: size.width, type: .Fixed)
+    intrinsicHeight = Length(value: size.height, type: .Fixed)
     intrinsicRatio = size
   }
 

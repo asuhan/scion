@@ -410,17 +410,17 @@ class BorderPainter {
           ? 0 : intValueForLength(length: radius.height, maximumValue: paintRect.height())
         if widthValue == 0 && heightValue == 0 {
           return LengthSize(
-            width: LengthWrapper(value: Int32(0), type: .Fixed),
-            height: LengthWrapper(value: Int32(0), type: .Fixed))
+            width: Length(value: Int32(0), type: .Fixed),
+            height: Length(value: Int32(0), type: .Fixed))
         }
         if widthValue == 0 {
           return LengthSize(
-            width: LengthWrapper(value: Int32(0), type: .Fixed),
-            height: LengthWrapper(value: (heightValue + offset).int(), type: .Fixed))
+            width: Length(value: Int32(0), type: .Fixed),
+            height: Length(value: (heightValue + offset).int(), type: .Fixed))
         }
         return LengthSize(
-          width: LengthWrapper(value: (widthValue + offset).int(), type: .Fixed),
-          height: LengthWrapper(value: (heightValue + offset).int(), type: .Fixed))
+          width: Length(value: (widthValue + offset).int(), type: .Fixed),
+          height: Length(value: (heightValue + offset).int(), type: .Fixed))
       }
 
       let borderRadii: BorderData.Radii? =

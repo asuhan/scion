@@ -21,12 +21,12 @@
     Boston, MA 02110-1301, USA.
 */
 
-func intValueForLength(length: LengthWrapper, maximumValue: LayoutUnit) -> Int32 {
+func intValueForLength(length: Length, maximumValue: LayoutUnit) -> Int32 {
   return valueForLength(length: length, maximumValue: maximumValue).int()
 }
 
 // FIXME: when subpixel layout is supported this copy of floatValueForLength() can be removed. See bug 71143.
-func floatValueForLength(length: LengthWrapper, maximumValue: LayoutUnit) -> Float32 {
+func floatValueForLength(length: Length, maximumValue: LayoutUnit) -> Float32 {
   switch length.type() {
   case .Fixed:
     return length.value()
@@ -42,7 +42,7 @@ func floatValueForLength(length: LengthWrapper, maximumValue: LayoutUnit) -> Flo
   }
 }
 
-func floatValueForLength(_ length: LengthWrapper, _ maximumValue: Float32) -> Float32 {
+func floatValueForLength(_ length: Length, _ maximumValue: Float32) -> Float32 {
   switch length.type() {
   case .Fixed:
     return length.value()
@@ -72,7 +72,7 @@ func floatSizeForLengthSize(_ lengthSize: LengthSize, _ boxSize: FloatSize) -> F
     height: floatValueForLength(lengthSize.height, boxSize.height))
 }
 
-func valueForLength(length: LengthWrapper, maximumValue: LayoutUnit) -> LayoutUnit {
+func valueForLength(length: Length, maximumValue: LayoutUnit) -> LayoutUnit {
   switch length.type() {
   case .Fixed, .Percent, .Calculated:
     return minimumValueForLength(length: length, maximumValue: maximumValue)
@@ -85,11 +85,11 @@ func valueForLength(length: LengthWrapper, maximumValue: LayoutUnit) -> LayoutUn
   }
 }
 
-func valueForLength(length: LengthWrapper, maximumValue: Float32) -> LayoutUnit {
+func valueForLength(length: Length, maximumValue: Float32) -> LayoutUnit {
   return valueForLength(length: length, maximumValue: LayoutUnit(value: maximumValue))
 }
 
-internal func minimumValueForLength(length: LengthWrapper, maximumValue: LayoutUnit) -> LayoutUnit {
+internal func minimumValueForLength(length: Length, maximumValue: LayoutUnit) -> LayoutUnit {
   switch length.type() {
   case .Fixed:
     return LayoutUnit(value: length.value())
@@ -105,6 +105,6 @@ internal func minimumValueForLength(length: LengthWrapper, maximumValue: LayoutU
   }
 }
 
-func minimumValueForLength(length: LengthWrapper, maximumValue: InlineLayoutUnit) -> LayoutUnit {
+func minimumValueForLength(length: Length, maximumValue: InlineLayoutUnit) -> LayoutUnit {
   return minimumValueForLength(length: length, maximumValue: LayoutUnit(value: maximumValue))
 }

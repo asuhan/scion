@@ -25,7 +25,7 @@
 
 import wk_interop
 
-func usedValueOrZero(length: LengthWrapper, availableWidth: LayoutUnit?) -> LayoutUnit {
+func usedValueOrZero(length: Length, availableWidth: LayoutUnit?) -> LayoutUnit {
   if length.isFixed() {
     return LayoutUnit(value: length.value())
   }

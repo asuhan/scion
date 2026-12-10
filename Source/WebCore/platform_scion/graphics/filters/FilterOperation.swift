@@ -92,7 +92,7 @@ class BasicComponentTransferFilterOperationWrapper: FilterOperationWrapper {
 }
 
 class BlurFilterOperationWrapper: FilterOperationWrapper {
-  func stdDeviation() -> LengthWrapper {
+  func stdDeviation() -> Length {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }

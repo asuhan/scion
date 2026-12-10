@@ -367,8 +367,8 @@ final class RenderListMarkerWrapper: RenderBoxWrapper {
       }
     }
 
-    mutableStyle().setMarginStart(LengthWrapper(value: marginStart, type: .Fixed))
-    mutableStyle().setMarginEnd(LengthWrapper(value: marginEnd, type: .Fixed))
+    mutableStyle().setMarginStart(Length(value: marginStart, type: .Fixed))
+    mutableStyle().setMarginEnd(Length(value: marginEnd, type: .Fixed))
   }
 
   private func updateContent() {
