@@ -115,6 +115,55 @@ extern "C" WEBCORE_EXPORT float Length_nonNanCalculatedValue(const void* p, floa
     return static_cast<const WebCore::Length*>(p)->nonNanCalculatedValue(maxValue);
 }
 
+struct LengthRaw {
+    int32_t int_value;
+    float float_value;
+    const void* calculation_value;
+    uint8_t type;
+    bool has_quirk;
+    bool is_float;
+    bool is_empty_value;
+};
+
+// The calculation value is not reffed: the Swift CalculationValue refs it.
+extern "C" WEBCORE_EXPORT LengthRaw Length_raw(const void* p)
+{
+    auto& length = *static_cast<const WebCore::Length*>(p);
+    LengthRaw raw { };
+    raw.type = static_cast<uint8_t>(length.type());
+    raw.has_quirk = length.hasQuirk();
+    raw.is_empty_value = length.isEmptyValue();
+    switch (length.type()) {
+    case WebCore::LengthType::Auto:
+    case WebCore::LengthType::Normal:
+    case WebCore::LengthType::Content:
+    case WebCore::LengthType::Undefined:
+        break;
+    case WebCore::LengthType::Calculated:
+        raw.calculation_value = &length.calculationValue();
+        break;
+    default:
+        raw.is_float = length.isFloat();
+        if (raw.is_float)
+            raw.float_value = length.value();
+        else
+            raw.int_value = length.intValue();
+        break;
+    }
+    return raw;
+}
+
+extern "C" WEBCORE_EXPORT const void* Length_new_from_raw(LengthRaw raw)
+{
+    auto type = static_cast<WebCore::LengthType>(raw.type);
+    if (raw.is_empty_value)
+        return new WebCore::Length(WebCore::Length::MarkableTraits::emptyValue());
+    if (type == WebCore::LengthType::Calculated)
+        return new WebCore::Length(Ref { *static_cast<WebCore::CalculationValue*>(const_cast<void*>(raw.calculation_value)) });
+    auto* length = raw.is_float ? new WebCore::Length(raw.float_value, type, raw.has_quirk) : new WebCore::Length(raw.int_value, type, raw.has_quirk);
+    return length;
+}
+
 extern "C" WEBCORE_EXPORT bool Length_isLegacyIntrinsic(const void* p)
 {
     return static_cast<const WebCore::Length*>(p)->isLegacyIntrinsic();

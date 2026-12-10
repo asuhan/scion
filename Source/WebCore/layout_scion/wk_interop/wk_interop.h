@@ -777,6 +777,18 @@ const void* Length_new_float64(double value, uint8_t type, bool has_quirk);
 const void* Length_copy(const void*);
 void Length_destroy(const void*);
 
+struct LengthRaw {
+    int32_t int_value;
+    float float_value;
+    const void* calculation_value;
+    uint8_t type;
+    bool has_quirk;
+    bool is_float;
+    bool is_empty_value;
+};
+struct LengthRaw Length_raw(const void*);
+const void* Length_new_from_raw(struct LengthRaw);
+
 void CalculationValue_ref(const void*);
 void CalculationValue_deref(const void*);
 double CalculationValue_evaluate(const void*, double percent_resolution_length);

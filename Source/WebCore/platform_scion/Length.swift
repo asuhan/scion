@@ -45,6 +45,30 @@ struct Length {
     self.m_type = .Calculated
   }
 
+  init(raw: LengthRaw) {
+    self.m_intValue = raw.int_value
+    self.m_floatValue = raw.float_value
+    if let calculationValue = raw.calculation_value {
+      self.m_calculationValue = CalculationValue(p: calculationValue)
+    }
+    self.m_type = LengthType(rawValue: raw.type)!
+    self.m_hasQuirk = raw.has_quirk
+    self.m_isFloat = raw.is_float
+    self.m_isEmptyValue = raw.is_empty_value
+  }
+
+  // A copy of the C++ Length at |p|.
+  init(p: UnsafeRawPointer) {
+    self.init(raw: wk_interop.Length_raw(p))
+  }
+
+  func raw() -> LengthRaw {
+    return LengthRaw(
+      int_value: m_intValue, float_value: m_floatValue, calculation_value: m_calculationValue?.p,
+      type: m_type.rawValue, has_quirk: m_hasQuirk, is_float: m_isFloat,
+      is_empty_value: m_isEmptyValue)
+  }
+
   func calculationValue() -> CalculationValue {
     assert(m_type == .Calculated)
     return m_calculationValue!
