@@ -223,3 +223,234 @@ class LengthWrapper: Equatable {
   var p: UnsafeRawPointer
   private let owner: Bool
 }
+
+extension Length {
+  func isEmptyValue() -> Bool {
+    return m_isEmptyValue
+  }
+
+  static func createEmptyValue() -> Length {
+    var result = Length(type: .Undefined)
+    result.m_isEmptyValue = true
+    return result
+  }
+
+  init(type: LengthType = .Auto) {
+    self.m_type = type
+    assert(type != .Calculated)
+  }
+
+  init(value: Int32, type: LengthType, hasQuirk: Bool = false) {
+    self.m_intValue = value
+    self.m_type = type
+    self.m_hasQuirk = hasQuirk
+    assert(type != .Calculated)
+  }
+
+  init(value: LayoutUnit, type: LengthType, hasQuirk: Bool = false) {
+    self.m_floatValue = value.toFloat()
+    self.m_type = type
+    self.m_hasQuirk = hasQuirk
+    self.m_isFloat = true
+    assert(type != .Calculated)
+  }
+
+  init(value: Float32, type: LengthType, hasQuirk: Bool = false) {
+    self.m_floatValue = value
+    self.m_type = type
+    self.m_hasQuirk = hasQuirk
+    self.m_isFloat = true
+    assert(type != .Calculated)
+  }
+
+  init(value: Float64, type: LengthType, hasQuirk: Bool = false) {
+    self.m_floatValue = Float32(value)
+    self.m_type = type
+    self.m_hasQuirk = hasQuirk
+    self.m_isFloat = true
+    assert(type != .Calculated)
+  }
+
+  func value() -> Float32 {
+    assert(!isUndefined())
+    assert(!isEmptyValue())
+    assert(!isCalculated())
+    return m_isFloat ? m_floatValue : Float32(m_intValue)
+  }
+
+  func intValue() -> Int32 {
+    assert(!isUndefined())
+    assert(!isCalculated())
+    // FIXME: Makes no sense to return 0 here but not in the value() function above.
+    if isCalculated() {
+      return 0
+    }
+    return m_isFloat ? Int32(m_floatValue) : m_intValue
+  }
+
+  func percent() -> Float32 {
+    assert(isPercent())
+    return value()
+  }
+
+  func type() -> LengthType {
+    return m_type
+  }
+
+  func hasQuirk() -> Bool {
+    return m_hasQuirk
+  }
+
+  func isFloat() -> Bool {
+    return m_isFloat
+  }
+
+  mutating func setHasQuirk(hasQuirk: Bool) {
+    m_hasQuirk = hasQuirk
+  }
+
+  mutating func setValue(type: LengthType, value: Int32) {
+    assert(!isCalculated())
+    assert(type != .Calculated)
+    m_type = type
+    m_intValue = value
+    m_isFloat = false
+  }
+
+  mutating func setValue(type: LengthType, value: Float32) {
+    assert(!isCalculated())
+    assert(type != .Calculated)
+    m_type = type
+    m_floatValue = value
+    m_isFloat = true
+  }
+
+  mutating func setValue(type: LengthType, value: LayoutUnit) {
+    assert(!isCalculated())
+    assert(type != .Calculated)
+    m_type = type
+    m_floatValue = value.toFloat()
+    m_isFloat = true
+  }
+
+  func isNormal() -> Bool {
+    return type() == .Normal
+  }
+
+  func isAuto() -> Bool {
+    return type() == .Auto
+  }
+
+  func isFixed() -> Bool {
+    return type() == .Fixed
+  }
+
+  func isMaxContent() -> Bool {
+    return type() == .MaxContent
+  }
+
+  func isMinContent() -> Bool {
+    return type() == .MinContent
+  }
+
+  func isNegative() -> Bool {
+    assert(!isEmptyValue())
+    if isUndefined() || isCalculated() {
+      return false
+    }
+    return m_isFloat ? (m_floatValue < 0) : (m_intValue < 0)
+  }
+
+  func isPercent() -> Bool {
+    return type() == .Percent
+  }
+
+  func isRelative() -> Bool {
+    return type() == .Relative
+  }
+
+  func isUndefined() -> Bool {
+    return type() == .Undefined
+  }
+
+  func isPercentOrCalculated() -> Bool {
+    return isPercent() || isCalculated()
+  }
+
+  func isPositive() -> Bool {
+    assert(!isEmptyValue())
+    if isUndefined() {
+      return false
+    }
+    if isCalculated() {
+      return true
+    }
+    return m_isFloat ? (m_floatValue > 0) : (m_intValue > 0)
+  }
+
+  func isZero() -> Bool {
+    assert(!isUndefined())
+    assert(!isEmptyValue())
+    if isCalculated() || isAuto() {
+      return false
+    }
+    return m_isFloat ? !(m_floatValue != 0) : !(m_intValue != 0)
+  }
+
+  func isCalculated() -> Bool {
+    return type() == .Calculated
+  }
+
+  func isLegacyIntrinsic() -> Bool {
+    return type() == .Intrinsic || type() == .MinIntrinsic
+  }
+
+  func isIntrinsic() -> Bool {
+    // FIXME: This is misleadingly named. One would expect this function does "return type() == LengthType::Intrinsic;".
+    return type() == .MinContent || type() == .MaxContent || type() == .FillAvailable
+      || type() == .FitContent
+  }
+
+  func isIntrinsicOrAuto() -> Bool {
+    return isAuto() || isIntrinsic() || isLegacyIntrinsic()
+  }
+
+  func isSpecified() -> Bool {
+    return isFixed() || isPercentOrCalculated()
+  }
+
+  func isSpecifiedOrIntrinsic() -> Bool {
+    return isSpecified() || isIntrinsic()
+  }
+
+  func isFillAvailable() -> Bool {
+    return type() == .FillAvailable
+  }
+
+  func isFitContent() -> Bool {
+    return type() == .FitContent
+  }
+
+  func isMinIntrinsic() -> Bool {
+    return type() == .MinIntrinsic
+  }
+
+  func isContent() -> Bool {
+    return type() == .Content
+  }
+
+  func nonNanCalculatedValue(maxValue: Float32) -> Float32 {
+    assert(isCalculated())
+    let result: Float32 = Float32(
+      calculationValue().evaluate(percentResolutionLength: Float64(maxValue)))
+    if result.isNaN {
+      return 0
+    }
+    return result
+  }
+
+  func isCalculatedEqual(other: Length) -> Bool {
+    return calculationValue() == other.calculationValue()
+  }
+
+}
