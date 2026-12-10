@@ -394,8 +394,7 @@ final class AutoTableLayout: TableLayout {
     effectiveLogicalWidthDirty = true
 
     let nEffCols = table.numEffCols()
-    // Each column needs its own Lengths; repeating one Layout would share its LengthWrappers.
-    layoutStruct = (0..<Int(nEffCols)).map { _ in Layout() }
+    layoutStruct = Array(repeating: Layout(), count: Int(nEffCols))
     for i in 0..<spanCells.count {
       spanCells[i] = nil
     }

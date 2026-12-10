@@ -39,82 +39,6 @@
 #include <wtf/text/StringView.h>
 #include <wtf/text/TextStream.h>
 
-extern "C" WEBCORE_EXPORT void Length_setValue_i32(const void* p, uint8_t type, int32_t value)
-{
-    static_cast<WebCore::Length*>(const_cast<void*>(p))->setValue(static_cast<WebCore::LengthType>(type), value);
-}
-
-extern "C" WEBCORE_EXPORT void Length_setValue_f32(const void* p, uint8_t type, float value)
-{
-    static_cast<WebCore::Length*>(const_cast<void*>(p))->setValue(static_cast<WebCore::LengthType>(type), value);
-}
-
-extern "C" WEBCORE_EXPORT void Length_setValue(const void* p, uint8_t type, int32_t value)
-{
-    static_cast<WebCore::Length*>(const_cast<void*>(p))->setValue(static_cast<WebCore::LengthType>(type), WebCore::LayoutUnit::fromRawValue(value));
-}
-
-extern "C" WEBCORE_EXPORT void Length_imul(const void* p, float value)
-{
-    auto& length = *static_cast<WebCore::Length*>(const_cast<void*>(p));
-    length *= value;
-}
-
-extern "C" WEBCORE_EXPORT float Length_value(const void* p)
-{
-    return static_cast<const WebCore::Length*>(p)->value();
-}
-
-extern "C" WEBCORE_EXPORT int32_t Length_intValue(const void* p)
-{
-    return static_cast<const WebCore::Length*>(p)->intValue();
-}
-
-extern "C" WEBCORE_EXPORT uint8_t Length_type(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::Length*>(p)->type());
-}
-
-extern "C" WEBCORE_EXPORT float Length_percent(const void* p)
-{
-    return static_cast<const WebCore::Length*>(p)->percent();
-}
-
-extern "C" WEBCORE_EXPORT bool Length_hasQuirk(const void* p)
-{
-    return static_cast<const WebCore::Length*>(p)->hasQuirk();
-}
-
-extern "C" WEBCORE_EXPORT bool Length_isZero(const void* p)
-{
-    return static_cast<const WebCore::Length*>(p)->isZero();
-}
-
-extern "C" WEBCORE_EXPORT bool Length_isPositive(const void* p)
-{
-    return static_cast<const WebCore::Length*>(p)->isPositive();
-}
-
-extern "C" WEBCORE_EXPORT bool Length_isNegative(const void* p)
-{
-    return static_cast<const WebCore::Length*>(p)->isNegative();
-}
-
-extern "C" WEBCORE_EXPORT bool Length_isIntrinsic(const void* p)
-{
-    return static_cast<const WebCore::Length*>(p)->isIntrinsic();
-}
-
-extern "C" WEBCORE_EXPORT bool Length_isIntrinsicOrAuto(const void* p)
-{
-    return static_cast<const WebCore::Length*>(p)->isIntrinsicOrAuto();
-}
-
-extern "C" WEBCORE_EXPORT float Length_nonNanCalculatedValue(const void* p, float maxValue)
-{
-    return static_cast<const WebCore::Length*>(p)->nonNanCalculatedValue(maxValue);
-}
-
 struct LengthRaw {
     int32_t int_value;
     float float_value;
@@ -162,21 +86,6 @@ extern "C" WEBCORE_EXPORT const void* Length_new_from_raw(LengthRaw raw)
         return new WebCore::Length(Ref { *static_cast<WebCore::CalculationValue*>(const_cast<void*>(raw.calculation_value)) });
     auto* length = raw.is_float ? new WebCore::Length(raw.float_value, type, raw.has_quirk) : new WebCore::Length(raw.int_value, type, raw.has_quirk);
     return length;
-}
-
-extern "C" WEBCORE_EXPORT bool Length_isLegacyIntrinsic(const void* p)
-{
-    return static_cast<const WebCore::Length*>(p)->isLegacyIntrinsic();
-}
-
-extern "C" WEBCORE_EXPORT bool Length_eq(const void* a, const void* b)
-{
-    return *static_cast<const WebCore::Length*>(a) == *static_cast<const WebCore::Length*>(b);
-}
-
-extern "C" WEBCORE_EXPORT bool Length_isFixed(const void* p)
-{
-    return static_cast<const WebCore::Length*>(p)->isFixed();
 }
 
 namespace WebCore {
