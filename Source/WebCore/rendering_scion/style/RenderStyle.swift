@@ -1675,9 +1675,7 @@ class RenderStyleWrapper: Equatable {
 
   func clip() -> LengthBox {
     let raw = wk_interop.RenderStyle_clip(p!)
-    return LengthBox(
-      top: Length(p: raw.top), right: Length(p: raw.right),
-      bottom: Length(p: raw.bottom), left: Length(p: raw.left))
+    return LengthBox(raw: raw)
   }
 
   func hasClip() -> Bool {
@@ -2641,16 +2639,12 @@ class RenderStyleWrapper: Equatable {
 
   func scrollMargin() -> LengthBox {
     let raw = wk_interop.RenderStyle_scrollMargin(p!)
-    return LengthBox(
-      top: Length(p: raw.top), right: Length(p: raw.right),
-      bottom: Length(p: raw.bottom), left: Length(p: raw.left))
+    return LengthBox(raw: raw)
   }
 
   func scrollPadding() -> LengthBox {
     let raw = wk_interop.RenderStyle_scrollPadding(p!)
-    return LengthBox(
-      top: Length(p: raw.top), right: Length(p: raw.right),
-      bottom: Length(p: raw.bottom), left: Length(p: raw.left))
+    return LengthBox(raw: raw)
   }
 
   func hasSnapPosition() -> Bool { return wk_interop.RenderStyle_hasSnapPosition(p!) }

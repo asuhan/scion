@@ -19,6 +19,8 @@
     Boston, MA 02110-1301, USA.
 */
 
+import wk_interop
+
 class LengthBox: Equatable {
   init(top: Int32, right: Int32, bottom: Int32, left: Int32) {
     base = RectEdges(
@@ -30,6 +32,12 @@ class LengthBox: Equatable {
 
   init(top: Length, right: Length, bottom: Length, left: Length) {
     base = RectEdges(top: top, right: right, bottom: bottom, left: left)
+  }
+
+  convenience init(raw: LengthBoxRaw) {
+    self.init(
+      top: Length(raw: raw.top), right: Length(raw: raw.right), bottom: Length(raw: raw.bottom),
+      left: Length(raw: raw.left))
   }
 
   func top() -> Length { return base.top }

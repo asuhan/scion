@@ -269,11 +269,21 @@ struct PaintInfoRaw {
     void* region_context;
 };
 
+struct LengthRaw {
+    int32_t int_value;
+    float float_value;
+    const void* calculation_value;
+    uint8_t type;
+    bool has_quirk;
+    bool is_float;
+    bool is_empty_value;
+};
+
 struct LengthBoxRaw {
-    const void* top;
-    const void* right;
-    const void* bottom;
-    const void* left;
+    struct LengthRaw top;
+    struct LengthRaw right;
+    struct LengthRaw bottom;
+    struct LengthRaw left;
 };
 
 struct ScrollSnapAlignRaw {
@@ -770,16 +780,6 @@ void StringBuilder_appendSubstring(void*, const void*, uint32_t, uint32_t);
 void StringBuilder_append_literal(void*, const char*);
 const void* StringBuilder_toString(void*);
 void Length_destroy(const void*);
-
-struct LengthRaw {
-    int32_t int_value;
-    float float_value;
-    const void* calculation_value;
-    uint8_t type;
-    bool has_quirk;
-    bool is_float;
-    bool is_empty_value;
-};
 struct LengthRaw Length_raw(const void*);
 const void* Length_new_from_raw(struct LengthRaw);
 

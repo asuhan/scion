@@ -538,23 +538,40 @@ extern "C" WEBCORE_EXPORT int32_t RenderStyle_initialLetterHeight(const void* p)
     return static_cast<const WebCore::RenderStyle*>(p)->initialLetterHeight();
 }
 
-struct LengthBoxRaw {
-    const void* top;
-    const void* right;
-    const void* bottom;
-    const void* left;
+struct LengthRaw {
+    int32_t int_value;
+    float float_value;
+    const void* calculation_value;
+    uint8_t type;
+    bool has_quirk;
+    bool is_float;
+    bool is_empty_value;
 };
+
+struct LengthBoxRaw {
+    LengthRaw top;
+    LengthRaw right;
+    LengthRaw bottom;
+    LengthRaw left;
+};
+
+extern "C" LengthRaw Length_raw(const void*);
+
+static LengthBoxRaw lengthBoxRaw(const WebCore::LengthBox& box)
+{
+    return { Length_raw(&box.top()), Length_raw(&box.right()), Length_raw(&box.bottom()), Length_raw(&box.left()) };
+}
 
 extern "C" WEBCORE_EXPORT LengthBoxRaw RenderStyle_scrollMargin(const void* p)
 {
     auto& scrollMargin = static_cast<const WebCore::RenderStyle*>(p)->scrollMargin();
-    return { &scrollMargin.top(), &scrollMargin.right(), &scrollMargin.bottom(), &scrollMargin.left() };
+    return lengthBoxRaw(scrollMargin);
 }
 
 extern "C" WEBCORE_EXPORT LengthBoxRaw RenderStyle_scrollPadding(const void* p)
 {
     auto& scrollPadding = static_cast<const WebCore::RenderStyle*>(p)->scrollPadding();
-    return { &scrollPadding.top(), &scrollPadding.right(), &scrollPadding.bottom(), &scrollPadding.left() };
+    return lengthBoxRaw(scrollPadding);
 }
 
 extern "C" WEBCORE_EXPORT bool RenderStyle_hasSnapPosition(const void* p)
@@ -1299,7 +1316,7 @@ extern "C" WEBCORE_EXPORT void RenderStyle_setDirection(const void* p, bool v)
 extern "C" WEBCORE_EXPORT LengthBoxRaw RenderStyle_clip(const void* p)
 {
     auto& clip = static_cast<const WebCore::RenderStyle*>(p)->clip();
-    return { &clip.top(), &clip.right(), &clip.bottom(), &clip.left() };
+    return lengthBoxRaw(clip);
 }
 
 extern "C" WEBCORE_EXPORT uint16_t RenderStyle_lineFitEdge(const void* p)
