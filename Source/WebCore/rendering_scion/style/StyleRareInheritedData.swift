@@ -78,10 +78,11 @@ class StyleRareInheritedData {
     c.eventListenerRegionTypes = eventListenerRegionTypes
     c.hyphenationLimitBefore = hyphenationLimitBefore
     c.hyphenationLimitAfter = hyphenationLimitAfter
+    c.strokeWidth = strokeWidth
     return c
   }
 
-  var indent = Length()
+  var indent = Length(type: .Fixed)
   var nbspMode: NBSPMode = .Normal
   var lineBreak: LineBreak = .Auto
   var lineSnap: LineSnap = .None
@@ -136,4 +137,5 @@ class StyleRareInheritedData {
   var eventListenerRegionTypes: EventListenerRegionType = []
   var hyphenationLimitBefore: Int16 = -1
   var hyphenationLimitAfter: Int16 = -1
+  var strokeWidth = Length(value: Int32(1), type: .Fixed)
 }

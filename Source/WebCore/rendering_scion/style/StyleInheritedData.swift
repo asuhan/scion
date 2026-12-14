@@ -28,6 +28,7 @@ class StyleInheritedData {
     c.fontCascade = fontCascade  // TODO(asuhan): should this be deep copied?
     c.horizontalBorderSpacing = horizontalBorderSpacing
     c.verticalBorderSpacing = verticalBorderSpacing
+    c.lineHeight = lineHeight
     return c
   }
 
@@ -36,4 +37,5 @@ class StyleInheritedData {
   // Fields RenderStyle copies from C++, in the C++ order.
   var horizontalBorderSpacing: Float32 = 0.0
   var verticalBorderSpacing: Float32 = 0.0
+  var lineHeight = Length(type: .Normal)
 }

@@ -27,6 +27,7 @@ target_sources(layout_scion PRIVATE
     ScrollbarGutter.swift
     ShadowData.swift
     ShapeValue.swift
+    StyleBoxData.swift
     StyleCachedImage.swift
     StyleContentAlignmentData.swift
     StyleGeneratedImage.swift

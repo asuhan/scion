@@ -28,4 +28,11 @@ struct StyleSurroundData {
   var hasExplicitlySetBorderBottomRightRadius = false
   var hasExplicitlySetBorderTopLeftRadius = false
   var hasExplicitlySetBorderTopRightRadius = false
+  var offset = LengthBox(top: Length(), right: Length(), bottom: Length(), left: Length())
+  var margin = LengthBox(
+    top: Length(type: .Fixed), right: Length(type: .Fixed), bottom: Length(type: .Fixed),
+    left: Length(type: .Fixed))
+  var padding = LengthBox(
+    top: Length(type: .Fixed), right: Length(type: .Fixed), bottom: Length(type: .Fixed),
+    left: Length(type: .Fixed))
 }

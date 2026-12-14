@@ -56,4 +56,13 @@ struct StyleRareNonInheritedData {
   var overflowAnchor: OverflowAnchor = .Auto
   var hasClip = false
   var fieldSizing: FieldSizing = .Fixed
+
+  // The Lengths, in the C++ order.
+  var perspectiveOriginX = Length(value: Float32(50), type: .Percent)
+  var perspectiveOriginY = Length(value: Float32(50), type: .Percent)
+  var clip = LengthBox(top: Length(), right: Length(), bottom: Length(), left: Length())
+  var scrollMargin = LengthBox(top: 0, right: 0, bottom: 0, left: 0)
+  var scrollPadding = LengthBox(top: Length(), right: Length(), bottom: Length(), left: Length())
+  var shapeMargin = Length(type: .Fixed)
+  var offsetDistance = Length(type: .Fixed)
 }
