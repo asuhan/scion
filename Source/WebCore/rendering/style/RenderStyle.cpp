@@ -180,66 +180,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_isFloating(const void* p)
     return static_cast<const WebCore::RenderStyle*>(p)->isFloating();
 }
 
-extern "C" WEBCORE_EXPORT const void* RenderStyle_width(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->width();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_height(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->height();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_minWidth(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->minWidth();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_maxWidth(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->maxWidth();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_minHeight(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->minHeight();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_maxHeight(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->maxHeight();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_logicalWidth(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->logicalWidth();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_logicalHeight(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->logicalHeight();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_logicalMinWidth(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->logicalMinWidth();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_logicalMaxWidth(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->logicalMaxWidth();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_logicalMinHeight(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->logicalMinHeight();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_logicalMaxHeight(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->logicalMaxHeight();
-}
-
 extern "C" WEBCORE_EXPORT const void* RenderStyle_borderImage(const void* p)
 {
     return &static_cast<const WebCore::RenderStyle*>(p)->borderImage();
@@ -273,46 +213,6 @@ extern "C" WEBCORE_EXPORT float RenderStyle_computedFontSize(const void* p)
 extern "C" WEBCORE_EXPORT bool RenderStyle_hasPseudoStyle(const void* p, uint32_t pseudo)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->hasPseudoStyle(static_cast<WebCore::PseudoId>(pseudo));
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_left(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->left();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_right(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->right();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_top(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->top();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_bottom(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->bottom();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_logicalLeft(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->logicalLeft();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_logicalRight(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->logicalRight();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_logicalTop(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->logicalTop();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_logicalBottom(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->logicalBottom();
 }
 
 struct LengthSizeRaw {
@@ -403,11 +303,6 @@ extern "C" WEBCORE_EXPORT LayoutBoxExtentRaw RenderStyle_boxShadowInsetExtent(co
 extern "C" WEBCORE_EXPORT void* RenderStyle_boxReflect(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->boxReflect();
-}
-
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_boxDecorationBreak(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->boxDecorationBreak());
 }
 
 extern "C" WEBCORE_EXPORT const void* RenderStyle_computedLocale(const void* p)
@@ -560,18 +455,6 @@ extern "C" LengthRaw Length_raw(const void*);
 static LengthBoxRaw lengthBoxRaw(const WebCore::LengthBox& box)
 {
     return { Length_raw(&box.top()), Length_raw(&box.right()), Length_raw(&box.bottom()), Length_raw(&box.left()) };
-}
-
-extern "C" WEBCORE_EXPORT LengthBoxRaw RenderStyle_scrollMargin(const void* p)
-{
-    auto& scrollMargin = static_cast<const WebCore::RenderStyle*>(p)->scrollMargin();
-    return lengthBoxRaw(scrollMargin);
-}
-
-extern "C" WEBCORE_EXPORT LengthBoxRaw RenderStyle_scrollPadding(const void* p)
-{
-    auto& scrollPadding = static_cast<const WebCore::RenderStyle*>(p)->scrollPadding();
-    return lengthBoxRaw(scrollPadding);
 }
 
 extern "C" WEBCORE_EXPORT bool RenderStyle_hasSnapPosition(const void* p)
@@ -806,16 +689,6 @@ extern "C" WEBCORE_EXPORT RoundedRectRaw RenderStyle_getRoundedInnerBorderFor(
         { rounded_rect.radii().bottomRight().width().rawValue(), rounded_rect.radii().bottomRight().height().rawValue() },
     };
     return { convertLayoutRect(rounded_rect.rect()), rounded_radii };
-}
-
-extern "C" WEBCORE_EXPORT int32_t RenderStyle_usedZIndex(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->usedZIndex();
-}
-
-extern "C" WEBCORE_EXPORT bool RenderStyle_hasAutoUsedZIndex(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->hasAutoUsedZIndex();
 }
 
 extern "C" WEBCORE_EXPORT void RenderStyle_setUsedZIndex(const void* p, int32_t index)
@@ -1167,21 +1040,6 @@ extern "C" WEBCORE_EXPORT uint8_t RenderStyle_usedVisibility(const void* p)
     return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->usedVisibility());
 }
 
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_verticalAlign(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->verticalAlign());
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_verticalAlignLength(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->verticalAlignLength();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_lineHeight(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->lineHeight();
-}
-
 extern "C" WEBCORE_EXPORT float RenderStyle_computedLineHeight(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->computedLineHeight();
@@ -1313,12 +1171,6 @@ extern "C" WEBCORE_EXPORT void RenderStyle_setDirection(const void* p, bool v)
     static_cast<WebCore::RenderStyle*>(const_cast<void*>(p))->setDirection(v ? WebCore::TextDirection::RTL : WebCore::TextDirection::LTR);
 }
 
-extern "C" WEBCORE_EXPORT LengthBoxRaw RenderStyle_clip(const void* p)
-{
-    auto& clip = static_cast<const WebCore::RenderStyle*>(p)->clip();
-    return lengthBoxRaw(clip);
-}
-
 extern "C" WEBCORE_EXPORT uint16_t RenderStyle_lineFitEdge(const void* p)
 {
     const auto lineFitEdge = static_cast<const WebCore::RenderStyle*>(p)->lineFitEdge();
@@ -1399,16 +1251,6 @@ extern "C" WEBCORE_EXPORT float RenderStyle_usedPerspective(const void* p)
 extern "C" WEBCORE_EXPORT bool RenderStyle_hasPerspective(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->hasPerspective();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_perspectiveOriginX(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->perspectiveOriginX();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_perspectiveOriginY(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->perspectiveOriginY();
 }
 
 extern "C" WEBCORE_EXPORT bool RenderStyle_equal(const void* p, const void* other)
@@ -1496,31 +1338,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_hasOutlineInVisualOverflow(const void
     return static_cast<const WebCore::RenderStyle*>(p)->hasOutlineInVisualOverflow();
 }
 
-extern "C" WEBCORE_EXPORT const void* RenderStyle_clipLeft(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->clipLeft();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_clipRight(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->clipRight();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_clipTop(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->clipTop();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_clipBottom(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->clipBottom();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_textIndent(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->textIndent();
-}
-
 struct TextEdgeRaw {
     uint8_t over;
     uint8_t under;
@@ -1550,41 +1367,6 @@ extern "C" WEBCORE_EXPORT TextDecorationThicknessRaw RenderStyle_textDecorationT
 extern "C" WEBCORE_EXPORT bool RenderStyle_isFixedTableLayout(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->isFixedTableLayout();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_marginTop(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->marginTop();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_marginBottom(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->marginBottom();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_marginLeft(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->marginLeft();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_marginStart(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->marginStart();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_marginBefore(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->marginBefore();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_marginAfter(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->marginAfter();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_marginEnd(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->marginEnd();
 }
 
 extern "C" WEBCORE_EXPORT const void* RenderStyle_marginStartUsing(const void* p, const void* other_style_raw)
@@ -1707,51 +1489,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_isGridAutoFlowAlgorithmDense(const vo
     return static_cast<const WebCore::RenderStyle*>(p)->isGridAutoFlowAlgorithmDense();
 }
 
-extern "C" WEBCORE_EXPORT const void* RenderStyle_marginRight(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->marginRight();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_paddingLeft(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->paddingLeft();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_paddingRight(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->paddingRight();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_paddingBefore(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->paddingBefore();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_paddingAfter(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->paddingAfter();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_paddingStart(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->paddingStart();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_paddingEnd(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->paddingEnd();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_paddingTop(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->paddingTop();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_paddingBottom(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->paddingBottom();
-}
-
 extern "C" WEBCORE_EXPORT float RenderStyle_outlineOffset(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->outlineOffset();
@@ -1867,11 +1604,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_gridMasonryRows(const void* p)
 extern "C" WEBCORE_EXPORT bool RenderStyle_gridMasonryColumns(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->gridMasonryColumns();
-}
-
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_boxSizing(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->boxSizing());
 }
 
 struct StyleContentAlignmentDataRaw {
@@ -2030,11 +1762,6 @@ extern "C" WEBCORE_EXPORT void RenderStyle_setTextWrapMode(const void* p, bool v
     static_cast<WebCore::RenderStyle*>(const_cast<void*>(p))->setTextWrapMode(v ? WebCore::TextWrapMode::NoWrap : WebCore::TextWrapMode::Wrap);
 }
 
-extern "C" WEBCORE_EXPORT const void* RenderStyle_strokeWidth(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->strokeWidth();
-}
-
 extern "C" WEBCORE_EXPORT bool RenderStyle_hasVisibleStroke(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->hasVisibleStroke();
@@ -2050,11 +1777,6 @@ extern "C" WEBCORE_EXPORT SRGBARaw RenderStyle_computedStrokeColor(const void* p
 extern "C" WEBCORE_EXPORT void* RenderStyle_shapeOutside(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->shapeOutside();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_shapeMargin(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->shapeMargin();
 }
 
 extern "C" WEBCORE_EXPORT void* RenderStyle_initialShapeMargin()
@@ -2109,11 +1831,6 @@ extern "C" WEBCORE_EXPORT BlockEllipsisRaw RenderStyle_blockEllipsis(const void*
         static_cast<uint8_t>(blockEllipsis.type),
         &blockEllipsis.string
     };
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_offsetDistance(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->offsetDistance();
 }
 
 extern "C" WEBCORE_EXPORT LengthPointRaw RenderStyle_offsetPosition(const void* p)
