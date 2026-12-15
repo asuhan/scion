@@ -2926,6 +2926,9 @@ struct StyleSurroundDataRaw {
     bool hasExplicitlySetBorderBottomRightRadius;
     bool hasExplicitlySetBorderTopLeftRadius;
     bool hasExplicitlySetBorderTopRightRadius;
+    struct LengthBoxRaw offset;
+    struct LengthBoxRaw margin;
+    struct LengthBoxRaw padding;
 };
 struct StyleSurroundDataRaw RenderStyle_surroundData(const void*);
 struct StyleMiscNonInheritedDataRaw {
@@ -2949,10 +2952,17 @@ struct StyleMiscNonInheritedDataRaw {
 };
 struct StyleMiscNonInheritedDataRaw RenderStyle_miscNonInheritedData(const void*);
 struct StyleRareNonInheritedDataRaw {
+    struct LengthRaw perspectiveOriginX;
+    struct LengthRaw perspectiveOriginY;
     uint64_t maxLines;
     uint8_t overflowContinue;
+    struct LengthBoxRaw clip;
+    struct LengthBoxRaw scrollMargin;
+    struct LengthBoxRaw scrollPadding;
+    struct LengthRaw shapeMargin;
     float shapeImageThreshold;
     float perspective;
+    struct LengthRaw offsetDistance;
     uint8_t marginTrim;
     uint8_t contain;
     uint8_t scrollSnapStop;
@@ -2985,6 +2995,7 @@ struct StyleRareNonInheritedDataRaw {
 struct StyleRareNonInheritedDataRaw RenderStyle_rareNonInheritedData(const void*);
 struct StyleRareInheritedDataRaw {
     float textStrokeWidth;
+    struct LengthRaw indent;
     float usedZoom;
     float miterLimit;
     uint16_t widows;
@@ -3032,6 +3043,7 @@ struct StyleRareInheritedDataRaw {
     bool isInVisibilityAdjustmentSubtree;
     uint8_t usedContentVisibility;
     uint8_t eventListenerRegionTypes;
+    struct LengthRaw strokeWidth;
     int16_t hyphenationLimitBefore;
     int16_t hyphenationLimitAfter;
     int16_t hyphenationLimitLines;
@@ -3040,5 +3052,24 @@ struct StyleRareInheritedDataRaw RenderStyle_rareInheritedData(const void*);
 struct StyleInheritedDataRaw {
     float horizontalBorderSpacing;
     float verticalBorderSpacing;
+    struct LengthRaw lineHeight;
 };
 struct StyleInheritedDataRaw RenderStyle_inheritedData(const void*);
+
+struct StyleBoxDataRaw {
+    struct LengthRaw width;
+    struct LengthRaw height;
+    struct LengthRaw minWidth;
+    struct LengthRaw maxWidth;
+    struct LengthRaw minHeight;
+    struct LengthRaw maxHeight;
+    struct LengthRaw verticalAlignLength;
+    int32_t specifiedZIndex;
+    int32_t usedZIndex;
+    bool hasAutoSpecifiedZIndex;
+    bool hasAutoUsedZIndex;
+    uint8_t boxSizing;
+    uint8_t boxDecorationBreak;
+    uint8_t verticalAlign;
+};
+struct StyleBoxDataRaw RenderStyle_boxData(const void*);

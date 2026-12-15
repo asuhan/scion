@@ -6284,6 +6284,9 @@ struct StyleSurroundDataRaw {
     bool hasExplicitlySetBorderBottomRightRadius;
     bool hasExplicitlySetBorderTopLeftRadius;
     bool hasExplicitlySetBorderTopRightRadius;
+    struct LengthBoxRaw offset;
+    struct LengthBoxRaw margin;
+    struct LengthBoxRaw padding;
 };
 
 extern "C" WEBCORE_EXPORT StyleSurroundDataRaw RenderStyle_surroundData(const void* p)
@@ -6294,6 +6297,9 @@ extern "C" WEBCORE_EXPORT StyleSurroundDataRaw RenderStyle_surroundData(const vo
         style.hasExplicitlySetBorderBottomRightRadius(),
         style.hasExplicitlySetBorderTopLeftRadius(),
         style.hasExplicitlySetBorderTopRightRadius(),
+        LengthBoxRaw { Length_raw(&style.top()), Length_raw(&style.right()), Length_raw(&style.bottom()), Length_raw(&style.left()) },
+        LengthBoxRaw { Length_raw(&style.marginTop()), Length_raw(&style.marginRight()), Length_raw(&style.marginBottom()), Length_raw(&style.marginLeft()) },
+        lengthBoxRaw(style.paddingBox()),
     };
 }
 
@@ -6342,10 +6348,17 @@ extern "C" WEBCORE_EXPORT StyleMiscNonInheritedDataRaw RenderStyle_miscNonInheri
 }
 
 struct StyleRareNonInheritedDataRaw {
+    struct LengthRaw perspectiveOriginX;
+    struct LengthRaw perspectiveOriginY;
     uint64_t maxLines;
     uint8_t overflowContinue;
+    struct LengthBoxRaw clip;
+    struct LengthBoxRaw scrollMargin;
+    struct LengthBoxRaw scrollPadding;
+    struct LengthRaw shapeMargin;
     float shapeImageThreshold;
     float perspective;
+    struct LengthRaw offsetDistance;
     uint8_t marginTrim;
     uint8_t contain;
     uint8_t scrollSnapStop;
@@ -6380,10 +6393,17 @@ extern "C" WEBCORE_EXPORT StyleRareNonInheritedDataRaw RenderStyle_rareNonInheri
 {
     auto& style = *static_cast<const WebCore::RenderStyle*>(p);
     return {
+        Length_raw(&style.perspectiveOriginX()),
+        Length_raw(&style.perspectiveOriginY()),
         static_cast<uint64_t>(style.maxLines()),
         static_cast<uint8_t>(style.overflowContinue()),
+        lengthBoxRaw(style.clip()),
+        lengthBoxRaw(style.scrollMargin()),
+        lengthBoxRaw(style.scrollPadding()),
+        Length_raw(&style.shapeMargin()),
         static_cast<float>(style.shapeImageThreshold()),
         static_cast<float>(style.perspective()),
+        Length_raw(&style.offsetDistance()),
         style.marginTrim().toRaw(),
         style.contain().toRaw(),
         static_cast<uint8_t>(style.scrollSnapStop()),
@@ -6417,6 +6437,7 @@ extern "C" WEBCORE_EXPORT StyleRareNonInheritedDataRaw RenderStyle_rareNonInheri
 
 struct StyleRareInheritedDataRaw {
     float textStrokeWidth;
+    struct LengthRaw indent;
     float usedZoom;
     float miterLimit;
     uint16_t widows;
@@ -6464,6 +6485,7 @@ struct StyleRareInheritedDataRaw {
     bool isInVisibilityAdjustmentSubtree;
     uint8_t usedContentVisibility;
     uint8_t eventListenerRegionTypes;
+    struct LengthRaw strokeWidth;
     int16_t hyphenationLimitBefore;
     int16_t hyphenationLimitAfter;
     int16_t hyphenationLimitLines;
@@ -6474,6 +6496,7 @@ extern "C" WEBCORE_EXPORT StyleRareInheritedDataRaw RenderStyle_rareInheritedDat
     auto& style = *static_cast<const WebCore::RenderStyle*>(p);
     return {
         static_cast<float>(style.textStrokeWidth()),
+        Length_raw(&style.textIndent()),
         static_cast<float>(style.usedZoom()),
         static_cast<float>(style.strokeMiterLimit()),
         static_cast<uint16_t>(style.widows()),
@@ -6521,6 +6544,7 @@ extern "C" WEBCORE_EXPORT StyleRareInheritedDataRaw RenderStyle_rareInheritedDat
         style.isInVisibilityAdjustmentSubtree(),
         static_cast<uint8_t>(style.usedContentVisibility()),
         style.eventListenerRegionTypes().toRaw(),
+        Length_raw(&style.strokeWidth()),
         static_cast<int16_t>(style.hyphenationLimitBefore()),
         static_cast<int16_t>(style.hyphenationLimitAfter()),
         static_cast<int16_t>(style.hyphenationLimitLines()),
@@ -6530,6 +6554,7 @@ extern "C" WEBCORE_EXPORT StyleRareInheritedDataRaw RenderStyle_rareInheritedDat
 struct StyleInheritedDataRaw {
     float horizontalBorderSpacing;
     float verticalBorderSpacing;
+    struct LengthRaw lineHeight;
 };
 
 extern "C" WEBCORE_EXPORT StyleInheritedDataRaw RenderStyle_inheritedData(const void* p)
@@ -6538,6 +6563,45 @@ extern "C" WEBCORE_EXPORT StyleInheritedDataRaw RenderStyle_inheritedData(const 
     return {
         static_cast<float>(style.horizontalBorderSpacing()),
         static_cast<float>(style.verticalBorderSpacing()),
+        Length_raw(&style.lineHeight()),
+    };
+}
+
+struct StyleBoxDataRaw {
+    struct LengthRaw width;
+    struct LengthRaw height;
+    struct LengthRaw minWidth;
+    struct LengthRaw maxWidth;
+    struct LengthRaw minHeight;
+    struct LengthRaw maxHeight;
+    struct LengthRaw verticalAlignLength;
+    int32_t specifiedZIndex;
+    int32_t usedZIndex;
+    bool hasAutoSpecifiedZIndex;
+    bool hasAutoUsedZIndex;
+    uint8_t boxSizing;
+    uint8_t boxDecorationBreak;
+    uint8_t verticalAlign;
+};
+
+extern "C" WEBCORE_EXPORT StyleBoxDataRaw RenderStyle_boxData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        Length_raw(&style.width()),
+        Length_raw(&style.height()),
+        Length_raw(&style.minWidth()),
+        Length_raw(&style.maxWidth()),
+        Length_raw(&style.minHeight()),
+        Length_raw(&style.maxHeight()),
+        Length_raw(&style.verticalAlignLength()),
+        static_cast<int32_t>(style.specifiedZIndex()),
+        static_cast<int32_t>(style.usedZIndex()),
+        style.hasAutoSpecifiedZIndex(),
+        style.hasAutoUsedZIndex(),
+        static_cast<uint8_t>(style.boxSizing()),
+        static_cast<uint8_t>(style.boxDecorationBreak()),
+        static_cast<uint8_t>(style.verticalAlign()),
     };
 }
 
