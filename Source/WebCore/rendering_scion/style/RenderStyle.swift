@@ -759,6 +759,7 @@ class RenderStyleWrapper: Equatable {
 
   // Each data group is copied on its first read after the epoch moves, so a style crossing into
   // Swift does not convert groups it never reads.
+  private var convertedBoxEpoch = UInt64.max
   private var convertedSurroundEpoch = UInt64.max
   private var convertedMiscEpoch = UInt64.max
   private var convertedRareNonInheritedEpoch = UInt64.max
@@ -767,6 +768,14 @@ class RenderStyleWrapper: Equatable {
 
   private func isStale(_ convertedEpoch: UInt64) -> Bool {
     return p != nil && convertedEpoch != RenderStyleWrapper.copiesEpoch
+  }
+
+  private var currentBoxData: StyleBoxData {
+    if isStale(convertedBoxEpoch) {
+      nonInheritedData.boxData = StyleBoxData(RenderStyle_boxData(p!))
+      convertedBoxEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return nonInheritedData.boxData
   }
 
   private var currentSurroundData: StyleSurroundData {
