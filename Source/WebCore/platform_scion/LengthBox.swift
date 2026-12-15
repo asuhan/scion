@@ -45,7 +45,46 @@ class LengthBox: Equatable {
   func bottom() -> Length { return base.bottom }
   func left() -> Length { return base.left }
 
-  static func == (lhs: LengthBox, rhs: LengthBox) -> Bool { return lhs.base == rhs.base }
+  // RectEdges.at(side:) is generic, and generic RectEdges methods segfault (null type metadata),
+  // as LayoutBoxExtent's concrete overloads note.
+  private func at(_ side: BoxSide) -> Length {
+    switch side {
+    case .Top:
+      return top()
+    case .Right:
+      return right()
+    case .Bottom:
+      return bottom()
+    case .Left:
+      return left()
+    }
+  }
+
+  // RectEdges' logical sides, which C++ LengthBox inherits.
+  func before(_ writingMode: WritingMode) -> Length {
+    return at(mapLogicalSideToPhysicalSide(writingMode, .BlockStart))
+  }
+
+  func after(_ writingMode: WritingMode) -> Length {
+    return at(mapLogicalSideToPhysicalSide(writingMode, .BlockEnd))
+  }
+
+  func start(_ writingMode: WritingMode, _ direction: TextDirection = .LTR) -> Length {
+    return at(
+      mapLogicalSideToPhysicalSide(
+        makeTextFlow(writingMode: writingMode, direction: direction), .InlineStart))
+  }
+
+  func end(_ writingMode: WritingMode, _ direction: TextDirection = .LTR) -> Length {
+    return at(
+      mapLogicalSideToPhysicalSide(
+        makeTextFlow(writingMode: writingMode, direction: direction), .InlineEnd))
+  }
+
+  static func == (lhs: LengthBox, rhs: LengthBox) -> Bool {
+    return lhs.top() == rhs.top() && lhs.right() == rhs.right() && lhs.bottom() == rhs.bottom()
+      && lhs.left() == rhs.left()
+  }
 
   func isZero() -> Bool {
     return top().isZero() && right().isZero() && bottom().isZero() && left().isZero()
