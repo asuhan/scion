@@ -30,11 +30,14 @@ target_sources(layout_scion PRIVATE
     StyleBoxData.swift
     StyleCachedImage.swift
     StyleContentAlignmentData.swift
+    StyleDeprecatedFlexibleBoxData.swift
+    StyleFlexibleBoxData.swift
     StyleGeneratedImage.swift
     StyleGridData.swift
     StyleImage.swift
     StyleInheritedData.swift
     StyleMiscNonInheritedData.swift
+    StyleMultiColData.swift
     StyleMultiImage.swift
     StyleNonInheritedData.swift
     StyleRareInheritedData.swift
@@ -44,6 +47,7 @@ target_sources(layout_scion PRIVATE
     StyleSelfAlignmentData.swift
     StyleSurroundData.swift
     StyleTextEdge.swift
+    StyleTransformData.swift
     SVGRenderStyle.swift
     TextDecorationThickness.swift
     WillChangeData.swift

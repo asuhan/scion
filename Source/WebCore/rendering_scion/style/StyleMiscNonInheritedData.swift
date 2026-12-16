@@ -26,6 +26,13 @@
 struct StyleMiscNonInheritedData {
   // The fields RenderStyle copies from C++ so far, in the C++ order.
   var opacity: Float32 = 1.0
+
+  // RenderStyle copies each of these from C++ on its own, on first read.
+  var deprecatedFlexibleBox = StyleDeprecatedFlexibleBoxData()
+  var flexibleBox = StyleFlexibleBoxData()
+  var multiCol = StyleMultiColData()
+  var transform = StyleTransformData()
+
   var aspectRatioWidth: Float64 = 1.0
   var aspectRatioHeight: Float64 = 1.0
   var order: Int32 = 0
