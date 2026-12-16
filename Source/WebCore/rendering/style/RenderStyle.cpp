@@ -6322,6 +6322,94 @@ extern "C" WEBCORE_EXPORT StyleBoxDataRaw RenderStyle_boxData(const void* p)
     };
 }
 
+struct StyleDeprecatedFlexibleBoxDataRaw {
+    float flex;
+    uint32_t flexGroup;
+    uint32_t ordinalGroup;
+    uint8_t align;
+    uint8_t pack;
+    uint8_t orient;
+    uint8_t lines;
+};
+
+extern "C" WEBCORE_EXPORT StyleDeprecatedFlexibleBoxDataRaw RenderStyle_deprecatedFlexibleBoxData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        static_cast<float>(style.boxFlex()),
+        static_cast<uint32_t>(style.boxFlexGroup()),
+        static_cast<uint32_t>(style.boxOrdinalGroup()),
+        static_cast<uint8_t>(style.boxAlign()),
+        static_cast<uint8_t>(style.boxPack()),
+        static_cast<uint8_t>(style.boxOrient()),
+        static_cast<uint8_t>(style.boxLines()),
+    };
+}
+
+struct StyleFlexibleBoxDataRaw {
+    float flexGrow;
+    float flexShrink;
+    struct LengthRaw flexBasis;
+    uint8_t flexDirection;
+    uint8_t flexWrap;
+};
+
+extern "C" WEBCORE_EXPORT StyleFlexibleBoxDataRaw RenderStyle_flexibleBoxData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        static_cast<float>(style.flexGrow()),
+        static_cast<float>(style.flexShrink()),
+        Length_raw(&style.flexBasis()),
+        static_cast<uint8_t>(style.flexDirection()),
+        static_cast<uint8_t>(style.flexWrap()),
+    };
+}
+
+struct StyleMultiColDataRaw {
+    float width;
+    uint16_t count;
+    bool autoWidth;
+    bool autoCount;
+    uint8_t fill;
+    uint8_t columnSpan;
+    uint8_t axis;
+    uint8_t progression;
+};
+
+extern "C" WEBCORE_EXPORT StyleMultiColDataRaw RenderStyle_multiColData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        static_cast<float>(style.columnWidth()),
+        static_cast<uint16_t>(style.columnCount()),
+        style.hasAutoColumnWidth(),
+        style.hasAutoColumnCount(),
+        static_cast<uint8_t>(style.columnFill()),
+        static_cast<uint8_t>(style.columnSpan()),
+        static_cast<uint8_t>(style.columnAxis()),
+        static_cast<uint8_t>(style.columnProgression()),
+    };
+}
+
+struct StyleTransformDataRaw {
+    struct LengthRaw x;
+    struct LengthRaw y;
+    float z;
+    uint8_t transformBox;
+};
+
+extern "C" WEBCORE_EXPORT StyleTransformDataRaw RenderStyle_transformData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        Length_raw(&style.transformOriginX()),
+        Length_raw(&style.transformOriginY()),
+        static_cast<float>(style.transformOriginZ()),
+        static_cast<uint8_t>(style.transformBox()),
+    };
+}
+
 } // namespace WebCore
 
 #undef SET_VAR

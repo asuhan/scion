@@ -3016,3 +3016,40 @@ struct StyleBoxDataRaw {
     uint8_t verticalAlign;
 };
 struct StyleBoxDataRaw RenderStyle_boxData(const void*);
+
+struct StyleDeprecatedFlexibleBoxDataRaw {
+    float flex;
+    uint32_t flexGroup;
+    uint32_t ordinalGroup;
+    uint8_t align;
+    uint8_t pack;
+    uint8_t orient;
+    uint8_t lines;
+};
+struct StyleDeprecatedFlexibleBoxDataRaw RenderStyle_deprecatedFlexibleBoxData(const void*);
+struct StyleFlexibleBoxDataRaw {
+    float flexGrow;
+    float flexShrink;
+    struct LengthRaw flexBasis;
+    uint8_t flexDirection;
+    uint8_t flexWrap;
+};
+struct StyleFlexibleBoxDataRaw RenderStyle_flexibleBoxData(const void*);
+struct StyleMultiColDataRaw {
+    float width;
+    uint16_t count;
+    bool autoWidth;
+    bool autoCount;
+    uint8_t fill;
+    uint8_t columnSpan;
+    uint8_t axis;
+    uint8_t progression;
+};
+struct StyleMultiColDataRaw RenderStyle_multiColData(const void*);
+struct StyleTransformDataRaw {
+    struct LengthRaw x;
+    struct LengthRaw y;
+    float z;
+    uint8_t transformBox;
+};
+struct StyleTransformDataRaw RenderStyle_transformData(const void*);
