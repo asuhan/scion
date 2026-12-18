@@ -1530,21 +1530,17 @@ class RenderStyleWrapper: Equatable {
 
   func hasAspectRatio() -> Bool { return wk_interop.RenderStyle_hasAspectRatio(p!) }
 
-  func boxAlign() -> BoxAlignment {
-    return BoxAlignment(rawValue: wk_interop.RenderStyle_boxAlign(p!))!
-  }
+  func boxAlign() -> BoxAlignment { return currentDeprecatedFlexibleBoxData.align }
 
-  func boxFlex() -> Float32 { return wk_interop.RenderStyle_boxFlex(p!) }
+  func boxFlex() -> Float32 { return currentDeprecatedFlexibleBoxData.flex }
 
-  func boxFlexGroup() -> UInt32 { return wk_interop.RenderStyle_boxFlexGroup(p!) }
+  func boxFlexGroup() -> UInt32 { return currentDeprecatedFlexibleBoxData.flexGroup }
 
-  func boxLines() -> BoxLines { return wk_interop.RenderStyle_boxLines(p!) ? .Multiple : .Single }
+  func boxLines() -> BoxLines { return currentDeprecatedFlexibleBoxData.lines }
 
-  func boxOrient() -> BoxOrient {
-    return wk_interop.RenderStyle_boxOrient(p!) ? .Vertical : .Horizontal
-  }
+  func boxOrient() -> BoxOrient { return currentDeprecatedFlexibleBoxData.orient }
 
-  func boxPack() -> BoxPack { return BoxPack(rawValue: wk_interop.RenderStyle_boxPack(p!))! }
+  func boxPack() -> BoxPack { return currentDeprecatedFlexibleBoxData.pack }
 
   func gridColumnTrackSizes() -> ArraySlice<GridTrackSize> {
     return convertGridTrackSizes(wk_interop.RenderStyle_gridColumnTrackSizes(p!)!)[...]
@@ -1609,7 +1605,7 @@ class RenderStyleWrapper: Equatable {
     return convertGridTrackSizes(wk_interop.RenderStyle_gridAutoRows(p!)!)
   }
 
-  func columnCount() -> UInt16 { return wk_interop.RenderStyle_columnCount(p!) }
+  func columnCount() -> UInt16 { return currentMultiColData.count }
 
   func columnRuleStyle() -> BorderStyle {
     return BorderStyle(rawValue: wk_interop.RenderStyle_columnRuleStyle(p!))!
@@ -1621,9 +1617,7 @@ class RenderStyleWrapper: Equatable {
     return wk_interop.RenderStyle_columnRuleIsTransparent(p!)
   }
 
-  func columnSpan() -> ColumnSpan {
-    return wk_interop.RenderStyle_columnSpan(p!) ? .All : .None
-  }
+  func columnSpan() -> ColumnSpan { return currentMultiColData.columnSpan }
 
   func textEmphasisMark() -> TextEmphasisMark {
     return TextEmphasisMark(rawValue: wk_interop.RenderStyle_textEmphasisMark(p!))!
@@ -2148,13 +2142,11 @@ class RenderStyleWrapper: Equatable {
     return currentMiscData.order
   }
 
-  func flexGrow() -> Float32 { return wk_interop.RenderStyle_flexGrow(p!) }
+  func flexGrow() -> Float32 { return currentFlexibleBoxData.flexGrow }
 
-  func flexShrink() -> Float32 { return wk_interop.RenderStyle_flexShrink(p!) }
+  func flexShrink() -> Float32 { return currentFlexibleBoxData.flexShrink }
 
-  func flexBasis() -> Length {
-    return Length(p: wk_interop.RenderStyle_flexBasis(p!))
-  }
+  func flexBasis() -> Length { return currentFlexibleBoxData.flexBasis }
 
   func alignContent() -> StyleContentAlignmentData {
     let raw = wk_interop.RenderStyle_alignContent(p)
@@ -2179,15 +2171,13 @@ class RenderStyleWrapper: Equatable {
     return convertStyleSelfAlignmentData(wk_interop.RenderStyle_alignSelf(p))
   }
 
-  func flexDirection() -> FlexDirection {
-    return FlexDirection(rawValue: wk_interop.RenderStyle_flexDirection(p!))!
-  }
+  func flexDirection() -> FlexDirection { return currentFlexibleBoxData.flexDirection }
 
   func isRowFlexDirection() -> Bool { return wk_interop.RenderStyle_isRowFlexDirection(p!) }
 
   func isColumnFlexDirection() -> Bool { return wk_interop.RenderStyle_isColumnFlexDirection(p!) }
 
-  func flexWrap() -> FlexWrap { return FlexWrap(rawValue: wk_interop.RenderStyle_flexWrap(p!))! }
+  func flexWrap() -> FlexWrap { return currentFlexibleBoxData.flexWrap }
 
   func justifyContent() -> StyleContentAlignmentData {
     let raw = wk_interop.RenderStyle_justifyContent(p)
@@ -2392,21 +2382,17 @@ class RenderStyleWrapper: Equatable {
 
   func hasInlineColumnAxis() -> Bool { return wk_interop.RenderStyle_hasInlineColumnAxis(p!) }
 
-  func columnProgression() -> ColumnProgression {
-    return ColumnProgression(rawValue: wk_interop.RenderStyle_columnProgression(p!))!
-  }
+  func columnProgression() -> ColumnProgression { return currentMultiColData.progression }
 
-  func columnWidth() -> Float32 { return wk_interop.RenderStyle_columnWidth(p!) }
+  func columnWidth() -> Float32 { return currentMultiColData.width }
 
-  func hasAutoColumnWidth() -> Bool { return wk_interop.RenderStyle_hasAutoColumnWidth(p!) }
+  func hasAutoColumnWidth() -> Bool { return currentMultiColData.autoWidth }
 
-  func hasAutoColumnCount() -> Bool { return wk_interop.RenderStyle_hasAutoColumnCount(p!) }
+  func hasAutoColumnCount() -> Bool { return currentMultiColData.autoCount }
 
   func specifiesColumns() -> Bool { return wk_interop.RenderStyle_specifiesColumns(p!) }
 
-  func columnFill() -> ColumnFill {
-    return ColumnFill(rawValue: wk_interop.RenderStyle_columnFill(p!))!
-  }
+  func columnFill() -> ColumnFill { return currentMultiColData.fill }
 
   func columnGap() -> GapLength {
     return RenderStyleWrapper.convertGapLength(wk_interop.RenderStyle_columnGap(p!))
@@ -2429,19 +2415,13 @@ class RenderStyleWrapper: Equatable {
 
   func hasTransform() -> Bool { return wk_interop.RenderStyle_hasTransform(p!) }
 
-  func transformOriginX() -> Length {
-    return Length(p: wk_interop.RenderStyle_transformOriginX(p!))
-  }
+  func transformOriginX() -> Length { return currentTransformData.x }
 
-  func transformOriginY() -> Length {
-    return Length(p: wk_interop.RenderStyle_transformOriginY(p!))
-  }
+  func transformOriginY() -> Length { return currentTransformData.y }
 
-  func transformOriginZ() -> Float32 { return wk_interop.RenderStyle_transformOriginZ(p!) }
+  func transformOriginZ() -> Float32 { return currentTransformData.z }
 
-  func transformBox() -> TransformBox {
-    return TransformBox(rawValue: wk_interop.RenderStyle_transformBox(p!))!
-  }
+  func transformBox() -> TransformBox { return currentTransformData.transformBox }
 
   func rotate() -> RotateTransformOperation? {
     // TODO(asuhan): implement this
