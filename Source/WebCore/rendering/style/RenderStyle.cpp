@@ -315,34 +315,9 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_hasInlineColumnAxis(const void* p)
     return static_cast<const WebCore::RenderStyle*>(p)->hasInlineColumnAxis();
 }
 
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_columnProgression(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->columnProgression());
-}
-
-extern "C" WEBCORE_EXPORT float RenderStyle_columnWidth(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->columnWidth();
-}
-
-extern "C" WEBCORE_EXPORT bool RenderStyle_hasAutoColumnWidth(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->hasAutoColumnWidth();
-}
-
-extern "C" WEBCORE_EXPORT bool RenderStyle_hasAutoColumnCount(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->hasAutoColumnCount();
-}
-
 extern "C" WEBCORE_EXPORT bool RenderStyle_specifiesColumns(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->specifiesColumns();
-}
-
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_columnFill(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->columnFill());
 }
 
 struct GapLengthRaw {
@@ -370,26 +345,6 @@ extern "C" WEBCORE_EXPORT GapLengthRaw RenderStyle_columnGap(const void* p)
 extern "C" WEBCORE_EXPORT GapLengthRaw RenderStyle_rowGap(const void* p)
 {
     return convertGapLength(static_cast<const WebCore::RenderStyle*>(p)->rowGap());
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_transformOriginX(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->transformOriginX();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_transformOriginY(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->transformOriginY();
-}
-
-extern "C" WEBCORE_EXPORT float RenderStyle_transformOriginZ(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->transformOriginZ();
-}
-
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_transformBox(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->transformBox());
 }
 
 extern "C" WEBCORE_EXPORT bool RenderStyle_affectsTransform(const void* p)
@@ -1085,16 +1040,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_hasOpacity(const void* p)
     return static_cast<const WebCore::RenderStyle*>(p)->hasOpacity();
 }
 
-extern "C" WEBCORE_EXPORT bool RenderStyle_columnSpan(const void* p)
-{
-    return static_cast<bool>(static_cast<const WebCore::RenderStyle*>(p)->columnSpan());
-}
-
-extern "C" WEBCORE_EXPORT uint16_t RenderStyle_columnCount(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->columnCount();
-}
-
 extern "C" WEBCORE_EXPORT uint8_t RenderStyle_columnRuleStyle(const void* p)
 {
     return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->columnRuleStyle());
@@ -1414,36 +1359,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_hasAspectRatio(const void* p)
     return static_cast<const WebCore::RenderStyle*>(p)->hasAspectRatio();
 }
 
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_boxAlign(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->boxAlign());
-}
-
-extern "C" WEBCORE_EXPORT float RenderStyle_boxFlex(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->boxFlex();
-}
-
-extern "C" WEBCORE_EXPORT uint32_t RenderStyle_boxFlexGroup(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->boxFlexGroup();
-}
-
-extern "C" WEBCORE_EXPORT bool RenderStyle_boxLines(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->boxLines() == WebCore::BoxLines::Multiple;
-}
-
-extern "C" WEBCORE_EXPORT bool RenderStyle_boxOrient(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->boxOrient() == WebCore::BoxOrient::Vertical;
-}
-
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_boxPack(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->boxPack());
-}
-
 extern "C" WEBCORE_EXPORT uint32_t RenderStyle_gridAutoRepeatColumnsInsertionPoint(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->gridAutoRepeatColumnsInsertionPoint();
@@ -1551,26 +1466,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_hasAutoLengthContainIntrinsicSize(con
     return static_cast<const WebCore::RenderStyle*>(p)->hasAutoLengthContainIntrinsicSize();
 }
 
-extern "C" WEBCORE_EXPORT float RenderStyle_flexGrow(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->flexGrow();
-}
-
-extern "C" WEBCORE_EXPORT float RenderStyle_flexShrink(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->flexShrink();
-}
-
-extern "C" WEBCORE_EXPORT const void* RenderStyle_flexBasis(const void* p)
-{
-    return &static_cast<const WebCore::RenderStyle*>(p)->flexBasis();
-}
-
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_flexDirection(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->flexDirection());
-}
-
 extern "C" WEBCORE_EXPORT bool RenderStyle_isRowFlexDirection(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->isRowFlexDirection();
@@ -1579,11 +1474,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_isRowFlexDirection(const void* p)
 extern "C" WEBCORE_EXPORT bool RenderStyle_isColumnFlexDirection(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->isColumnFlexDirection();
-}
-
-extern "C" WEBCORE_EXPORT uint8_t RenderStyle_flexWrap(const void* p)
-{
-    return static_cast<uint8_t>(static_cast<const WebCore::RenderStyle*>(p)->flexWrap());
 }
 
 extern "C" WEBCORE_EXPORT bool RenderStyle_gridSubgridRows(const void* p)
