@@ -762,6 +762,10 @@ class RenderStyleWrapper: Equatable {
   private var convertedBoxEpoch = UInt64.max
   private var convertedSurroundEpoch = UInt64.max
   private var convertedMiscEpoch = UInt64.max
+  private var convertedDeprecatedFlexibleBoxEpoch = UInt64.max
+  private var convertedFlexibleBoxEpoch = UInt64.max
+  private var convertedMultiColEpoch = UInt64.max
+  private var convertedTransformEpoch = UInt64.max
   private var convertedRareNonInheritedEpoch = UInt64.max
   private var convertedRareInheritedEpoch = UInt64.max
   private var convertedInheritedEpoch = UInt64.max
@@ -790,8 +794,51 @@ class RenderStyleWrapper: Equatable {
     if isStale(convertedMiscEpoch) {
       nonInheritedData.miscData = StyleMiscNonInheritedData(RenderStyle_miscNonInheritedData(p!))
       convertedMiscEpoch = RenderStyleWrapper.copiesEpoch
+      // The new copy holds default sub-groups.
+      convertedDeprecatedFlexibleBoxEpoch = UInt64.max
+      convertedFlexibleBoxEpoch = UInt64.max
+      convertedMultiColEpoch = UInt64.max
+      convertedTransformEpoch = UInt64.max
     }
     return nonInheritedData.miscData
+  }
+
+  // misc data's sub-groups: converting misc data first keeps it from resetting them afterwards.
+  private var currentDeprecatedFlexibleBoxData: StyleDeprecatedFlexibleBoxData {
+    _ = currentMiscData
+    if isStale(convertedDeprecatedFlexibleBoxEpoch) {
+      nonInheritedData.miscData.deprecatedFlexibleBox =
+        StyleDeprecatedFlexibleBoxData(RenderStyle_deprecatedFlexibleBoxData(p!))
+      convertedDeprecatedFlexibleBoxEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return nonInheritedData.miscData.deprecatedFlexibleBox
+  }
+
+  private var currentFlexibleBoxData: StyleFlexibleBoxData {
+    _ = currentMiscData
+    if isStale(convertedFlexibleBoxEpoch) {
+      nonInheritedData.miscData.flexibleBox = StyleFlexibleBoxData(RenderStyle_flexibleBoxData(p!))
+      convertedFlexibleBoxEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return nonInheritedData.miscData.flexibleBox
+  }
+
+  private var currentMultiColData: StyleMultiColData {
+    _ = currentMiscData
+    if isStale(convertedMultiColEpoch) {
+      nonInheritedData.miscData.multiCol = StyleMultiColData(RenderStyle_multiColData(p!))
+      convertedMultiColEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return nonInheritedData.miscData.multiCol
+  }
+
+  private var currentTransformData: StyleTransformData {
+    _ = currentMiscData
+    if isStale(convertedTransformEpoch) {
+      nonInheritedData.miscData.transform = StyleTransformData(RenderStyle_transformData(p!))
+      convertedTransformEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return nonInheritedData.miscData.transform
   }
 
   private var currentRareNonInheritedData: StyleRareNonInheritedData {
