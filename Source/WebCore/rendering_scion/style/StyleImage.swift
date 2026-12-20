@@ -107,8 +107,8 @@ class StyleImage: Equatable {
   }
 
   func cachedImage() -> CachedImageWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    guard let raw = wk_interop.StyleImage_cachedImage(p) else { return nil }
+    return CachedImageWrapper(p: raw)
   }
 
   // Rendering.

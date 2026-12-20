@@ -100,6 +100,11 @@ extern "C" WEBCORE_EXPORT void Image_deref(void* p)
     static_cast<WebCore::Image*>(p)->deref();
 }
 
+extern "C" WEBCORE_EXPORT void* StyleImage_cachedImage(const void* p)
+{
+    return static_cast<const WebCore::StyleImage*>(p)->cachedImage();
+}
+
 extern "C" WEBCORE_EXPORT bool StyleImage_canRender(const void* p, const void* renderer_raw, float multiplier)
 {
     return static_cast<const WebCore::StyleImage*>(p)->canRender(static_cast<const WebCore::RenderElement*>(renderer_raw), multiplier);

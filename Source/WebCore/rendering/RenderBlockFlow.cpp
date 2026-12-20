@@ -181,7 +181,7 @@ extern "C" WEBCORE_EXPORT uint32_t PaintInfo_paintBehavior(const void* p)
 
 extern "C" WEBCORE_EXPORT void PaintInfo_setPaintBehavior(void* p, uint32_t paintBehavior)
 {
-    static_cast<WebCore::PaintInfo*>(p)->paintBehavior = static_cast<WebCore::PaintBehavior>(paintBehavior);
+    static_cast<WebCore::PaintInfo*>(p)->paintBehavior = OptionSet<WebCore::PaintBehavior>::fromRaw(paintBehavior);
 }
 
 namespace WebCore {

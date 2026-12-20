@@ -1848,6 +1848,7 @@ void StyleImage_imageSize(const void*, const void*, float, float*, float*);
 float StyleImage_imageScaleFactor(const void*);
 bool StyleImage_imageHasNaturalDimensions(const void*);
 bool StyleImage_canRender(const void*, const void*, float);
+void* StyleImage_cachedImage(const void*);
 void* StyleImage_image(const void*, const void* renderer, float width, float height, bool isForFirstLine);
 bool Image_isBitmapImage(const void*);
 bool Image_isPDFDocumentImage(const void*);
