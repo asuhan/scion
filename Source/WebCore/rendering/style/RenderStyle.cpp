@@ -5914,6 +5914,7 @@ struct StyleMiscNonInheritedDataRaw {
     float opacity;
     double aspectRatioWidth;
     double aspectRatioHeight;
+    struct LengthPointRaw objectPosition;
     int32_t order;
     bool hasAttrContent;
     bool hasDisplayAffectedByAnimations;
@@ -5937,6 +5938,7 @@ extern "C" WEBCORE_EXPORT StyleMiscNonInheritedDataRaw RenderStyle_miscNonInheri
         static_cast<float>(style.opacity()),
         static_cast<double>(style.aspectRatioWidth()),
         static_cast<double>(style.aspectRatioHeight()),
+        lengthPointRaw(style.objectPosition()),
         static_cast<int32_t>(style.order()),
         style.hasAttrContent(),
         style.hasDisplayAffectedByAnimations(),
@@ -5962,10 +5964,15 @@ struct StyleRareNonInheritedDataRaw {
     struct LengthBoxRaw clip;
     struct LengthBoxRaw scrollMargin;
     struct LengthBoxRaw scrollPadding;
+    struct LengthSizeRaw pageSize;
     struct LengthRaw shapeMargin;
     float shapeImageThreshold;
     float perspective;
+    struct GapLengthRaw columnGap;
+    struct GapLengthRaw rowGap;
     struct LengthRaw offsetDistance;
+    struct LengthPointRaw offsetPosition;
+    struct LengthPointRaw offsetAnchor;
     uint8_t marginTrim;
     uint8_t contain;
     uint8_t scrollSnapStop;
@@ -6007,10 +6014,15 @@ extern "C" WEBCORE_EXPORT StyleRareNonInheritedDataRaw RenderStyle_rareNonInheri
         lengthBoxRaw(style.clip()),
         lengthBoxRaw(style.scrollMargin()),
         lengthBoxRaw(style.scrollPadding()),
+        lengthSizeRaw(style.pageSize()),
         Length_raw(&style.shapeMargin()),
         static_cast<float>(style.shapeImageThreshold()),
         static_cast<float>(style.perspective()),
+        gapLengthRaw(style.columnGap()),
+        gapLengthRaw(style.rowGap()),
         Length_raw(&style.offsetDistance()),
+        lengthPointRaw(style.offsetPosition()),
+        lengthPointRaw(style.offsetAnchor()),
         style.marginTrim().toRaw(),
         style.contain().toRaw(),
         static_cast<uint8_t>(style.scrollSnapStop()),
@@ -6297,6 +6309,18 @@ extern "C" WEBCORE_EXPORT StyleTransformDataRaw RenderStyle_transformData(const 
         Length_raw(&style.transformOriginY()),
         static_cast<float>(style.transformOriginZ()),
         static_cast<uint8_t>(style.transformBox()),
+    };
+}
+
+struct BorderDataRaw {
+    struct BorderDataRadiiRaw radii;
+};
+
+extern "C" WEBCORE_EXPORT BorderDataRaw RenderStyle_borderData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        borderDataRadiiRaw(style.borderRadii()),
     };
 }
 

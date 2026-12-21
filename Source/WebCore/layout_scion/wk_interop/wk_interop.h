@@ -2855,6 +2855,7 @@ struct StyleMiscNonInheritedDataRaw {
     float opacity;
     double aspectRatioWidth;
     double aspectRatioHeight;
+    struct LengthPointRaw objectPosition;
     int32_t order;
     bool hasAttrContent;
     bool hasDisplayAffectedByAnimations;
@@ -2879,10 +2880,15 @@ struct StyleRareNonInheritedDataRaw {
     struct LengthBoxRaw clip;
     struct LengthBoxRaw scrollMargin;
     struct LengthBoxRaw scrollPadding;
+    struct LengthSizeRaw pageSize;
     struct LengthRaw shapeMargin;
     float shapeImageThreshold;
     float perspective;
+    struct GapLengthRaw columnGap;
+    struct GapLengthRaw rowGap;
     struct LengthRaw offsetDistance;
+    struct LengthPointRaw offsetPosition;
+    struct LengthPointRaw offsetAnchor;
     uint8_t marginTrim;
     uint8_t contain;
     uint8_t scrollSnapStop;
@@ -3030,3 +3036,8 @@ struct StyleTransformDataRaw {
     uint8_t transformBox;
 };
 struct StyleTransformDataRaw RenderStyle_transformData(const void*);
+
+struct BorderDataRaw {
+    struct BorderDataRadiiRaw radii;
+};
+struct BorderDataRaw RenderStyle_borderData(const void*);
