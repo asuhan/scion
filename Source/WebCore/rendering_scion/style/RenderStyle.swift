@@ -612,22 +612,6 @@ func isSkippedContentRoot(style: RenderStyleWrapper, element: ElementWrapper?) -
   return element != nil && !element!.isRelevantToUser()
 }
 
-// Heap C++ copies of the size's Lengths, for one call; destroyLengthSizeRaw deletes them.
-func convertLengthSize(_ lengthSize: LengthSize) -> LengthSizeRaw {
-  return LengthSizeRaw(
-    width: wk_interop.Length_new_from_raw(lengthSize.width.raw()),
-    height: wk_interop.Length_new_from_raw(lengthSize.height.raw()))
-}
-
-func destroyLengthSizeRaw(_ lengthSize: LengthSizeRaw) {
-  if let width = lengthSize.width {
-    wk_interop.Length_destroy(width)
-  }
-  if let height = lengthSize.height {
-    wk_interop.Length_destroy(height)
-  }
-}
-
 private func convertLayoutSizeRaw(_ layoutSize: LayoutSizeRaw) -> LayoutSizeWrapper {
   return LayoutSizeWrapper(
     width: LayoutUnit.fromRawValue(value: layoutSize.width),
@@ -642,24 +626,12 @@ private func convertRoundedRectRadiiRaw(_ radii: RoundedRectRadiiRaw) -> Rounded
     bottomRight: convertLayoutSizeRaw(radii.bottomRight))
 }
 
-private func emptyBorderDataRadii() -> BorderDataRadiiRaw {
-  let emptyLayoutSizeRaw = LengthSizeRaw(width: nil, height: nil)
-  return BorderDataRadiiRaw(
-    topLeft: emptyLayoutSizeRaw, topRight: emptyLayoutSizeRaw, bottomLeft: emptyLayoutSizeRaw,
-    bottomRight: emptyLayoutSizeRaw)
-}
-
 private func convertLayoutBoxExtentRaw(_ extent: LayoutBoxExtentRaw) -> LayoutBoxExtent {
   return LayoutBoxExtent(
     top: LayoutUnit.fromRawValue(value: extent.top),
     right: LayoutUnit.fromRawValue(value: extent.right),
     bottom: LayoutUnit.fromRawValue(value: extent.bottom),
     left: LayoutUnit.fromRawValue(value: extent.left))
-}
-
-private func convertLengthSizeRaw(_ lengthSize: LengthSizeRaw) -> LengthSize {
-  return LengthSize(
-    width: Length(p: lengthSize.width), height: Length(p: lengthSize.height))
 }
 
 // Builds the Swift shadow list over the C++ one. The Lengths and the color point into the
@@ -1319,27 +1291,23 @@ class RenderStyleWrapper: Equatable {
   func borderEndWidth() -> Float32 { return wk_interop.RenderStyle_borderEndWidth(p!) }
 
   func borderTopLeftRadius() -> LengthSize {
-    return convertLengthSizeRaw(wk_interop.RenderStyle_borderTopLeftRadius(p!))
+    return LengthSize(raw: wk_interop.RenderStyle_borderTopLeftRadius(p!))
   }
 
   func borderTopRightRadius() -> LengthSize {
-    return convertLengthSizeRaw(wk_interop.RenderStyle_borderTopRightRadius(p!))
+    return LengthSize(raw: wk_interop.RenderStyle_borderTopRightRadius(p!))
   }
 
   func borderBottomLeftRadius() -> LengthSize {
-    return convertLengthSizeRaw(wk_interop.RenderStyle_borderBottomLeftRadius(p!))
+    return LengthSize(raw: wk_interop.RenderStyle_borderBottomLeftRadius(p!))
   }
 
   func borderBottomRightRadius() -> LengthSize {
-    return convertLengthSizeRaw(wk_interop.RenderStyle_borderBottomRightRadius(p!))
+    return LengthSize(raw: wk_interop.RenderStyle_borderBottomRightRadius(p!))
   }
 
   func borderRadii() -> BorderDataRadii {
-    let raw = wk_interop.RenderStyle_borderRadii(p!)
-    return BorderDataRadii(
-      topLeft: convertLengthSizeRaw(raw.topLeft), topRight: convertLengthSizeRaw(raw.topRight),
-      bottomLeft: convertLengthSizeRaw(raw.bottomLeft),
-      bottomRight: convertLengthSizeRaw(raw.bottomRight))
+    return BorderDataRadii(raw: wk_interop.RenderStyle_borderRadii(p!))
   }
 
   func hasBorderRadius() -> Bool { return wk_interop.RenderStyle_hasBorderRadius(p!) }
@@ -1655,25 +1623,12 @@ class RenderStyleWrapper: Equatable {
     leftWidth: LayoutUnit, rightWidth: LayoutUnit, radii: BorderDataRadii?,
     isHorizontalWritingMode: Bool, includeLogicalLeftEdge: Bool, includeLogicalRightEdge: Bool
   ) -> RoundedRect {
-    let radiiRaw =
-      radii != nil
-      ? OptionalBorderDataRadiiRaw(
-        value: BorderDataRadiiRaw(
-          topLeft: convertLengthSize(radii!.topLeft),
-          topRight: convertLengthSize(radii!.topRight),
-          bottomLeft: convertLengthSize(radii!.bottomLeft),
-          bottomRight: convertLengthSize(radii!.bottomRight)), is_valid: true)
-      : OptionalBorderDataRadiiRaw(value: emptyBorderDataRadii(), is_valid: false)
+    let radiiRaw = OptionalBorderDataRadiiRaw(
+      value: radii?.raw() ?? BorderDataRadiiRaw(), is_valid: radii != nil)
     let roundedRectRaw = wk_interop.RenderStyle_getRoundedInnerBorderFor(
       convertLayoutRect(borderRect), topWidth.rawValue(), bottomWidth.rawValue(),
       leftWidth.rawValue(), rightWidth.rawValue(), radiiRaw, isHorizontalWritingMode,
       includeLogicalLeftEdge, includeLogicalRightEdge)
-    if radiiRaw.is_valid {
-      destroyLengthSizeRaw(radiiRaw.value.topLeft)
-      destroyLengthSizeRaw(radiiRaw.value.topRight)
-      destroyLengthSizeRaw(radiiRaw.value.bottomLeft)
-      destroyLengthSizeRaw(radiiRaw.value.bottomRight)
-    }
     return RoundedRect(
       rect: convertLayoutRect(roundedRectRaw.rect),
       radii: convertRoundedRectRadiiRaw(roundedRectRaw.radii))
@@ -1922,9 +1877,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func backgroundSizeLength() -> LengthSize {
-    let length = wk_interop.RenderStyle_backgroundSizeLength(p!)
-    return LengthSize(
-      width: Length(p: length.width), height: Length(p: length.height))
+    return LengthSize(raw: wk_interop.RenderStyle_backgroundSizeLength(p!))
   }
 
   func backgroundLayers() -> FillLayerWrapper {
@@ -2395,17 +2348,11 @@ class RenderStyleWrapper: Equatable {
   func columnFill() -> ColumnFill { return currentMultiColData.fill }
 
   func columnGap() -> GapLength {
-    return RenderStyleWrapper.convertGapLength(wk_interop.RenderStyle_columnGap(p!))
+    return GapLength(raw: wk_interop.RenderStyle_columnGap(p!))
   }
 
   func rowGap() -> GapLength {
-    return RenderStyleWrapper.convertGapLength(wk_interop.RenderStyle_rowGap(p!))
-  }
-
-  private static func convertGapLength(_ gapRaw: GapLengthRaw) -> GapLength {
-    return gapRaw.isNormal
-      ? RenderStyleWrapper.normalGap
-      : GapLength(length: Length(p: gapRaw.length))
+    return GapLength(raw: wk_interop.RenderStyle_rowGap(p!))
   }
 
   func transform() -> TransformOperations {
@@ -2469,8 +2416,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func objectPosition() -> LengthPoint {
-    let position = wk_interop.RenderStyle_objectPosition(p!)
-    return LengthPoint(x: Length(p: position.x), y: Length(p: position.y))
+    return LengthPoint(raw: wk_interop.RenderStyle_objectPosition(p!))
   }
 
   // Return true if any transform related property (currently transform, translate, scale, rotate, transformStyle3D or perspective)
@@ -3446,9 +3392,8 @@ class RenderStyleWrapper: Equatable {
   }
 
   static func initialObjectPosition() -> LengthPoint {
-    let raw = wk_interop.RenderStyle_initialObjectPosition()
     return LengthPoint(
-      x: Length(adopting: raw.x), y: Length(adopting: raw.y))
+      x: Length(value: Float32(50), type: .Percent), y: Length(value: Float32(50), type: .Percent))
   }
 
   static func initialMinSize() -> Length {
@@ -3619,13 +3564,11 @@ class RenderStyleWrapper: Equatable {
   func offsetDistance() -> Length { return currentRareNonInheritedData.offsetDistance }
 
   func offsetPosition() -> LengthPoint {
-    let position = wk_interop.RenderStyle_offsetPosition(p!)
-    return LengthPoint(x: Length(p: position.x), y: Length(p: position.y))
+    return LengthPoint(raw: wk_interop.RenderStyle_offsetPosition(p!))
   }
 
   func offsetAnchor() -> LengthPoint {
-    let anchor = wk_interop.RenderStyle_offsetAnchor(p!)
-    return LengthPoint(x: Length(p: anchor.x), y: Length(p: anchor.y))
+    return LengthPoint(raw: wk_interop.RenderStyle_offsetAnchor(p!))
   }
 
   func offsetRotate() -> OffsetRotation {
@@ -3756,9 +3699,6 @@ class RenderStyleWrapper: Equatable {
   var inheritedFlags = InheritedFlags()
 
   var m_svgStyle = SVGRenderStyle()
-
-  // NB(asuhan): cache normal gap to avoid re-allocating empty Length objects, until we use native render style
-  private static let normalGap = GapLength()
 }
 
 func collapsedBorderStyle(style: BorderStyle) -> BorderStyle {

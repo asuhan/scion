@@ -23,6 +23,8 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+import wk_interop
+
 struct LengthPoint: Equatable {
   init() {
     self.init(x: Length(), y: Length())
@@ -31,6 +33,10 @@ struct LengthPoint: Equatable {
   init(x: Length, y: Length) {
     self.x = x
     self.y = y
+  }
+
+  init(raw: LengthPointRaw) {
+    self.init(x: Length(raw: raw.x), y: Length(raw: raw.y))
   }
 
   let x: Length

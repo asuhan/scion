@@ -23,11 +23,28 @@
  *
  */
 
-struct BorderDataRadii {
+import wk_interop
+
+struct BorderDataRadii: Equatable {
   let topLeft: LengthSize
   let topRight: LengthSize
   let bottomLeft: LengthSize
   let bottomRight: LengthSize
+}
+
+extension BorderDataRadii {
+  init(raw: BorderDataRadiiRaw) {
+    self.init(
+      topLeft: LengthSize(raw: raw.topLeft), topRight: LengthSize(raw: raw.topRight),
+      bottomLeft: LengthSize(raw: raw.bottomLeft), bottomRight: LengthSize(raw: raw.bottomRight))
+  }
+
+  // The calculation values are not reffed: these radii must outlive the result.
+  func raw() -> BorderDataRadiiRaw {
+    return BorderDataRadiiRaw(
+      topLeft: topLeft.raw(), topRight: topRight.raw(), bottomLeft: bottomLeft.raw(),
+      bottomRight: bottomRight.raw())
+  }
 }
 
 struct BorderData: Equatable {

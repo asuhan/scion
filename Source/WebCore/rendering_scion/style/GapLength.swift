@@ -28,9 +28,11 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+import wk_interop
+
 // This class wraps the length of a gap used by properties column-gap and row-gap.
 // The valid values are "normal" or a non-negative <length-percentage>.
-struct GapLength {
+struct GapLength: Equatable {
   init() {
     self.isNormal = true
     self.length = Length()
@@ -39,6 +41,10 @@ struct GapLength {
   init(length: Length) {
     self.isNormal = false
     self.length = length
+  }
+
+  init(raw: GapLengthRaw) {
+    self = raw.isNormal ? GapLength() : GapLength(length: Length(raw: raw.length))
   }
 
   let isNormal: Bool

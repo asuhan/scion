@@ -501,13 +501,13 @@ struct TransformOperationDataRaw {
 };
 
 struct LengthSizeRaw {
-    const void* width;
-    const void* height;
+    struct LengthRaw width;
+    struct LengthRaw height;
 };
 
 struct LengthPointRaw {
-    const void* x;
-    const void* y;
+    struct LengthRaw x;
+    struct LengthRaw y;
 };
 
 struct RoundedRectRadiiRaw {
@@ -548,7 +548,7 @@ struct OptionalBorderDataRadiiRaw {
 
 struct GapLengthRaw {
     bool isNormal;
-    const void* length;
+    struct LengthRaw length;
 };
 
 struct OffsetRotationRaw {
@@ -1532,7 +1532,6 @@ void RenderStyle_setLineBoxContain(const void*, uint8_t);
 float RenderStyle_computedStrokeWidth(const void*, int32_t, int32_t);
 bool RenderStyle_hasExplicitlySetStrokeWidth(const void*);
 void* RenderStyle_willChange(const void*);
-struct LengthPointRaw RenderStyle_initialObjectPosition();
 void* RenderStyle_initialMinSize();
 void* RenderStyle_initialMaxSize();
 const void* RenderStyle_backgroundColor(const void*);

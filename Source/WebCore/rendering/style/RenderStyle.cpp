@@ -215,33 +215,93 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_hasPseudoStyle(const void* p, uint32_
     return static_cast<const WebCore::RenderStyle*>(p)->hasPseudoStyle(static_cast<WebCore::PseudoId>(pseudo));
 }
 
-struct LengthSizeRaw {
-    const void* width;
-    const void* height;
+struct LengthRaw {
+    int32_t int_value;
+    float float_value;
+    const void* calculation_value;
+    uint8_t type;
+    bool has_quirk;
+    bool is_float;
+    bool is_empty_value;
 };
+
+struct LengthBoxRaw {
+    LengthRaw top;
+    LengthRaw right;
+    LengthRaw bottom;
+    LengthRaw left;
+};
+
+extern "C" LengthRaw Length_raw(const void*);
+
+static LengthBoxRaw lengthBoxRaw(const WebCore::LengthBox& box)
+{
+    return { Length_raw(&box.top()), Length_raw(&box.right()), Length_raw(&box.bottom()), Length_raw(&box.left()) };
+}
+
+struct LengthSizeRaw {
+    LengthRaw width;
+    LengthRaw height;
+};
+
+static LengthSizeRaw lengthSizeRaw(const WebCore::LengthSize& size)
+{
+    return { Length_raw(&size.width), Length_raw(&size.height) };
+}
+
+struct LengthPointRaw {
+    LengthRaw x;
+    LengthRaw y;
+};
+
+static LengthPointRaw lengthPointRaw(const WebCore::LengthPoint& point)
+{
+    return { Length_raw(&point.x), Length_raw(&point.y) };
+}
+
+struct GapLengthRaw {
+    bool isNormal;
+    LengthRaw length;
+};
+
+static GapLengthRaw gapLengthRaw(const WebCore::GapLength& gap)
+{
+    // GapLength::length() asserts that the gap is not normal.
+    if (gap.isNormal())
+        return { true, { } };
+    return { false, Length_raw(&gap.length()) };
+}
+
+struct BorderDataRadiiRaw {
+    LengthSizeRaw topLeft;
+    LengthSizeRaw topRight;
+    LengthSizeRaw bottomLeft;
+    LengthSizeRaw bottomRight;
+};
+
+static BorderDataRadiiRaw borderDataRadiiRaw(const WebCore::BorderDataRadii& radii)
+{
+    return { lengthSizeRaw(radii.topLeft), lengthSizeRaw(radii.topRight), lengthSizeRaw(radii.bottomLeft), lengthSizeRaw(radii.bottomRight) };
+}
 
 extern "C" WEBCORE_EXPORT LengthSizeRaw RenderStyle_borderTopLeftRadius(const void* p)
 {
-    const auto& radius = static_cast<const WebCore::RenderStyle*>(p)->borderTopLeftRadius();
-    return { &radius.width, &radius.height };
+    return lengthSizeRaw(static_cast<const WebCore::RenderStyle*>(p)->borderTopLeftRadius());
 }
 
 extern "C" WEBCORE_EXPORT LengthSizeRaw RenderStyle_borderTopRightRadius(const void* p)
 {
-    const auto& radius = static_cast<const WebCore::RenderStyle*>(p)->borderTopRightRadius();
-    return { &radius.width, &radius.height };
+    return lengthSizeRaw(static_cast<const WebCore::RenderStyle*>(p)->borderTopRightRadius());
 }
 
 extern "C" WEBCORE_EXPORT LengthSizeRaw RenderStyle_borderBottomLeftRadius(const void* p)
 {
-    const auto& radius = static_cast<const WebCore::RenderStyle*>(p)->borderBottomLeftRadius();
-    return { &radius.width, &radius.height };
+    return lengthSizeRaw(static_cast<const WebCore::RenderStyle*>(p)->borderBottomLeftRadius());
 }
 
 extern "C" WEBCORE_EXPORT LengthSizeRaw RenderStyle_borderBottomRightRadius(const void* p)
 {
-    const auto& radius = static_cast<const WebCore::RenderStyle*>(p)->borderBottomRightRadius();
-    return { &radius.width, &radius.height };
+    return lengthSizeRaw(static_cast<const WebCore::RenderStyle*>(p)->borderBottomRightRadius());
 }
 
 extern "C" WEBCORE_EXPORT const void* RenderStyle_backgroundLayers(const void* p)
@@ -320,31 +380,14 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_specifiesColumns(const void* p)
     return static_cast<const WebCore::RenderStyle*>(p)->specifiesColumns();
 }
 
-struct GapLengthRaw {
-    bool isNormal;
-    const void* length;
-};
-
-namespace {
-
-struct GapLengthRaw convertGapLength(const WebCore::GapLength& gap) {
-    // TODO(asuhan): allow access to length for normal gap and unify the paths here
-    if (gap.isNormal()) {
-        return { true, nullptr };
-    }
-    return { false, &gap.length() };
-}
-
-}  // namespace
-
 extern "C" WEBCORE_EXPORT GapLengthRaw RenderStyle_columnGap(const void* p)
 {
-    return convertGapLength(static_cast<const WebCore::RenderStyle*>(p)->columnGap());
+    return gapLengthRaw(static_cast<const WebCore::RenderStyle*>(p)->columnGap());
 }
 
 extern "C" WEBCORE_EXPORT GapLengthRaw RenderStyle_rowGap(const void* p)
 {
-    return convertGapLength(static_cast<const WebCore::RenderStyle*>(p)->rowGap());
+    return gapLengthRaw(static_cast<const WebCore::RenderStyle*>(p)->rowGap());
 }
 
 extern "C" WEBCORE_EXPORT bool RenderStyle_affectsTransform(const void* p)
@@ -367,15 +410,9 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_isInterCharacterRubyPosition(const vo
     return static_cast<const WebCore::RenderStyle*>(p)->isInterCharacterRubyPosition();
 }
 
-struct LengthPointRaw {
-    const void* x;
-    const void* y;
-};
-
 extern "C" WEBCORE_EXPORT LengthPointRaw RenderStyle_objectPosition(const void* p)
 {
-    const auto& object_position = static_cast<const WebCore::RenderStyle*>(p)->objectPosition();
-    return { &object_position.x, &object_position.y };
+    return lengthPointRaw(static_cast<const WebCore::RenderStyle*>(p)->objectPosition());
 }
 
 extern "C" WEBCORE_EXPORT int32_t RenderStyle_initialLetterDrop(const void* p)
@@ -386,30 +423,6 @@ extern "C" WEBCORE_EXPORT int32_t RenderStyle_initialLetterDrop(const void* p)
 extern "C" WEBCORE_EXPORT int32_t RenderStyle_initialLetterHeight(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->initialLetterHeight();
-}
-
-struct LengthRaw {
-    int32_t int_value;
-    float float_value;
-    const void* calculation_value;
-    uint8_t type;
-    bool has_quirk;
-    bool is_float;
-    bool is_empty_value;
-};
-
-struct LengthBoxRaw {
-    LengthRaw top;
-    LengthRaw right;
-    LengthRaw bottom;
-    LengthRaw left;
-};
-
-extern "C" LengthRaw Length_raw(const void*);
-
-static LengthBoxRaw lengthBoxRaw(const WebCore::LengthBox& box)
-{
-    return { Length_raw(&box.top()), Length_raw(&box.right()), Length_raw(&box.bottom()), Length_raw(&box.left()) };
 }
 
 extern "C" WEBCORE_EXPORT bool RenderStyle_hasSnapPosition(const void* p)
@@ -533,13 +546,6 @@ struct RoundedRectRaw {
     RoundedRectRadiiRaw radii;
 };
 
-struct BorderDataRadiiRaw {
-    LengthSizeRaw topLeft;
-    LengthSizeRaw topRight;
-    LengthSizeRaw bottomLeft;
-    LengthSizeRaw bottomRight;
-};
-
 struct OptionalBorderDataRadiiRaw {
     BorderDataRadiiRaw value;
     bool is_valid;
@@ -547,13 +553,7 @@ struct OptionalBorderDataRadiiRaw {
 
 extern "C" WEBCORE_EXPORT BorderDataRadiiRaw RenderStyle_borderRadii(const void* p)
 {
-    const auto& radii = static_cast<const WebCore::RenderStyle*>(p)->borderRadii();
-    return {
-        { &radii.topLeft.width, &radii.topLeft.height },
-        { &radii.topRight.width, &radii.topRight.height },
-        { &radii.bottomLeft.width, &radii.bottomLeft.height },
-        { &radii.bottomRight.width, &radii.bottomRight.height },
-    };
+    return borderDataRadiiRaw(static_cast<const WebCore::RenderStyle*>(p)->borderRadii());
 }
 
 namespace {
@@ -602,6 +602,16 @@ extern "C" WEBCORE_EXPORT RoundedRectRaw RenderStyle_getRoundedInnerBorderFor_in
     return { convertLayoutRect(rounded_rect.rect()), rounded_radii };
 }
 
+extern "C" const void* Length_new_from_raw(LengthRaw);
+
+static WebCore::LengthSize lengthSize(LengthSizeRaw raw)
+{
+    auto length = [](LengthRaw raw) {
+        return *std::unique_ptr<const WebCore::Length>(static_cast<const WebCore::Length*>(Length_new_from_raw(raw)));
+    };
+    return { length(raw.width), length(raw.height) };
+}
+
 extern "C" WEBCORE_EXPORT RoundedRectRaw RenderStyle_getRoundedInnerBorderFor(
     LayoutRectRaw borderRectRaw,
     int32_t topWidthRaw,
@@ -621,10 +631,10 @@ extern "C" WEBCORE_EXPORT RoundedRectRaw RenderStyle_getRoundedInnerBorderFor(
     std::optional<WebCore::BorderDataRadii> radii;
     if (radiiRaw.is_valid) {
         radii = WebCore::BorderDataRadii {
-            { *static_cast<const WebCore::Length*>(radiiRaw.value.topLeft.width), *static_cast<const WebCore::Length*>(radiiRaw.value.topLeft.height) },
-            { *static_cast<const WebCore::Length*>(radiiRaw.value.topRight.width), *static_cast<const WebCore::Length*>(radiiRaw.value.topRight.height) },
-            { *static_cast<const WebCore::Length*>(radiiRaw.value.bottomLeft.width), *static_cast<const WebCore::Length*>(radiiRaw.value.bottomLeft.height) },
-            { *static_cast<const WebCore::Length*>(radiiRaw.value.bottomRight.width), *static_cast<const WebCore::Length*>(radiiRaw.value.bottomRight.height) },
+            lengthSize(radiiRaw.value.topLeft),
+            lengthSize(radiiRaw.value.topRight),
+            lengthSize(radiiRaw.value.bottomLeft),
+            lengthSize(radiiRaw.value.bottomRight),
         };
     }
     const auto rounded_rect = WebCore::RenderStyle::getRoundedInnerBorderFor(
@@ -749,12 +759,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_hasExplicitlySetStrokeWidth(const voi
 extern "C" WEBCORE_EXPORT void* RenderStyle_willChange(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->willChange();
-}
-
-extern "C" WEBCORE_EXPORT LengthPointRaw RenderStyle_initialObjectPosition()
-{
-    const auto length_point = WebCore::RenderStyle::initialObjectPosition();
-    return { new WebCore::Length(length_point.x), new WebCore::Length(length_point.y) };
 }
 
 extern "C" WEBCORE_EXPORT void* RenderStyle_initialMinSize()
@@ -1134,15 +1138,13 @@ extern "C" WEBCORE_EXPORT uint8_t RenderStyle_backgroundSizeType(const void* p)
 
 extern "C" WEBCORE_EXPORT LengthSizeRaw RenderStyle_backgroundSizeLength(const void* p)
 {
-    const auto& length = static_cast<const WebCore::RenderStyle*>(p)->backgroundSizeLength();
-    return { &length.width, &length.height };
+    return lengthSizeRaw(static_cast<const WebCore::RenderStyle*>(p)->backgroundSizeLength());
 }
 
 // Lives here rather than in FillLayer.cpp, which would need its own LengthSizeRaw.
 extern "C" WEBCORE_EXPORT LengthSizeRaw FillLayer_sizeLength(const void* p)
 {
-    const auto& length = static_cast<const WebCore::FillLayer*>(p)->sizeLength();
-    return { &length.width, &length.height };
+    return lengthSizeRaw(static_cast<const WebCore::FillLayer*>(p)->sizeLength());
 }
 
 extern "C" WEBCORE_EXPORT bool RenderStyle_hasTransformRelatedProperty(const void* p)
@@ -1725,14 +1727,12 @@ extern "C" WEBCORE_EXPORT BlockEllipsisRaw RenderStyle_blockEllipsis(const void*
 
 extern "C" WEBCORE_EXPORT LengthPointRaw RenderStyle_offsetPosition(const void* p)
 {
-    const auto& offset_position = static_cast<const WebCore::RenderStyle*>(p)->offsetPosition();
-    return { &offset_position.x, &offset_position.y };
+    return lengthPointRaw(static_cast<const WebCore::RenderStyle*>(p)->offsetPosition());
 }
 
 extern "C" WEBCORE_EXPORT LengthPointRaw RenderStyle_offsetAnchor(const void* p)
 {
-    const auto& offset_anchor = static_cast<const WebCore::RenderStyle*>(p)->offsetAnchor();
-    return { &offset_anchor.x, &offset_anchor.y };
+    return lengthPointRaw(static_cast<const WebCore::RenderStyle*>(p)->offsetAnchor());
 }
 
 struct OffsetRotationRaw {

@@ -73,8 +73,7 @@ class FillLayerWrapper {
   var blendMode: BlendMode { return BlendMode(rawValue: wk_interop.FillLayer_blendMode(p))! }
 
   var sizeLength: LengthSize {
-    let raw = wk_interop.FillLayer_sizeLength(p)
-    return LengthSize(width: Length(p: raw.width), height: Length(p: raw.height))
+    return LengthSize(raw: wk_interop.FillLayer_sizeLength(p))
   }
 
   var sizeType: FillSizeType { return FillSizeType(rawValue: wk_interop.FillLayer_sizeType(p))! }

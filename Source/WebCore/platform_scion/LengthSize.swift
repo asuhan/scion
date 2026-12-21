@@ -17,7 +17,9 @@
     Boston, MA 02110-1301, USA.
 */
 
-struct LengthSize {
+import wk_interop
+
+struct LengthSize: Equatable {
   let width: Length
   let height: Length
 
@@ -27,6 +29,13 @@ struct LengthSize {
   }
 
   init() { self.init(width: Length(), height: Length()) }
+
+  init(raw: LengthSizeRaw) {
+    self.init(width: Length(raw: raw.width), height: Length(raw: raw.height))
+  }
+
+  // The calculation values are not reffed: this LengthSize must outlive the result.
+  func raw() -> LengthSizeRaw { return LengthSizeRaw(width: width.raw(), height: height.raw()) }
 
   func isEmpty() -> Bool { return width.isZero() || height.isZero() }
 }
