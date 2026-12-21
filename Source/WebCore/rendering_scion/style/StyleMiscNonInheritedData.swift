@@ -35,6 +35,8 @@ struct StyleMiscNonInheritedData {
 
   var aspectRatioWidth: Float64 = 1.0
   var aspectRatioHeight: Float64 = 1.0
+  var objectPosition = LengthPoint(
+    x: Length(value: Float32(50), type: .Percent), y: Length(value: Float32(50), type: .Percent))
   var order: Int32 = 0
   var hasAttrContent = false
   var hasDisplayAffectedByAnimations = false

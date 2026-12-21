@@ -26,10 +26,10 @@
 import wk_interop
 
 struct BorderDataRadii: Equatable {
-  let topLeft: LengthSize
-  let topRight: LengthSize
-  let bottomLeft: LengthSize
-  let bottomRight: LengthSize
+  var topLeft = LengthSize(width: Length(type: .Fixed), height: Length(type: .Fixed))
+  var topRight = LengthSize(width: Length(type: .Fixed), height: Length(type: .Fixed))
+  var bottomLeft = LengthSize(width: Length(type: .Fixed), height: Length(type: .Fixed))
+  var bottomRight = LengthSize(width: Length(type: .Fixed), height: Length(type: .Fixed))
 }
 
 extension BorderDataRadii {
@@ -49,4 +49,22 @@ extension BorderDataRadii {
 
 struct BorderData: Equatable {
   typealias Radii = BorderDataRadii
+
+  func hasBorderRadius() -> Bool {
+    return !radii.topLeft.isEmpty()
+      || !radii.topRight.isEmpty()
+      || !radii.bottomLeft.isEmpty()
+      || !radii.bottomRight.isEmpty()
+  }
+
+  func topLeftRadius() -> LengthSize { return radii.topLeft }
+
+  func topRightRadius() -> LengthSize { return radii.topRight }
+
+  func bottomLeftRadius() -> LengthSize { return radii.bottomLeft }
+
+  func bottomRightRadius() -> LengthSize { return radii.bottomRight }
+
+  // The sides and the image are still read from C++.
+  var radii = Radii()
 }

@@ -35,4 +35,7 @@ struct StyleSurroundData {
   var padding = LengthBox(
     top: Length(type: .Fixed), right: Length(type: .Fixed), bottom: Length(type: .Fixed),
     left: Length(type: .Fixed))
+
+  // RenderStyle copies this from C++ on its own, on first read.
+  var border = BorderData()
 }
