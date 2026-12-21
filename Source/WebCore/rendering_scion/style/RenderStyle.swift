@@ -1303,27 +1303,17 @@ class RenderStyleWrapper: Equatable {
 
   func borderEndWidth() -> Float32 { return wk_interop.RenderStyle_borderEndWidth(p!) }
 
-  func borderTopLeftRadius() -> LengthSize {
-    return LengthSize(raw: wk_interop.RenderStyle_borderTopLeftRadius(p!))
-  }
+  func borderTopLeftRadius() -> LengthSize { return currentBorderData.topLeftRadius() }
 
-  func borderTopRightRadius() -> LengthSize {
-    return LengthSize(raw: wk_interop.RenderStyle_borderTopRightRadius(p!))
-  }
+  func borderTopRightRadius() -> LengthSize { return currentBorderData.topRightRadius() }
 
-  func borderBottomLeftRadius() -> LengthSize {
-    return LengthSize(raw: wk_interop.RenderStyle_borderBottomLeftRadius(p!))
-  }
+  func borderBottomLeftRadius() -> LengthSize { return currentBorderData.bottomLeftRadius() }
 
-  func borderBottomRightRadius() -> LengthSize {
-    return LengthSize(raw: wk_interop.RenderStyle_borderBottomRightRadius(p!))
-  }
+  func borderBottomRightRadius() -> LengthSize { return currentBorderData.bottomRightRadius() }
 
-  func borderRadii() -> BorderDataRadii {
-    return BorderDataRadii(raw: wk_interop.RenderStyle_borderRadii(p!))
-  }
+  func borderRadii() -> BorderDataRadii { return currentBorderData.radii }
 
-  func hasBorderRadius() -> Bool { return wk_interop.RenderStyle_hasBorderRadius(p!) }
+  func hasBorderRadius() -> Bool { return currentBorderData.hasBorderRadius() }
 
   func hasOutline() -> Bool { return wk_interop.RenderStyle_hasOutline(p!) }
 
@@ -2360,13 +2350,9 @@ class RenderStyleWrapper: Equatable {
 
   func columnFill() -> ColumnFill { return currentMultiColData.fill }
 
-  func columnGap() -> GapLength {
-    return GapLength(raw: wk_interop.RenderStyle_columnGap(p!))
-  }
+  func columnGap() -> GapLength { return currentRareNonInheritedData.columnGap }
 
-  func rowGap() -> GapLength {
-    return GapLength(raw: wk_interop.RenderStyle_rowGap(p!))
-  }
+  func rowGap() -> GapLength { return currentRareNonInheritedData.rowGap }
 
   func transform() -> TransformOperations {
     // TODO(asuhan): implement this
@@ -2428,9 +2414,7 @@ class RenderStyleWrapper: Equatable {
     return currentMiscData.objectFit
   }
 
-  func objectPosition() -> LengthPoint {
-    return LengthPoint(raw: wk_interop.RenderStyle_objectPosition(p!))
-  }
+  func objectPosition() -> LengthPoint { return currentMiscData.objectPosition }
 
   // Return true if any transform related property (currently transform, translate, scale, rotate, transformStyle3D or perspective)
   // indicates that we are transforming. The usedTransformStyle3D is not used here because in many cases (such as for deciding
@@ -3576,13 +3560,9 @@ class RenderStyleWrapper: Equatable {
 
   func offsetDistance() -> Length { return currentRareNonInheritedData.offsetDistance }
 
-  func offsetPosition() -> LengthPoint {
-    return LengthPoint(raw: wk_interop.RenderStyle_offsetPosition(p!))
-  }
+  func offsetPosition() -> LengthPoint { return currentRareNonInheritedData.offsetPosition }
 
-  func offsetAnchor() -> LengthPoint {
-    return LengthPoint(raw: wk_interop.RenderStyle_offsetAnchor(p!))
-  }
+  func offsetAnchor() -> LengthPoint { return currentRareNonInheritedData.offsetAnchor }
 
   func offsetRotate() -> OffsetRotation {
     let offsetRotation = wk_interop.RenderStyle_offsetRotate(p!)
