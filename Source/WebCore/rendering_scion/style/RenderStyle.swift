@@ -733,6 +733,7 @@ class RenderStyleWrapper: Equatable {
   // Swift does not convert groups it never reads.
   private var convertedBoxEpoch = UInt64.max
   private var convertedSurroundEpoch = UInt64.max
+  private var convertedBorderEpoch = UInt64.max
   private var convertedMiscEpoch = UInt64.max
   private var convertedDeprecatedFlexibleBoxEpoch = UInt64.max
   private var convertedFlexibleBoxEpoch = UInt64.max
@@ -758,8 +759,20 @@ class RenderStyleWrapper: Equatable {
     if isStale(convertedSurroundEpoch) {
       nonInheritedData.surroundData = StyleSurroundData(RenderStyle_surroundData(p!))
       convertedSurroundEpoch = RenderStyleWrapper.copiesEpoch
+      // The new copy holds a default border.
+      convertedBorderEpoch = UInt64.max
     }
     return nonInheritedData.surroundData
+  }
+
+  // Converting surround data first keeps it from resetting the border afterwards.
+  private var currentBorderData: BorderData {
+    _ = currentSurroundData
+    if isStale(convertedBorderEpoch) {
+      nonInheritedData.surroundData.border = BorderData(RenderStyle_borderData(p!))
+      convertedBorderEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return nonInheritedData.surroundData.border
   }
 
   private var currentMiscData: StyleMiscNonInheritedData {
