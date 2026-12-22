@@ -1128,16 +1128,58 @@ func RenderViewScion_shouldUsePrintingLayout(_ viewRaw: UnsafeRawPointer) -> Boo
   return view.shouldUsePrintingLayout()
 }
 
-@_cdecl("RenderViewScion_boxesWithScrollSnapPositionsIsEmpty")
-func RenderViewScion_boxesWithScrollSnapPositionsIsEmpty(_ viewRaw: UnsafeRawPointer) -> Bool {
+@_cdecl("RenderViewScion_registerBoxWithScrollSnapPositions")
+func RenderViewScion_registerBoxWithScrollSnapPositions(
+  _ viewRaw: UnsafeMutableRawPointer, _ boxRaw: UnsafeMutableRawPointer
+) {
   let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
-  return view.boxesWithScrollSnapPositionsIsEmpty()
+  view.registerBoxWithScrollSnapPositions(
+    createRenderObjectWrapperOrNative(boxRaw) as! RenderBoxWrapper)
 }
 
-@_cdecl("RenderViewScion_containerQueryBoxesIsEmpty")
-func RenderViewScion_containerQueryBoxesIsEmpty(_ viewRaw: UnsafeRawPointer) -> Bool {
+@_cdecl("RenderViewScion_unregisterBoxWithScrollSnapPositions")
+func RenderViewScion_unregisterBoxWithScrollSnapPositions(
+  _ viewRaw: UnsafeMutableRawPointer, _ boxRaw: UnsafeMutableRawPointer
+) {
   let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
-  return view.containerQueryBoxesIsEmpty()
+  view.unregisterBoxWithScrollSnapPositions(
+    createRenderObjectWrapperOrNative(boxRaw) as! RenderBoxWrapper)
+}
+
+@_cdecl("RenderViewScion_registerContainerQueryBox")
+func RenderViewScion_registerContainerQueryBox(
+  _ viewRaw: UnsafeMutableRawPointer, _ boxRaw: UnsafeMutableRawPointer
+) {
+  let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
+  view.registerContainerQueryBox(createRenderObjectWrapperOrNative(boxRaw) as! RenderBoxWrapper)
+}
+
+@_cdecl("RenderViewScion_unregisterContainerQueryBox")
+func RenderViewScion_unregisterContainerQueryBox(
+  _ viewRaw: UnsafeMutableRawPointer, _ boxRaw: UnsafeMutableRawPointer
+) {
+  let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
+  view.unregisterContainerQueryBox(createRenderObjectWrapperOrNative(boxRaw) as! RenderBoxWrapper)
+}
+
+@_cdecl("RenderViewScion_boxesWithScrollSnapPositions")
+func RenderViewScion_boxesWithScrollSnapPositions(
+  _ viewRaw: UnsafeRawPointer, _ setRaw: UnsafeMutableRawPointer
+) {
+  let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
+  for box in view.boxesWithScrollSnapPositions() {
+    RenderBoxSet_add(setRaw, wkRenderObject(box))
+  }
+}
+
+@_cdecl("RenderViewScion_containerQueryBoxes")
+func RenderViewScion_containerQueryBoxes(
+  _ viewRaw: UnsafeRawPointer, _ setRaw: UnsafeMutableRawPointer
+) {
+  let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
+  for box in view.containerQueryBoxes() {
+    RenderBoxSet_add(setRaw, wkRenderObject(box))
+  }
 }
 
 @_cdecl("RenderViewScion_setWk")

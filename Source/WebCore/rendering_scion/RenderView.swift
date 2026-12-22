@@ -927,35 +927,33 @@ class RenderViewWrapper: RenderBlockFlowWrapper {
   }
 
   func registerBoxWithScrollSnapPositions(_ box: RenderBoxWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    m_boxesWithScrollSnapPositions[CPtrToInt(box.id())] = box
   }
 
   func unregisterBoxWithScrollSnapPositions(_ box: RenderBoxWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    m_boxesWithScrollSnapPositions[CPtrToInt(box.id())] = nil
   }
 
   func registerContainerQueryBox(_ box: RenderBoxWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    m_containerQueryBoxes[CPtrToInt(box.id())] = box
   }
 
   func unregisterContainerQueryBox(_ box: RenderBoxWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    m_containerQueryBoxes[CPtrToInt(box.id())] = nil
   }
 
-  // TODO(asuhan): remove when boxesWithScrollSnapPositions is implemented
-  func boxesWithScrollSnapPositionsIsEmpty() -> Bool {
+  func boxesWithScrollSnapPositions() -> [RenderBoxWrapper] {
     assert(isNativeImpl())
-    return true
+    return [RenderBoxWrapper](m_boxesWithScrollSnapPositions.values)
   }
 
-  // TODO(asuhan): remove when containerQueryBoxes is implemented
-  func containerQueryBoxesIsEmpty() -> Bool {
+  func containerQueryBoxes() -> [RenderBoxWrapper] {
     assert(isNativeImpl())
-    return true
+    return [RenderBoxWrapper](m_containerQueryBoxes.values)
   }
 
   func viewTransitionRoot() -> RenderElementWrapper? {
@@ -1174,6 +1172,10 @@ class RenderViewWrapper: RenderBlockFlowWrapper {
     [:]
   private var m_SVGSVGElementsWithPausedImageAnimation: Set<UInt> = []
   private var m_visibleInViewportRenderers: Set<UInt> = []
+
+  // Keyed by id: a C++ box gets a new wrapper each time it crosses.
+  private var m_boxesWithScrollSnapPositions: [UInt: RenderBoxWrapper] = [:]
+  private var m_containerQueryBoxes: [UInt: RenderBoxWrapper] = [:]
 
   private var m_viewTransitionRoot: RenderElementWrapper? = nil
 

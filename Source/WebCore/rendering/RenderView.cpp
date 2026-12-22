@@ -1455,13 +1455,13 @@ RenderLayer* RenderView::takeStyleChangeLayerTreeMutationRoot()
 
 void RenderView::registerBoxWithScrollSnapPositions(const RenderBox& box)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->registerBoxWithScrollSnapPositions(box); return; }
     m_boxesWithScrollSnapPositions.add(box);
 }
 
 void RenderView::unregisterBoxWithScrollSnapPositions(const RenderBox& box)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->unregisterBoxWithScrollSnapPositions(box); return; }
     m_boxesWithScrollSnapPositions.remove(box);
 }
 
@@ -1473,13 +1473,13 @@ const SingleThreadWeakHashSet<const RenderBox>& RenderView::boxesWithScrollSnapP
 
 void RenderView::registerContainerQueryBox(const RenderBox& box)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->registerContainerQueryBox(box); return; }
     m_containerQueryBoxes.add(box);
 }
 
 void RenderView::unregisterContainerQueryBox(const RenderBox& box)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->unregisterContainerQueryBox(box); return; }
     m_containerQueryBoxes.remove(box);
 }
 

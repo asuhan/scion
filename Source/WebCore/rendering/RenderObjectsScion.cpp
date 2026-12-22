@@ -1679,9 +1679,17 @@ extern "C" void* RepaintRegionAccumulator_create(void*);
 
 extern "C" void RepaintRegionAccumulator_destroy(void*);
 
-extern "C" bool RenderViewScion_boxesWithScrollSnapPositionsIsEmpty(const void*);
+extern "C" void RenderViewScion_registerBoxWithScrollSnapPositions(void*, const void*);
 
-extern "C" bool RenderViewScion_containerQueryBoxesIsEmpty(const void*);
+extern "C" void RenderViewScion_unregisterBoxWithScrollSnapPositions(void*, const void*);
+
+extern "C" void RenderViewScion_registerContainerQueryBox(void*, const void*);
+
+extern "C" void RenderViewScion_unregisterContainerQueryBox(void*, const void*);
+
+extern "C" void RenderViewScion_boxesWithScrollSnapPositions(const void*, void*);
+
+extern "C" void RenderViewScion_containerQueryBoxes(const void*, void*);
 
 namespace {
 
@@ -5823,24 +5831,38 @@ RenderLayer* RenderViewScion::takeStyleChangeLayerTreeMutationRoot()
     return static_cast<RenderLayer*>(RenderViewScion_takeStyleChangeLayerTreeMutationRoot(m_handle));
 }
 
+void RenderViewScion::registerBoxWithScrollSnapPositions(const RenderBox& box)
+{
+    RenderViewScion_registerBoxWithScrollSnapPositions(m_handle, &box);
+}
+
+void RenderViewScion::unregisterBoxWithScrollSnapPositions(const RenderBox& box)
+{
+    RenderViewScion_unregisterBoxWithScrollSnapPositions(m_handle, &box);
+}
+
+void RenderViewScion::registerContainerQueryBox(const RenderBox& box)
+{
+    RenderViewScion_registerContainerQueryBox(m_handle, &box);
+}
+
+void RenderViewScion::unregisterContainerQueryBox(const RenderBox& box)
+{
+    RenderViewScion_unregisterContainerQueryBox(m_handle, &box);
+}
+
 const SingleThreadWeakHashSet<const RenderBox>& RenderViewScion::boxesWithScrollSnapPositions() const
 {
-    static SingleThreadWeakHashSet<const RenderBox> unused;
-    if (boxesWithScrollSnapPositionsIsEmpty()) {
-        return unused;
-    }
-    ASSERT_NOT_REACHED();
-    return unused;
+    m_boxesWithScrollSnapPositions.clear();
+    RenderViewScion_boxesWithScrollSnapPositions(m_handle, &m_boxesWithScrollSnapPositions);
+    return m_boxesWithScrollSnapPositions;
 }
 
 const SingleThreadWeakHashSet<const RenderBox>& RenderViewScion::containerQueryBoxes() const
 {
-    static SingleThreadWeakHashSet<const RenderBox> unused;
-    if (containerQueryBoxesIsEmpty()) {
-        return unused;
-    }
-    ASSERT_NOT_REACHED();
-    return unused;
+    m_containerQueryBoxes.clear();
+    RenderViewScion_containerQueryBoxes(m_handle, &m_containerQueryBoxes);
+    return m_containerQueryBoxes;
 }
 
 SingleThreadWeakPtr<RenderElement> RenderViewScion::viewTransitionRoot() const
@@ -5901,16 +5923,6 @@ void* RenderViewScion::createRepaintRegionAccumulator() const
 void RenderViewScion::destroyRepaintRegionAccumulator(void* accumulatedRepaintRegion)
 {
     RepaintRegionAccumulator_destroy(accumulatedRepaintRegion);
-}
-
-bool RenderViewScion::boxesWithScrollSnapPositionsIsEmpty() const
-{
-    return RenderViewScion_boxesWithScrollSnapPositionsIsEmpty(m_handle);
-}
-
-bool RenderViewScion::containerQueryBoxesIsEmpty() const
-{
-    return RenderViewScion_containerQueryBoxesIsEmpty(m_handle);
 }
 
 bool LegacyRenderSVGRootScion::isEmbeddedThroughSVGImage() const

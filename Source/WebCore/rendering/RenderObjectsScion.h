@@ -1615,6 +1615,14 @@ public:
 
     RenderLayer* takeStyleChangeLayerTreeMutationRoot();
 
+    void registerBoxWithScrollSnapPositions(const RenderBox&);
+
+    void unregisterBoxWithScrollSnapPositions(const RenderBox&);
+
+    void registerContainerQueryBox(const RenderBox&);
+
+    void unregisterContainerQueryBox(const RenderBox&);
+
     const SingleThreadWeakHashSet<const RenderBox>& boxesWithScrollSnapPositions() const;
 
     const SingleThreadWeakHashSet<const RenderBox>& containerQueryBoxes() const;
@@ -1646,14 +1654,12 @@ public:
     void* handle() const { return m_handle; }
 
 private:
-    // TODO(asuhan): remove when containerQueryBoxes is implemented
-    bool boxesWithScrollSnapPositionsIsEmpty() const;
-    // TODO(asuhan): remove when containerQueryBoxes is implemented
-    bool containerQueryBoxesIsEmpty() const;
-
     void* m_handle;
     void* m_accumulatedRepaintRegion;
     mutable IntRect m_printRect;
+    // Copies of the Swift view's sets, refilled on every read.
+    mutable SingleThreadWeakHashSet<const RenderBox> m_boxesWithScrollSnapPositions;
+    mutable SingleThreadWeakHashSet<const RenderBox> m_containerQueryBoxes;
 };
 
 class RenderTableScion final {

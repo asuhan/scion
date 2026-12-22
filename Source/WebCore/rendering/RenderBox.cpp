@@ -101,6 +101,11 @@
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
 
+extern "C" WEBCORE_EXPORT void RenderBoxSet_add(void* set, const void* box)
+{
+    static_cast<WTF::SingleThreadWeakHashSet<const WebCore::RenderBox>*>(set)->add(*static_cast<const WebCore::RenderBox*>(box));
+}
+
 extern "C" WEBCORE_EXPORT int32_t RenderBox_x(const void* p)
 {
     const auto x = static_cast<const WebCore::RenderBox*>(p)->x();
