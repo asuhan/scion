@@ -1604,9 +1604,15 @@ RenderLayer* RenderObject::enclosingLayer() const
     return nullptr;
 }
 
+std::optional<bool> RenderObject::wasSkippedDuringLastLayoutDueToContentVisibility() const
+{
+    if (m_scion) { return m_scion->wasSkippedDuringLastLayoutDueToContentVisibility(); }
+    return everHadLayout() ? std::make_optional(m_stateBitfields.hasFlag(StateFlag::WasSkippedDuringLastLayoutDueToContentVisibility)) : std::nullopt;
+}
+
 RenderBox& RenderObject::enclosingBox() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->enclosingBox(); }
     return *lineageOfType<RenderBox>(const_cast<RenderObject&>(*this)).first();
 }
 
@@ -1618,7 +1624,7 @@ RenderBoxModelObject& RenderObject::enclosingBoxModelObject() const
 
 RenderBox* RenderObject::enclosingScrollableContainer() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->enclosingScrollableContainer(); }
     // Walk up the container chain to find the scrollable container that contains
     // this RenderObject. The important thing here is that `container()` respects
     // the containing block chain for positioned elements. This is important because
@@ -2804,7 +2810,7 @@ void RenderObject::mapAbsoluteToLocalPoint(OptionSet<MapCoordinatesMode> mode, T
 
 bool RenderObject::shouldUseTransformFromContainer(const RenderObject* containerObject) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->shouldUseTransformFromContainer(containerObject); }
     if (isTransformed())
         return true;
     if (containerObject && containerObject->style().hasPerspective())

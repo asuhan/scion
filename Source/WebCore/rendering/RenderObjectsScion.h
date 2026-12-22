@@ -640,6 +640,14 @@ public:
 
     void* handle() const { return m_handle; }
 
+    RenderBox& enclosingBox() const;
+
+    RenderBox* enclosingScrollableContainer() const;
+
+    std::optional<bool> wasSkippedDuringLastLayoutDueToContentVisibility() const;
+
+    bool shouldUseTransformFromContainer(const RenderObject* containerObject) const;
+
 private:
     void* m_handle;
 };
@@ -798,6 +806,8 @@ public:
     void setLastChild(RenderObject*);
 
     void* handle() const { return m_handle; }
+
+    bool hasEligibleContainmentForSizeQuery() const;
 
 private:
     void* m_handle;
@@ -1267,6 +1277,12 @@ public:
 
     void* handle() const { return m_handle; }
 
+    LayoutSize logicalSize() const;
+
+    LayoutSize contentLogicalSize() const;
+
+    LayoutUnit contentLogicalWidth() const;
+
 private:
     void* m_handle;
 };
@@ -1700,6 +1716,10 @@ public:
 
     void setWk(void*);
 
+    RenderTableRow* firstRow() const;
+
+    RenderTableRow* lastRow() const;
+
 private:
     void* m_handle;
 };
@@ -1716,6 +1736,10 @@ public:
     void didInsertTableCell(RenderTableCell&, RenderObject*);
 
     void setWk(void*);
+
+    RenderTableCell* firstCell() const;
+
+    RenderTableCell* lastCell() const;
 
 private:
     void* m_handle;

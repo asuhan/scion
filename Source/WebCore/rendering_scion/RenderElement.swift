@@ -605,6 +605,22 @@ class RenderElementWrapper: RenderObjectWrapper {
       || shouldApplySizeOrStyleContainment(style().contentVisibility() != .Visible)
   }
 
+  func hasEligibleContainmentForSizeQuery() -> Bool {
+    assert(isNativeImpl())
+    if !shouldApplyLayoutContainment() {
+      return false
+    }
+
+    switch style().containerType() {
+    case .InlineSize:
+      return shouldApplyInlineSizeContainment()
+    case .Size:
+      return shouldApplySizeContainment()
+    case .Normal:
+      return true
+    }
+  }
+
   func shouldApplyAnyContainment() -> Bool {
     assert(isNativeImpl())
     return shouldApplyLayoutOrPaintContainment()

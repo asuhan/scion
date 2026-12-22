@@ -1370,6 +1370,41 @@ func RenderObjectScion_useDarkAppearance(_ objectRaw: UnsafeRawPointer) -> Bool 
   return object.useDarkAppearance()
 }
 
+@_cdecl("RenderObjectScion_enclosingBox")
+func RenderObjectScion_enclosingBox(_ objectRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return wkRenderObject(object.enclosingBox())
+}
+
+@_cdecl("RenderObjectScion_enclosingScrollableContainer")
+func RenderObjectScion_enclosingScrollableContainer(_ objectRaw: UnsafeRawPointer)
+  -> UnsafeMutableRawPointer?
+{
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return wkRenderObject(object.enclosingScrollableContainer())
+}
+
+@_cdecl("RenderObjectScion_wasSkippedDuringLastLayoutDueToContentVisibility")
+func RenderObjectScion_wasSkippedDuringLastLayoutDueToContentVisibility(
+  _ objectRaw: UnsafeRawPointer, _ wasSkippedRaw: UnsafeMutablePointer<Bool>
+) -> Bool {
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  guard let wasSkipped = object.wasSkippedDuringLastLayoutDueToContentVisibility() else {
+    return false
+  }
+  wasSkippedRaw.pointee = wasSkipped
+  return true
+}
+
+@_cdecl("RenderObjectScion_shouldUseTransformFromContainer")
+func RenderObjectScion_shouldUseTransformFromContainer(
+  _ objectRaw: UnsafeRawPointer, _ containerRaw: UnsafeMutableRawPointer?
+) -> Bool {
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  let container = containerRaw != nil ? createRenderObjectWrapperOrNative(containerRaw!) : nil
+  return object.shouldUseTransformFromContainer(container)
+}
+
 @_cdecl("RenderObjectScion_enclosingFragmentedFlow")
 func RenderObjectScion_enclosingFragmentedFlow(_ objectRaw: UnsafeRawPointer)
   -> UnsafeMutableRawPointer?
@@ -3372,6 +3407,12 @@ func RenderElementScion_setOutOfFlowChildNeedsStaticPositionLayout(
 ) {
   let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()
   element.setOutOfFlowChildNeedsStaticPositionLayout()
+}
+
+@_cdecl("RenderElementScion_hasEligibleContainmentForSizeQuery")
+func RenderElementScion_hasEligibleContainmentForSizeQuery(_ elementRaw: UnsafeRawPointer) -> Bool {
+  let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()
+  return element.hasEligibleContainmentForSizeQuery()
 }
 
 @_cdecl("RenderElementScion_shouldApplyLayoutOrPaintContainment")
@@ -5565,10 +5606,34 @@ func RenderTableColScion_willBeRemovedFromTree(_ objectRaw: UnsafeMutableRawPoin
   object.willBeRemovedFromTree()
 }
 
+@_cdecl("RenderTableRowScion_firstCell")
+func RenderTableRowScion_firstCell(_ rowRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let row = Unmanaged<RenderTableRowWrapper>.fromOpaque(rowRaw).takeUnretainedValue()
+  return wkRenderObject(row.firstCell())
+}
+
+@_cdecl("RenderTableRowScion_lastCell")
+func RenderTableRowScion_lastCell(_ rowRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let row = Unmanaged<RenderTableRowWrapper>.fromOpaque(rowRaw).takeUnretainedValue()
+  return wkRenderObject(row.lastCell())
+}
+
 @_cdecl("RenderTableRowScion_willBeRemovedFromTree")
 func RenderTableRowScion_willBeRemovedFromTree(_ objectRaw: UnsafeMutableRawPointer) {
   let object = Unmanaged<RenderTableRowWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
   object.willBeRemovedFromTree()
+}
+
+@_cdecl("RenderTableSectionScion_firstRow")
+func RenderTableSectionScion_firstRow(_ sectionRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let section = Unmanaged<RenderTableSectionWrapper>.fromOpaque(sectionRaw).takeUnretainedValue()
+  return wkRenderObject(section.firstRow())
+}
+
+@_cdecl("RenderTableSectionScion_lastRow")
+func RenderTableSectionScion_lastRow(_ sectionRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let section = Unmanaged<RenderTableSectionWrapper>.fromOpaque(sectionRaw).takeUnretainedValue()
+  return wkRenderObject(section.lastRow())
 }
 
 @_cdecl("RenderTableSectionScion_willBeRemovedFromTree")
@@ -6928,6 +6993,26 @@ func RenderBoxScion_isScrollContainerX(_ boxRaw: UnsafeRawPointer) -> Bool {
 func RenderBoxScion_isScrollContainerY(_ boxRaw: UnsafeRawPointer) -> Bool {
   let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
   return box.isScrollContainerY()
+}
+
+@_cdecl("RenderBoxScion_logicalSize")
+func RenderBoxScion_logicalSize(_ boxRaw: UnsafeRawPointer) -> LayoutSizeRaw {
+  let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  let size = box.logicalSize()
+  return LayoutSizeRaw(width: size.width().rawValue(), height: size.height().rawValue())
+}
+
+@_cdecl("RenderBoxScion_contentLogicalSize")
+func RenderBoxScion_contentLogicalSize(_ boxRaw: UnsafeRawPointer) -> LayoutSizeRaw {
+  let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  let size = box.contentLogicalSize()
+  return LayoutSizeRaw(width: size.width().rawValue(), height: size.height().rawValue())
+}
+
+@_cdecl("RenderBoxScion_contentLogicalWidth")
+func RenderBoxScion_contentLogicalWidth(_ boxRaw: UnsafeRawPointer) -> Int32 {
+  let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  return box.contentLogicalWidth().rawValue()
 }
 
 @_cdecl("RenderBoxScion_contentLogicalHeight")

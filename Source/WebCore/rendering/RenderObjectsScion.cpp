@@ -98,6 +98,10 @@ extern "C" void* RenderObjectScion_enclosingLayer(const void*);
 
 extern "C" bool RenderObjectScion_useDarkAppearance(const void*);
 
+extern "C" void* RenderObjectScion_enclosingBox(const void*);
+extern "C" void* RenderObjectScion_enclosingScrollableContainer(const void*);
+extern "C" bool RenderObjectScion_wasSkippedDuringLastLayoutDueToContentVisibility(const void*, bool*);
+extern "C" bool RenderObjectScion_shouldUseTransformFromContainer(const void*, const void*);
 extern "C" void* RenderObjectScion_enclosingFragmentedFlow(const void*);
 
 extern "C" bool RenderObjectScion_canHaveGeneratedChildren(const void*);
@@ -695,6 +699,8 @@ extern "C" void RenderElementScion_setChildNeedsLayout(void*, bool);
 
 extern "C" void RenderElementScion_setOutOfFlowChildNeedsStaticPositionLayout(void*);
 
+extern "C" bool RenderElementScion_hasEligibleContainmentForSizeQuery(const void*);
+
 extern "C" bool RenderElementScion_shouldApplyLayoutOrPaintContainment(const void*);
 
 extern "C" void RenderElementScion_setNeedsSimplifiedNormalFlowLayout(void*);
@@ -1163,6 +1169,12 @@ extern "C" LayoutPointRaw RenderBoxScion_location(const void*);
 extern "C" LayoutPointRaw RenderBoxScion_contentBoxLocation(const void*);
 
 extern "C" FloatQuadRaw RenderBoxScion_absoluteContentQuad(const void*);
+
+extern "C" LayoutSizeRaw RenderBoxScion_logicalSize(const void*);
+
+extern "C" LayoutSizeRaw RenderBoxScion_contentLogicalSize(const void*);
+
+extern "C" int32_t RenderBoxScion_contentLogicalWidth(const void*);
 
 extern "C" LayoutSizeRaw RenderBoxScion_locationOffset(const void*);
 
@@ -1751,6 +1763,20 @@ RenderElement* RenderObjectScion::firstNonAnonymousAncestor() const { return sta
 RenderLayer* RenderObjectScion::enclosingLayer() const { return static_cast<RenderLayer*>(RenderObjectScion_enclosingLayer(m_handle)); }
 
 bool RenderObjectScion::useDarkAppearance() const { return RenderObjectScion_useDarkAppearance(m_handle); }
+
+RenderBox& RenderObjectScion::enclosingBox() const { return *static_cast<RenderBox*>(RenderObjectScion_enclosingBox(m_handle)); }
+
+RenderBox* RenderObjectScion::enclosingScrollableContainer() const { return static_cast<RenderBox*>(RenderObjectScion_enclosingScrollableContainer(m_handle)); }
+
+std::optional<bool> RenderObjectScion::wasSkippedDuringLastLayoutDueToContentVisibility() const
+{
+    bool wasSkipped = false;
+    if (!RenderObjectScion_wasSkippedDuringLastLayoutDueToContentVisibility(m_handle, &wasSkipped))
+        return std::nullopt;
+    return wasSkipped;
+}
+
+bool RenderObjectScion::shouldUseTransformFromContainer(const RenderObject* containerObject) const { return RenderObjectScion_shouldUseTransformFromContainer(m_handle, containerObject); }
 
 RenderFragmentedFlow* RenderObjectScion::enclosingFragmentedFlow() const { return static_cast<RenderFragmentedFlow*>(RenderObjectScion_enclosingFragmentedFlow(m_handle)); }
 
@@ -2600,6 +2626,11 @@ void RenderElementScion::setChildNeedsLayout(MarkingBehavior markParents)
 void RenderElementScion::setOutOfFlowChildNeedsStaticPositionLayout()
 {
     RenderElementScion_setOutOfFlowChildNeedsStaticPositionLayout(m_handle);
+}
+
+bool RenderElementScion::hasEligibleContainmentForSizeQuery() const
+{
+    return RenderElementScion_hasEligibleContainmentForSizeQuery(m_handle);
 }
 
 bool RenderElementScion::shouldApplyLayoutOrPaintContainment() const
@@ -4020,9 +4051,37 @@ void RenderTableColScion::willBeRemovedFromTree()
     RenderTableColScion_willBeRemovedFromTree(m_handle);
 }
 
+extern "C" void* RenderTableRowScion_firstCell(const void*);
+
+RenderTableCell* RenderTableRowScion::firstCell() const
+{
+    return static_cast<RenderTableCell*>(RenderTableRowScion_firstCell(m_handle));
+}
+
+extern "C" void* RenderTableRowScion_lastCell(const void*);
+
+RenderTableCell* RenderTableRowScion::lastCell() const
+{
+    return static_cast<RenderTableCell*>(RenderTableRowScion_lastCell(m_handle));
+}
+
 void RenderTableRowScion::willBeRemovedFromTree()
 {
     RenderTableRowScion_willBeRemovedFromTree(m_handle);
+}
+
+extern "C" void* RenderTableSectionScion_firstRow(const void*);
+
+RenderTableRow* RenderTableSectionScion::firstRow() const
+{
+    return static_cast<RenderTableRow*>(RenderTableSectionScion_firstRow(m_handle));
+}
+
+extern "C" void* RenderTableSectionScion_lastRow(const void*);
+
+RenderTableRow* RenderTableSectionScion::lastRow() const
+{
+    return static_cast<RenderTableRow*>(RenderTableSectionScion_lastRow(m_handle));
 }
 
 void RenderTableSectionScion::willBeRemovedFromTree()
@@ -4245,6 +4304,23 @@ LayoutSize RenderBoxScion::locationOffset() const
 {
     const auto size = RenderBoxScion_locationOffset(m_handle);
     return { LayoutUnit::fromRawValue(size.width), LayoutUnit::fromRawValue(size.height) };
+}
+
+LayoutSize RenderBoxScion::logicalSize() const
+{
+    const auto size = RenderBoxScion_logicalSize(m_handle);
+    return { LayoutUnit::fromRawValue(size.width), LayoutUnit::fromRawValue(size.height) };
+}
+
+LayoutSize RenderBoxScion::contentLogicalSize() const
+{
+    const auto size = RenderBoxScion_contentLogicalSize(m_handle);
+    return { LayoutUnit::fromRawValue(size.width), LayoutUnit::fromRawValue(size.height) };
+}
+
+LayoutUnit RenderBoxScion::contentLogicalWidth() const
+{
+    return LayoutUnit::fromRawValue(RenderBoxScion_contentLogicalWidth(m_handle));
 }
 
 LayoutSize RenderBoxScion::size() const

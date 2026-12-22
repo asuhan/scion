@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "RenderObjectsScion.h"
 #include "RenderTableSection.h"
 
 namespace WebCore {
@@ -145,13 +146,13 @@ inline RenderTableRow* RenderTableRow::previousRow() const
 
 inline RenderTableRow* RenderTableSection::firstRow() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->firstRow(); }
     return downcast<RenderTableRow>(RenderBox::firstChild());
 }
 
 inline RenderTableRow* RenderTableSection::lastRow() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->lastRow(); }
     return downcast<RenderTableRow>(RenderBox::lastChild());
 }
 

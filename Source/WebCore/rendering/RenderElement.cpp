@@ -3260,7 +3260,7 @@ bool RenderElement::isSkippedContentRoot() const
 
 bool RenderElement::hasEligibleContainmentForSizeQuery() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->hasEligibleContainmentForSizeQuery(); }
     if (!shouldApplyLayoutContainment())
         return false;
 

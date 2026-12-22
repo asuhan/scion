@@ -25,6 +25,7 @@
 #pragma once
 
 #include "RenderBlockFlow.h"
+#include "RenderObjectsScion.h"
 #include "RenderTableRow.h"
 #include "RenderTableSection.h"
 
@@ -306,13 +307,13 @@ inline bool RenderTableCell::isBaselineAligned() const
 
 inline RenderTableCell* RenderTableRow::firstCell() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->firstCell(); }
     return downcast<RenderTableCell>(RenderBox::firstChild());
 }
 
 inline RenderTableCell* RenderTableRow::lastCell() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->lastCell(); }
     return downcast<RenderTableCell>(RenderBox::lastChild());
 }
 

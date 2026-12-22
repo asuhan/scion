@@ -562,11 +562,7 @@ public:
     bool beingDestroyed() const;
 
     bool everHadLayout() const;
-    std::optional<bool> wasSkippedDuringLastLayoutDueToContentVisibility() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return everHadLayout() ? std::make_optional(m_stateBitfields.hasFlag(StateFlag::WasSkippedDuringLastLayoutDueToContentVisibility)) : std::nullopt;
-    }
+    std::optional<bool> wasSkippedDuringLastLayoutDueToContentVisibility() const;
 
     static ScrollAnchoringController* searchParentChainForScrollAnchoringController(const RenderObject&);
 

@@ -77,12 +77,12 @@ inline LayoutUnit RenderBox::contentLogicalHeight() const
 }
 inline LayoutSize RenderBox::contentLogicalSize() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->contentLogicalSize(); }
     return style().isHorizontalWritingMode() ? contentSize() : contentSize().transposedSize();
 }
 inline LayoutUnit RenderBox::contentLogicalWidth() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->contentLogicalWidth(); }
     return style().isHorizontalWritingMode() ? contentWidth() : contentHeight();
 }
 inline LayoutSize RenderBox::contentSize() const
@@ -157,7 +157,7 @@ inline LayoutUnit RenderBox::logicalRightVisualOverflow() const
 }
 inline LayoutSize RenderBox::logicalSize() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->logicalSize(); }
     return style().isHorizontalWritingMode() ? m_frameRect.size() : m_frameRect.size().transposedSize();
 }
 inline LayoutUnit RenderBox::logicalWidth() const
