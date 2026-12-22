@@ -2710,6 +2710,7 @@ void* Text_renderer(const void*);
 void* Resolver_styleForPseudoElement(void*, void*, struct PseudoElementRequestRaw, const void*);
 void EventRegionContext_unite(void*, struct FloatRoundedRectRaw, void*, const void*, bool);
 bool EventRegionContext_contains(void*, struct IntRectRaw);
+struct ColorRaw Color_toSRGBALossy(struct ColorRaw);
 double Color_luminance(struct ColorRaw);
 struct ColorRaw Color_lightened(struct ColorRaw);
 struct ColorRaw Color_darkened(struct ColorRaw);

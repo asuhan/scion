@@ -75,6 +75,11 @@ WebCore::Color toColor(const ColorRaw& raw)
     return color(WebCore::PackedColor::RGBA { WebCore::SRGBA<uint8_t> { raw.red, raw.green, raw.blue, raw.alpha } });
 }
 
+extern "C" WEBCORE_EXPORT ColorRaw Color_toSRGBALossy(ColorRaw raw)
+{
+    return toColorRaw(toColor(raw).toColorTypeLossy<WebCore::SRGBA<uint8_t>>());
+}
+
 extern "C" WEBCORE_EXPORT double Color_luminance(ColorRaw raw)
 {
     return toColor(raw).luminance();

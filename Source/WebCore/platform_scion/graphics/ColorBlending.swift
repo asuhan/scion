@@ -27,6 +27,37 @@
 
 // This is an implementation of Porter-Duff's "source-over" equation.
 func blendSourceOver(backdrop: ColorWrapper, source: ColorWrapper) -> ColorWrapper {
-  // TODO(asuhan): implement this
-  fatalError("Not implemented")
+  if !backdrop.isVisible() || source.isOpaque() {
+    return source
+  }
+
+  if !source.isVisible() {
+    return backdrop
+  }
+
+  let backdropSRGBA = backdrop.toSRGBALossy()
+  let sourceSRGBA = source.toSRGBALossy()
+
+  if backdropSRGBA.alpha == 0 || sourceSRGBA.alpha == 255 {
+    return source
+  }
+
+  if sourceSRGBA.alpha == 0 {
+    return backdrop
+  }
+
+  let backdropA = Int32(backdropSRGBA.alpha)
+  let sourceA = Int32(sourceSRGBA.alpha)
+  let d = 0xFF * (backdropA + sourceA) - backdropA * sourceA
+  let a = d / 0xFF
+  let blend = { (backdropC: UInt8, sourceC: UInt8) -> UInt8 in
+    let c = Int32(backdropC) * backdropA * (0xFF - sourceA) + 0xFF * sourceA * Int32(sourceC)
+    return UInt8(clamping: c / d)
+  }
+
+  return ColorWrapper(
+    SRGBA(
+      red: blend(backdropSRGBA.red, sourceSRGBA.red),
+      green: blend(backdropSRGBA.green, sourceSRGBA.green),
+      blue: blend(backdropSRGBA.blue, sourceSRGBA.blue), alpha: UInt8(clamping: a)))
 }

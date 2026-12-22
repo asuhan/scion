@@ -114,6 +114,11 @@ struct ColorWrapper: Equatable {
     return outOfLine?.resolvedAlpha() ?? convertByteAlphaToFloat(srgba.alpha)
   }
 
+  // toColorTypeLossy<SRGBA<uint8_t>>() upstream.
+  func toSRGBALossy() -> SRGBA<UInt8> {
+    return outOfLine == nil ? srgba : ColorWrapper(raw: wk_interop.Color_toSRGBALossy(raw())).srgba
+  }
+
   func luminance() -> Float64 { return wk_interop.Color_luminance(raw()) }
 
   func lightened() -> ColorWrapper { return ColorWrapper(raw: wk_interop.Color_lightened(raw())) }
