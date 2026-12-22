@@ -27,6 +27,7 @@
 #include "GraphicsContext.h"
 
 #include "BidiResolver.h"
+#include "ColorRaw.h"
 #include "DecomposedGlyphs.h"
 #include "DisplayListReplayer.h"
 #include "Filter.h"
@@ -68,24 +69,16 @@ extern "C" WEBCORE_EXPORT bool GraphicsContext_detectingContentfulPaint(const vo
     return static_cast<const WebCore::GraphicsContext*>(p)->detectingContentfulPaint();
 }
 
-struct SRGBARaw {
-    uint8_t red;
-    uint8_t green;
-    uint8_t blue;
-    uint8_t alpha;
-};
-
-extern "C" WEBCORE_EXPORT SRGBARaw GraphicsContext_fillColor(const void* p)
+extern "C" WEBCORE_EXPORT ColorRaw GraphicsContext_fillColor(const void* p)
 {
     const auto& color = static_cast<const WebCore::GraphicsContext*>(p)->fillColor();
-    const auto [r, g, b, a] = color.tryGetAsSRGBABytes()->resolved();
-    return { r, g, b, a };
+    return toColorRaw(color);
 }
 
-extern "C" WEBCORE_EXPORT void GraphicsContext_setFillColor(void* p, SRGBARaw color)
+extern "C" WEBCORE_EXPORT void GraphicsContext_setFillColor(void* p, ColorRaw color)
 {
     static_cast<WebCore::GraphicsContext*>(p)->setFillColor(
-        WebCore::SRGBA<uint8_t> { color.red, color.green, color.blue, color.alpha });
+        toColor(color));
 }
 
 extern "C" WEBCORE_EXPORT void GraphicsContext_setFillRule(void* p, uint8_t fillRule)
@@ -93,11 +86,10 @@ extern "C" WEBCORE_EXPORT void GraphicsContext_setFillRule(void* p, uint8_t fill
     static_cast<WebCore::GraphicsContext*>(p)->setFillRule(static_cast<WebCore::WindRule>(fillRule));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw GraphicsContext_strokeColor(const void* p)
+extern "C" WEBCORE_EXPORT ColorRaw GraphicsContext_strokeColor(const void* p)
 {
     const auto& color = static_cast<const WebCore::GraphicsContext*>(p)->strokeColor();
-    const auto [r, g, b, a] = color.tryGetAsSRGBABytes()->resolved();
-    return { r, g, b, a };
+    return toColorRaw(color);
 }
 
 extern "C" WEBCORE_EXPORT uint8_t GraphicsContext_strokeStyle(const void* p)
@@ -110,12 +102,12 @@ extern "C" WEBCORE_EXPORT void GraphicsContext_setStrokeStyle(void* p, uint8_t s
     static_cast<WebCore::GraphicsContext*>(p)->setStrokeStyle(static_cast<WebCore::StrokeStyle>(style));
 }
 
-extern "C" WEBCORE_EXPORT void GraphicsContext_setDropShadow(void* p, float offset_width, float offset_height, float radius, SRGBARaw color, bool legacy_radius_mode, float opacity)
+extern "C" WEBCORE_EXPORT void GraphicsContext_setDropShadow(void* p, float offset_width, float offset_height, float radius, ColorRaw color, bool legacy_radius_mode, float opacity)
 {
     static_cast<WebCore::GraphicsContext*>(p)->setDropShadow({
         { offset_width, offset_height },
         radius,
-        WebCore::SRGBA<uint8_t> { color.red, color.green, color.blue, color.alpha },
+        toColor(color),
         legacy_radius_mode ? WebCore::ShadowRadiusMode::Legacy : WebCore::ShadowRadiusMode::Default,
         opacity
     });
@@ -126,10 +118,10 @@ extern "C" WEBCORE_EXPORT void GraphicsContext_clearDropShadow(void* p)
     static_cast<WebCore::GraphicsContext*>(p)->clearDropShadow();
 }
 
-extern "C" WEBCORE_EXPORT void GraphicsContext_setStrokeColor(void* p, SRGBARaw color)
+extern "C" WEBCORE_EXPORT void GraphicsContext_setStrokeColor(void* p, ColorRaw color)
 {
     static_cast<WebCore::GraphicsContext*>(p)->setStrokeColor(
-        WebCore::SRGBA<uint8_t> { color.red, color.green, color.blue, color.alpha });
+        toColor(color));
 }
 
 extern "C" WEBCORE_EXPORT float GraphicsContext_strokeThickness(const void* p)
@@ -282,22 +274,22 @@ extern "C" WEBCORE_EXPORT void GraphicsContext_fillRectWithClipping(void* p, Flo
             : WebCore::GraphicsContext::RequiresClipToRect::No);
 }
 
-extern "C" WEBCORE_EXPORT void GraphicsContext_fillRect(void* p, FloatRectRaw rect_raw, SRGBARaw srgba)
+extern "C" WEBCORE_EXPORT void GraphicsContext_fillRect(void* p, FloatRectRaw rect_raw, ColorRaw srgba)
 {
-    static_cast<WebCore::GraphicsContext*>(p)->fillRect({ rect_raw.x, rect_raw.y, rect_raw.width, rect_raw.height }, WebCore::SRGBA { srgba.red, srgba.green, srgba.blue, srgba.alpha });
+    static_cast<WebCore::GraphicsContext*>(p)->fillRect({ rect_raw.x, rect_raw.y, rect_raw.width, rect_raw.height }, toColor(srgba));
 }
 
-extern "C" WEBCORE_EXPORT void GraphicsContext_drawFocusRingRects(void* p, const FloatRectRaw* rects_raw, uint64_t count, float outlineOffset, float outlineWidth, SRGBARaw srgba)
+extern "C" WEBCORE_EXPORT void GraphicsContext_drawFocusRingRects(void* p, const FloatRectRaw* rects_raw, uint64_t count, float outlineOffset, float outlineWidth, ColorRaw srgba)
 {
     Vector<WebCore::FloatRect> rects(count, [&](size_t i) {
         return WebCore::FloatRect { rects_raw[i].x, rects_raw[i].y, rects_raw[i].width, rects_raw[i].height };
     });
-    static_cast<WebCore::GraphicsContext*>(p)->drawFocusRing(rects, outlineOffset, outlineWidth, WebCore::SRGBA { srgba.red, srgba.green, srgba.blue, srgba.alpha });
+    static_cast<WebCore::GraphicsContext*>(p)->drawFocusRing(rects, outlineOffset, outlineWidth, toColor(srgba));
 }
 
-extern "C" WEBCORE_EXPORT void GraphicsContext_fillRectComposite(void* p, FloatRectRaw rect_raw, SRGBARaw srgba, uint8_t op, uint8_t blendMode)
+extern "C" WEBCORE_EXPORT void GraphicsContext_fillRectComposite(void* p, FloatRectRaw rect_raw, ColorRaw srgba, uint8_t op, uint8_t blendMode)
 {
-    static_cast<WebCore::GraphicsContext*>(p)->fillRect({ rect_raw.x, rect_raw.y, rect_raw.width, rect_raw.height }, WebCore::SRGBA { srgba.red, srgba.green, srgba.blue, srgba.alpha }, static_cast<WebCore::CompositeOperator>(op), static_cast<WebCore::BlendMode>(blendMode));
+    static_cast<WebCore::GraphicsContext*>(p)->fillRect({ rect_raw.x, rect_raw.y, rect_raw.width, rect_raw.height }, toColor(srgba), static_cast<WebCore::CompositeOperator>(op), static_cast<WebCore::BlendMode>(blendMode));
 }
 
 struct FloatSizeRaw {
@@ -389,20 +381,20 @@ WebCore::FloatRoundedRect toFloatRoundedRect(FloatRoundedRectRaw rect)
 
 } // namespace
 
-extern "C" WEBCORE_EXPORT void GraphicsContext_fillRoundedRect(void* p, FloatRoundedRectRaw rectRaw, SRGBARaw srgba, uint8_t blendMode)
+extern "C" WEBCORE_EXPORT void GraphicsContext_fillRoundedRect(void* p, FloatRoundedRectRaw rectRaw, ColorRaw srgba, uint8_t blendMode)
 {
     static_cast<WebCore::GraphicsContext*>(p)->fillRoundedRect(
         toFloatRoundedRect(rectRaw),
-        WebCore::SRGBA { srgba.red, srgba.green, srgba.blue, srgba.alpha },
+        toColor(srgba),
         static_cast<WebCore::BlendMode>(blendMode));
 }
 
-extern "C" WEBCORE_EXPORT void GraphicsContext_fillRectWithRoundedHole(void* p, FloatRectRaw rectRaw, FloatRoundedRectRaw roundedHoleRectRaw, SRGBARaw srgba)
+extern "C" WEBCORE_EXPORT void GraphicsContext_fillRectWithRoundedHole(void* p, FloatRectRaw rectRaw, FloatRoundedRectRaw roundedHoleRectRaw, ColorRaw srgba)
 {
     static_cast<WebCore::GraphicsContext*>(p)->fillRectWithRoundedHole(
         toFloatRect(rectRaw),
         toFloatRoundedRect(roundedHoleRectRaw),
-        WebCore::SRGBA { srgba.red, srgba.green, srgba.blue, srgba.alpha });
+        toColor(srgba));
 }
 
 extern "C" WEBCORE_EXPORT void GraphicsContext_clearRect(void* p, FloatRectRaw rect_raw)
@@ -504,9 +496,9 @@ extern "C" WEBCORE_EXPORT void GraphicsContext_drawLineForText(void* p, FloatRec
     static_cast<WebCore::GraphicsContext*>(p)->drawLineForText({ rect_raw.x, rect_raw.y, rect_raw.width, rect_raw.height }, printing, doubleUnderlines, static_cast<WebCore::StrokeStyle>(style));
 }
 
-extern "C" WEBCORE_EXPORT void GraphicsContext_drawDotsForDocumentMarker(void* p, FloatRectRaw rect, uint8_t mode, SRGBARaw color)
+extern "C" WEBCORE_EXPORT void GraphicsContext_drawDotsForDocumentMarker(void* p, FloatRectRaw rect, uint8_t mode, ColorRaw color)
 {
-    WebCore::DocumentMarkerLineStyle style { static_cast<WebCore::DocumentMarkerLineStyleMode>(mode), WebCore::Color { WebCore::SRGBA<uint8_t> { color.red, color.green, color.blue, color.alpha } } };
+    WebCore::DocumentMarkerLineStyle style { static_cast<WebCore::DocumentMarkerLineStyleMode>(mode), toColor(color) };
     static_cast<WebCore::GraphicsContext*>(p)->drawDotsForDocumentMarker({ rect.x, rect.y, rect.width, rect.height }, style);
 }
 

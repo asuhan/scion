@@ -28,42 +28,6 @@
 
 #include "Color.h"
 
-struct SRGBARaw {
-    uint8_t red;
-    uint8_t green;
-    uint8_t blue;
-    uint8_t alpha;
-};
-
-extern "C" WEBCORE_EXPORT double SRGBA_relativeLuminance(SRGBARaw srgba)
-{
-    WebCore::Color color({ srgba.red, srgba.green, srgba.blue, srgba.alpha });
-    return WebCore::relativeLuminance(color);
-}
-
-extern "C" WEBCORE_EXPORT SRGBARaw SRGBA_colorWithAlphaMultipliedBy(SRGBARaw srgba, float amount)
-{
-    WebCore::Color color({ srgba.red, srgba.green, srgba.blue, srgba.alpha });
-    auto [r, g, b, a] = color.colorWithAlphaMultipliedBy(amount).toColorTypeLossy<WebCore::SRGBA<uint8_t>>().resolved();
-    return { r, g, b, a };
-}
-
-extern "C" WEBCORE_EXPORT SRGBARaw SRGBA_lightened(SRGBARaw srgba)
-{
-    WebCore::Color color({ srgba.red, srgba.green, srgba.blue, srgba.alpha });
-    const auto lightened = color.lightened();
-    auto [r, g, b, a] = lightened.asInline().resolved();
-    return { r, g, b, a };
-}
-
-extern "C" WEBCORE_EXPORT SRGBARaw SRGBA_darkened(SRGBARaw srgba)
-{
-    WebCore::Color color({ srgba.red, srgba.green, srgba.blue, srgba.alpha });
-    const auto darkened = color.darkened();
-    auto [r, g, b, a] = darkened.asInline().resolved();
-    return { r, g, b, a };
-}
-
 namespace WebCore {
 
 double relativeLuminance(const Color& color)

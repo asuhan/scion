@@ -48,6 +48,7 @@
 #include "CanvasRenderingContext2D.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
+#include "ColorRaw.h"
 #include "Comment.h"
 #include "CommonAtomStrings.h"
 #include "CommonVM.h"
@@ -460,17 +461,10 @@ extern "C" WEBCORE_EXPORT uint32_t Document_styleColorOptions(const void* raw, c
     return static_cast<const WebCore::Document*>(raw)->styleColorOptions(static_cast<const WebCore::RenderStyle*>(style_raw)).toRaw();
 }
 
-struct SRGBARaw {
-    uint8_t red;
-    uint8_t green;
-    uint8_t blue;
-    uint8_t alpha;
-};
-
-extern "C" WEBCORE_EXPORT uint8_t Document_compositeOperatorForBackgroundColor(const void* raw, SRGBARaw srgba, const void* rendererRaw)
+extern "C" WEBCORE_EXPORT uint8_t Document_compositeOperatorForBackgroundColor(const void* raw, ColorRaw srgba, const void* rendererRaw)
 {
     const auto document = static_cast<const WebCore::Document*>(raw);
-    WebCore::Color color(WebCore::SRGBA { srgba.red, srgba.green, srgba.blue, srgba.alpha });
+    auto color = toColor(srgba);
     const auto& renderer = *static_cast<const WebCore::RenderObject*>(rendererRaw);
     return static_cast<uint8_t>(document->compositeOperatorForBackgroundColor(color, renderer));
 }

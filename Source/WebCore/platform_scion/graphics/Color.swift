@@ -25,7 +25,30 @@
 
 import wk_interop
 
-// TODO(asuhan): Support more color types, not just sRGB.
+// The component order and color spaces of C++ Color's out of line colors.
+enum ColorSpace: UInt8 {
+  case A98RGB
+  case DisplayP3
+  case ExtendedA98RGB
+  case ExtendedDisplayP3
+  case ExtendedLinearSRGB
+  case ExtendedProPhotoRGB
+  case ExtendedRec2020
+  case ExtendedSRGB
+  case HSL
+  case HWB
+  case LCH
+  case Lab
+  case LinearSRGB
+  case OKLCH
+  case OKLab
+  case ProPhotoRGB
+  case Rec2020
+  case SRGB
+  case XYZ_D50
+  case XYZ_D65
+}
+
 struct ColorWrapper: Equatable {
   struct Flags: OptionSet {
     let rawValue: UInt8
@@ -36,74 +59,87 @@ struct ColorWrapper: Equatable {
 
   init() {
     srgba = SRGBA(red: 0, green: 0, blue: 0, alpha: 0)
+    outOfLine = nil
+    flags = []
     valid = false
   }
 
   init(_ color: SRGBA<UInt8>, _ flags: Flags = []) {
-    assert(flags.isEmpty)
     srgba = color
+    outOfLine = nil
+    self.flags = flags
     valid = true
+  }
+
+  init(raw: ColorRaw) {
+    srgba = SRGBA(red: raw.red, green: raw.green, blue: raw.blue, alpha: raw.alpha)
+    outOfLine =
+      raw.is_out_of_line
+      ? OutOfLineComponents(
+        c1: raw.c1, c2: raw.c2, c3: raw.c3, alpha: raw.c4,
+        colorSpace: ColorSpace(rawValue: raw.color_space)!) : nil
+    var flags: Flags = []
+    if raw.is_semantic { flags.insert(.Semantic) }
+    if raw.uses_color_function_serialization { flags.insert(.UseColorFunctionSerialization) }
+    self.flags = flags
+    valid = raw.is_valid
+  }
+
+  func raw() -> ColorRaw {
+    return ColorRaw(
+      red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha,
+      c1: outOfLine?.c1 ?? 0, c2: outOfLine?.c2 ?? 0, c3: outOfLine?.c3 ?? 0,
+      c4: outOfLine?.alpha ?? 0, color_space: outOfLine?.colorSpace.rawValue ?? 0,
+      is_out_of_line: outOfLine != nil, is_valid: valid, is_semantic: isSemantic(),
+      uses_color_function_serialization: usesColorFunctionSerialization())
   }
 
   func isValid() -> Bool { return valid }
 
-  func isOpaque() -> Bool { return srgba.alpha == 255 }
+  func isSemantic() -> Bool { return flags.contains(.Semantic) }
 
-  func isVisible() -> Bool { return srgba.alpha > 0 }
-
-  func alphaAsFloat() -> Float32 { return convertByteAlphaToFloat(srgba.alpha) }
-
-  func luminance() -> Float64 {
-    let srgba = toSRGBA()
-    return wk_interop.SRGBA_relativeLuminance(
-      SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha))
+  func usesColorFunctionSerialization() -> Bool {
+    return flags.contains(.UseColorFunctionSerialization)
   }
 
-  func lightened() -> ColorWrapper {
-    let srgba = toSRGBA()
-    let d = wk_interop.SRGBA_lightened(
-      SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha))
-    return ColorWrapper(SRGBA(red: d.red, green: d.green, blue: d.blue, alpha: d.alpha))
+  func isOpaque() -> Bool {
+    return outOfLine != nil ? outOfLine!.resolvedAlpha() == 1 : srgba.alpha == 255
   }
 
-  func darkened() -> ColorWrapper {
-    let srgba = toSRGBA()
-    let d = wk_interop.SRGBA_darkened(
-      SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha))
-    return ColorWrapper(SRGBA(red: d.red, green: d.green, blue: d.blue, alpha: d.alpha))
+  func isVisible() -> Bool {
+    return outOfLine != nil ? outOfLine!.resolvedAlpha() > 0 : srgba.alpha > 0
   }
+
+  func alphaAsFloat() -> Float32 {
+    return outOfLine?.resolvedAlpha() ?? convertByteAlphaToFloat(srgba.alpha)
+  }
+
+  func luminance() -> Float64 { return wk_interop.Color_luminance(raw()) }
+
+  func lightened() -> ColorWrapper { return ColorWrapper(raw: wk_interop.Color_lightened(raw())) }
+
+  func darkened() -> ColorWrapper { return ColorWrapper(raw: wk_interop.Color_darkened(raw())) }
 
   func invertedColorWithAlpha(alpha: Float32) -> ColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return ColorWrapper(raw: wk_interop.Color_invertedColorWithAlpha(raw(), alpha))
   }
 
   func colorWithAlphaMultipliedBy(amount: Float32) -> ColorWrapper {
-    let srgba = toSRGBA()
-    let d = wk_interop.SRGBA_colorWithAlphaMultipliedBy(
-      SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha), amount)
-    return ColorWrapper(SRGBA(red: d.red, green: d.green, blue: d.blue, alpha: d.alpha))
+    return ColorWrapper(raw: wk_interop.Color_colorWithAlphaMultipliedBy(raw(), amount))
   }
 
   func colorWithAlpha(_ alpha: Float32) -> ColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return ColorWrapper(raw: wk_interop.Color_colorWithAlpha(raw(), alpha))
   }
 
+  // SRGBA<uint8_t>::colorWithAlphaByte() upstream: only for inline colors.
   func colorWithAlphaByte(_ overrideAlpha: UInt8) -> ColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(outOfLine == nil)
+    return ColorWrapper(
+      SRGBA(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: overrideAlpha))
   }
 
-  func opaqueColor() -> ColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
-
-  // Like upstream's toColorTypeLossy, an invalid color converts to transparent black.
-  func toSRGBA() -> SRGBA<UInt8> {
-    return srgba
-  }
+  func opaqueColor() -> ColorWrapper { return colorWithAlpha(1) }
 
   static var transparentBlack = ColorWrapper(SRGBA(red: 0, green: 0, blue: 0, alpha: 0))
 
@@ -113,11 +149,25 @@ struct ColorWrapper: Equatable {
 
   static var lightGray = ColorWrapper(SRGBA(red: 192, green: 192, blue: 192))
 
-  private let srgba: SRGBA<UInt8>
+  // Out of line and inline colors are always unequal, as in C++.
+  fileprivate struct OutOfLineComponents: Equatable {
+    func resolvedAlpha() -> Float32 { return alpha.isNaN ? 0 : alpha }
+
+    let c1: Float32
+    let c2: Float32
+    let c3: Float32
+    let alpha: Float32
+    let colorSpace: ColorSpace
+  }
+
+  // An inline color; transparent black when the color is out of line or invalid.
+  fileprivate let srgba: SRGBA<UInt8>
+  fileprivate let outOfLine: OutOfLineComponents?
+  fileprivate let flags: Flags
   private let valid: Bool
 }
 
 func equalIgnoringSemanticColor(a: ColorWrapper, b: ColorWrapper) -> Bool {
-  // TODO(asuhan): revisit this for out of line colors and semantic flags
-  return a.toSRGBA() == b.toSRGBA()
+  return a.srgba == b.srgba && a.outOfLine == b.outOfLine && a.isValid() == b.isValid()
+    && a.usesColorFunctionSerialization() == b.usesColorFunctionSerialization()
 }

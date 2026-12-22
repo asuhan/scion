@@ -37,10 +37,6 @@ private func effectiveRendererForAppearance(renderObject: RenderObjectWrapper)
   return renderer
 }
 
-private func convertColor(_ c: SRGBARaw) -> ColorWrapper {
-  return ColorWrapper(SRGBA(red: c.red, green: c.green, blue: c.blue, alpha: c.alpha))
-}
-
 struct RenderTheme {
   init(_ p: UnsafeMutableRawPointer) { self.p = p }
 
@@ -373,89 +369,104 @@ struct RenderTheme {
   // Text selection colors.
   func activeSelectionBackgroundColor(options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(
-      wk_interop.RenderTheme_activeSelectionBackgroundColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw:
+        wk_interop.RenderTheme_activeSelectionBackgroundColor(p!, UInt32(options.rawValue)))
   }
 
   func inactiveSelectionBackgroundColor(options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(
-      wk_interop.RenderTheme_inactiveSelectionBackgroundColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw:
+        wk_interop.RenderTheme_inactiveSelectionBackgroundColor(p!, UInt32(options.rawValue)))
   }
 
   func transformSelectionBackgroundColor(color: ColorWrapper, options: StyleColorOptions)
     -> ColorWrapper
   {
     assert(!isNativeImpl())
-    let srgba = color.toSRGBA()
-    return convertColor(
-      wk_interop.RenderTheme_transformSelectionBackgroundColor(
-        p!, SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha),
-        UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw:
+        wk_interop.RenderTheme_transformSelectionBackgroundColor(
+          p!, color.raw(),
+          UInt32(options.rawValue)))
   }
 
   func activeSelectionForegroundColor(options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(
-      wk_interop.RenderTheme_activeSelectionForegroundColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw:
+        wk_interop.RenderTheme_activeSelectionForegroundColor(p!, UInt32(options.rawValue)))
   }
 
   func inactiveSelectionForegroundColor(options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(
-      wk_interop.RenderTheme_inactiveSelectionForegroundColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw:
+        wk_interop.RenderTheme_inactiveSelectionForegroundColor(p!, UInt32(options.rawValue)))
   }
 
   // List box selection colors
   func activeListBoxSelectionBackgroundColor(_ options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(
-      wk_interop.RenderTheme_activeListBoxSelectionBackgroundColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw:
+        wk_interop.RenderTheme_activeListBoxSelectionBackgroundColor(p!, UInt32(options.rawValue)))
   }
 
   func activeListBoxSelectionForegroundColor(_ options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(
-      wk_interop.RenderTheme_activeListBoxSelectionForegroundColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw:
+        wk_interop.RenderTheme_activeListBoxSelectionForegroundColor(p!, UInt32(options.rawValue)))
   }
 
   func inactiveListBoxSelectionBackgroundColor(_ options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(
-      wk_interop.RenderTheme_inactiveListBoxSelectionBackgroundColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw:
+        wk_interop.RenderTheme_inactiveListBoxSelectionBackgroundColor(p!, UInt32(options.rawValue))
+    )
   }
 
   func inactiveListBoxSelectionForegroundColor(_ options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(
-      wk_interop.RenderTheme_inactiveListBoxSelectionForegroundColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw:
+        wk_interop.RenderTheme_inactiveListBoxSelectionForegroundColor(p!, UInt32(options.rawValue))
+    )
   }
 
   // Highlighting color for search matches.
   func textSearchHighlightColor(options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(
-      wk_interop.RenderTheme_textSearchHighlightColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw:
+        wk_interop.RenderTheme_textSearchHighlightColor(p!, UInt32(options.rawValue)))
   }
 
   // Default highlighting color for app highlights.
   func annotationHighlightColor(options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(
-      wk_interop.RenderTheme_annotationHighlightColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw:
+        wk_interop.RenderTheme_annotationHighlightColor(p!, UInt32(options.rawValue)))
   }
 
   func defaultButtonTextColor(options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(wk_interop.RenderTheme_defaultButtonTextColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(
+      raw: wk_interop.RenderTheme_defaultButtonTextColor(p!, UInt32(options.rawValue)))
   }
 
   func documentMarkerLineColor(renderer: RenderTextWrapper, mode: DocumentMarkerLineStyleMode)
     -> ColorWrapper
   {
     if !isNativeImpl() {
-      return convertColor(
-        wk_interop.RenderTheme_documentMarkerLineColor(p!, wkRenderObject(renderer), mode.rawValue))
+      return ColorWrapper(
+        raw:
+          wk_interop.RenderTheme_documentMarkerLineColor(
+            p!, wkRenderObject(renderer), mode.rawValue))
     }
     let options = renderer.styleColorOptions()
 
@@ -473,7 +484,7 @@ struct RenderTheme {
 
   func focusRingColor(options: StyleColorOptions) -> ColorWrapper {
     assert(!isNativeImpl())
-    return convertColor(wk_interop.RenderTheme_focusRingColor(p!, UInt32(options.rawValue)))
+    return ColorWrapper(raw: wk_interop.RenderTheme_focusRingColor(p!, UInt32(options.rawValue)))
   }
 
   func minimumMenuListSize(_ style: RenderStyleWrapper) -> Int32 {

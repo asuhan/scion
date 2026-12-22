@@ -27,11 +27,83 @@
 #include "Color.h"
 
 #include "ColorLuminance.h"
+#include "ColorRaw.h"
 #include "ColorSerialization.h"
 #include <cmath>
 #include <wtf/Assertions.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
+
+ColorRaw toColorRaw(const WebCore::Color& color)
+{
+    ColorRaw raw { };
+    auto data = color.data();
+    if (!data)
+        return raw;
+    raw.is_valid = true;
+    raw.is_semantic = data->isSemantic;
+    raw.uses_color_function_serialization = data->usesFunctionSerialization;
+    WTF::switchOn(data->data,
+        [&] (const WebCore::PackedColor::RGBA& packed) {
+            auto [r, g, b, a] = WebCore::asSRGBA(packed).resolved();
+            raw.red = r;
+            raw.green = g;
+            raw.blue = b;
+            raw.alpha = a;
+        },
+        [&] (const WebCore::OutOfLineColorDataForIPC& components) {
+            raw.is_out_of_line = true;
+            raw.color_space = static_cast<uint8_t>(components.colorSpace);
+            raw.c1 = components.c1;
+            raw.c2 = components.c2;
+            raw.c3 = components.c3;
+            raw.c4 = components.alpha;
+        }
+    );
+    return raw;
+}
+
+WebCore::Color toColor(const ColorRaw& raw)
+{
+    if (!raw.is_valid)
+        return { };
+    auto color = [&] (auto&& data) {
+        return WebCore::Color { std::optional<WebCore::ColorDataForIPC> { { raw.is_semantic, raw.uses_color_function_serialization, data } } };
+    };
+    if (raw.is_out_of_line)
+        return color(WebCore::OutOfLineColorDataForIPC { static_cast<WebCore::ColorSpace>(raw.color_space), raw.c1, raw.c2, raw.c3, raw.c4 });
+    return color(WebCore::PackedColor::RGBA { WebCore::SRGBA<uint8_t> { raw.red, raw.green, raw.blue, raw.alpha } });
+}
+
+extern "C" WEBCORE_EXPORT double Color_luminance(ColorRaw raw)
+{
+    return toColor(raw).luminance();
+}
+
+extern "C" WEBCORE_EXPORT ColorRaw Color_lightened(ColorRaw raw)
+{
+    return toColorRaw(toColor(raw).lightened());
+}
+
+extern "C" WEBCORE_EXPORT ColorRaw Color_darkened(ColorRaw raw)
+{
+    return toColorRaw(toColor(raw).darkened());
+}
+
+extern "C" WEBCORE_EXPORT ColorRaw Color_invertedColorWithAlpha(ColorRaw raw, float alpha)
+{
+    return toColorRaw(toColor(raw).invertedColorWithAlpha(alpha));
+}
+
+extern "C" WEBCORE_EXPORT ColorRaw Color_colorWithAlphaMultipliedBy(ColorRaw raw, float amount)
+{
+    return toColorRaw(toColor(raw).colorWithAlphaMultipliedBy(amount));
+}
+
+extern "C" WEBCORE_EXPORT ColorRaw Color_colorWithAlpha(ColorRaw raw, float alpha)
+{
+    return toColorRaw(toColor(raw).colorWithAlpha(alpha));
+}
 
 namespace WebCore {
 

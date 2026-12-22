@@ -26,6 +26,7 @@
 #include "CSSValueKeywords.h"
 #include "ColorBlending.h"
 #include "ColorLuminance.h"
+#include "ColorRaw.h"
 #include "ColorWellPart.h"
 #include "DeprecatedGlobalSettings.h"
 #include "Document.h"
@@ -208,20 +209,7 @@ extern "C" WEBCORE_EXPORT int32_t RenderTheme_baselinePosition(const void* p, co
     return static_cast<const WebCore::RenderTheme*>(p)->baselinePosition(box);
 }
 
-struct SRGBARaw {
-    uint8_t red;
-    uint8_t green;
-    uint8_t blue;
-    uint8_t alpha;
-};
-
 namespace {
-
-SRGBARaw convertColor(const WebCore::Color& color)
-{
-    const auto [r, g, b, a] = color.tryGetAsSRGBABytes()->resolved();
-    return { r, g, b, a };
-}
 
 WTF::OptionSet<WebCore::StyleColorOptions> convertStyleColorOptions(uint32_t optionsRaw)
 {
@@ -230,77 +218,77 @@ WTF::OptionSet<WebCore::StyleColorOptions> convertStyleColorOptions(uint32_t opt
 
 } // namespace
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_activeSelectionBackgroundColor(const void* p, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_activeSelectionBackgroundColor(const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->activeSelectionBackgroundColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->activeSelectionBackgroundColor(convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_inactiveSelectionBackgroundColor(const void* p, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_inactiveSelectionBackgroundColor(const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->inactiveSelectionBackgroundColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->inactiveSelectionBackgroundColor(convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_transformSelectionBackgroundColor(const void* p, SRGBARaw colorRaw, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_transformSelectionBackgroundColor(const void* p, ColorRaw colorRaw, uint32_t optionsRaw)
 {
-    const WebCore::Color color { WebCore::SRGBA { colorRaw.red, colorRaw.green, colorRaw.blue, colorRaw.alpha } };
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->transformSelectionBackgroundColor(color, convertStyleColorOptions(optionsRaw)));
+    const auto color = toColor(colorRaw);
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->transformSelectionBackgroundColor(color, convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_activeSelectionForegroundColor(const void* p, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_activeSelectionForegroundColor(const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->activeSelectionForegroundColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->activeSelectionForegroundColor(convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_inactiveSelectionForegroundColor(const void* p, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_inactiveSelectionForegroundColor(const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->inactiveSelectionForegroundColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->inactiveSelectionForegroundColor(convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_activeListBoxSelectionBackgroundColor(const void* p, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_activeListBoxSelectionBackgroundColor(const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->activeListBoxSelectionBackgroundColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->activeListBoxSelectionBackgroundColor(convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_activeListBoxSelectionForegroundColor(const void* p, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_activeListBoxSelectionForegroundColor(const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->activeListBoxSelectionForegroundColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->activeListBoxSelectionForegroundColor(convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_inactiveListBoxSelectionBackgroundColor(const void* p, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_inactiveListBoxSelectionBackgroundColor(const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->inactiveListBoxSelectionBackgroundColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->inactiveListBoxSelectionBackgroundColor(convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_inactiveListBoxSelectionForegroundColor
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_inactiveListBoxSelectionForegroundColor
 (const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->inactiveListBoxSelectionForegroundColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->inactiveListBoxSelectionForegroundColor(convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_textSearchHighlightColor(const void* p, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_textSearchHighlightColor(const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->textSearchHighlightColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->textSearchHighlightColor(convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_annotationHighlightColor(const void* p, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_annotationHighlightColor(const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->annotationHighlightColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->annotationHighlightColor(convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_defaultButtonTextColor(const void* p, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_defaultButtonTextColor(const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->defaultButtonTextColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->defaultButtonTextColor(convertStyleColorOptions(optionsRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_documentMarkerLineColor(const void* p, const void* rendererRaw, uint8_t modeRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_documentMarkerLineColor(const void* p, const void* rendererRaw, uint8_t modeRaw)
 {
     auto& renderer = *static_cast<const WebCore::RenderText*>(rendererRaw);
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->documentMarkerLineColor(renderer, static_cast<WebCore::DocumentMarkerLineStyleMode>(modeRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->documentMarkerLineColor(renderer, static_cast<WebCore::DocumentMarkerLineStyleMode>(modeRaw)));
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderTheme_focusRingColor(const void* p, uint32_t optionsRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderTheme_focusRingColor(const void* p, uint32_t optionsRaw)
 {
-    return convertColor(static_cast<const WebCore::RenderTheme*>(p)->focusRingColor(convertStyleColorOptions(optionsRaw)));
+    return toColorRaw(static_cast<const WebCore::RenderTheme*>(p)->focusRingColor(convertStyleColorOptions(optionsRaw)));
 }
 
 namespace WebCore {

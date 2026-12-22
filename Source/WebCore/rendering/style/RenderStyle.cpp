@@ -28,6 +28,7 @@
 #include "CSSPropertyNames.h"
 #include "CSSPropertyParser.h"
 #include "ColorBlending.h"
+#include "ColorRaw.h"
 #include "ComputedStyleExtractor.h"
 #include "ContentData.h"
 #include "CursorList.h"
@@ -776,35 +777,25 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_isOriginalDisplayListItemType(const v
     return static_cast<const WebCore::RenderStyle*>(p)->isOriginalDisplayListItemType();
 }
 
-struct SRGBARaw {
-    uint8_t red;
-    uint8_t green;
-    uint8_t blue;
-    uint8_t alpha;
-};
-
-extern "C" WEBCORE_EXPORT SRGBARaw RenderStyle_colorResolvingCurrentColor(const void* p, const void* colorRaw, bool visitedLink)
+extern "C" WEBCORE_EXPORT ColorRaw RenderStyle_colorResolvingCurrentColor(const void* p, const void* colorRaw, bool visitedLink)
 {
     const auto& color = *static_cast<const WebCore::StyleColor*>(colorRaw);
     const auto currentColor = static_cast<const WebCore::RenderStyle*>(p)->colorResolvingCurrentColor(color, visitedLink);
-    const auto [r, g, b, a] = currentColor.tryGetAsSRGBABytes()->resolved();
-    return { r, g, b, a };
+    return toColorRaw(currentColor);
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderStyle_visitedDependentColorWithColorFilter(const void* p, uint16_t colorPropertyRaw, uint32_t paintBehaviorRaw)
+extern "C" WEBCORE_EXPORT ColorRaw RenderStyle_visitedDependentColorWithColorFilter(const void* p, uint16_t colorPropertyRaw, uint32_t paintBehaviorRaw)
 {
     const auto colorProperty = static_cast<WebCore::CSSPropertyID>(colorPropertyRaw);
     const auto paintBehavior = OptionSet<WebCore::PaintBehavior>::fromRaw(paintBehaviorRaw);
     const auto color = static_cast<const WebCore::RenderStyle*>(p)->visitedDependentColorWithColorFilter(colorProperty, paintBehavior);
-    const auto [r, g, b, a] = color.tryGetAsSRGBABytes()->resolved();
-    return { r, g, b, a };
+    return toColorRaw(color);
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderStyle_colorByApplyingColorFilter(const void* p, SRGBARaw color)
+extern "C" WEBCORE_EXPORT ColorRaw RenderStyle_colorByApplyingColorFilter(const void* p, ColorRaw color)
 {
-    const auto new_color = static_cast<const WebCore::RenderStyle*>(p)->colorByApplyingColorFilter(WebCore::SRGBA { color.red, color.green, color.blue, color.alpha });
-    const auto [r, g, b, a] = new_color.tryGetAsSRGBABytes()->resolved();
-    return { r, g, b, a };
+    const auto new_color = static_cast<const WebCore::RenderStyle*>(p)->colorByApplyingColorFilter(toColor(color));
+    return toColorRaw(new_color);
 }
 
 extern "C" WEBCORE_EXPORT float RenderStyle_letterSpacing(const void* p)
@@ -1614,11 +1605,10 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_hasVisibleStroke(const void* p)
     return static_cast<const WebCore::RenderStyle*>(p)->hasVisibleStroke();
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw RenderStyle_computedStrokeColor(const void* p)
+extern "C" WEBCORE_EXPORT ColorRaw RenderStyle_computedStrokeColor(const void* p)
 {
     const auto color = static_cast<const WebCore::RenderStyle*>(p)->computedStrokeColor();
-    const auto [r, g, b, a] = color.tryGetAsSRGBABytes()->resolved();
-    return { r, g, b, a };
+    return toColorRaw(color);
 }
 
 extern "C" WEBCORE_EXPORT void* RenderStyle_shapeOutside(const void* p)

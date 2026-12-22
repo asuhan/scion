@@ -85,10 +85,9 @@ class Document: TreeScopeWrapper {
   func compositeOperatorForBackgroundColor(color: ColorWrapper, renderer: RenderObjectWrapper)
     -> CompositeOperator
   {
-    let srgba = color.toSRGBA()
     return CompositeOperator(
       rawValue: wk_interop.Document_compositeOperatorForBackgroundColor(
-        p, SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha),
+        p, color.raw(),
         wkRenderObject(renderer)))!
   }
 

@@ -3075,16 +3075,15 @@ class RenderStyleWrapper: Equatable {
   func visitedDependentColorWithColorFilter(
     colorProperty: CSSPropertyID, paintBehavior: PaintBehavior = []
   ) -> ColorWrapper {
-    let c = wk_interop.RenderStyle_visitedDependentColorWithColorFilter(
-      p!, colorProperty.rawValue, paintBehavior.rawValue)
-    return ColorWrapper(SRGBA(red: c.red, green: c.green, blue: c.blue, alpha: c.alpha))
+    return ColorWrapper(
+      raw: wk_interop.RenderStyle_visitedDependentColorWithColorFilter(
+        p!, colorProperty.rawValue, paintBehavior.rawValue))
   }
 
   func colorByApplyingColorFilter(color: ColorWrapper) -> ColorWrapper {
-    let srgba = color.toSRGBA()
-    let c = wk_interop.RenderStyle_colorByApplyingColorFilter(
-      p!, SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha))
-    return ColorWrapper(SRGBA(red: c.red, green: c.green, blue: c.blue, alpha: c.alpha))
+    return ColorWrapper(
+      raw: wk_interop.RenderStyle_colorByApplyingColorFilter(
+        p!, color.raw()))
   }
 
   func colorWithColorFilter(color: StyleColorWrapper) -> ColorWrapper {
@@ -3211,8 +3210,7 @@ class RenderStyleWrapper: Equatable {
   func hasVisibleStroke() -> Bool { return wk_interop.RenderStyle_hasVisibleStroke(p!) }
 
   func computedStrokeColor() -> ColorWrapper {
-    let c = wk_interop.RenderStyle_computedStrokeColor(p!)
-    return ColorWrapper(SRGBA(red: c.red, green: c.green, blue: c.blue, alpha: c.alpha))
+    return ColorWrapper(raw: wk_interop.RenderStyle_computedStrokeColor(p!))
   }
 
   func strokeMiterLimit() -> Float32 {
@@ -3384,8 +3382,8 @@ class RenderStyleWrapper: Equatable {
   func colorResolvingCurrentColor(color: StyleColorWrapper, visitedLink: Bool = false)
     -> ColorWrapper
   {
-    let c = wk_interop.RenderStyle_colorResolvingCurrentColor(p!, color.interop(), visitedLink)
-    return ColorWrapper(SRGBA(red: c.red, green: c.green, blue: c.blue, alpha: c.alpha))
+    return ColorWrapper(
+      raw: wk_interop.RenderStyle_colorResolvingCurrentColor(p!, color.interop(), visitedLink))
   }
 
   static func initialObjectPosition() -> LengthPoint {

@@ -35,6 +35,7 @@
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "ColorBlending.h"
+#include "ColorRaw.h"
 #include "ContainerNode.h"
 #include "ContentVisibilityDocumentState.h"
 #include "DebugPageOverlays.h"
@@ -198,18 +199,10 @@ extern "C" WEBCORE_EXPORT bool LocalFrameView_isTransparent(const void* p)
     return static_cast<const WebCore::LocalFrameView*>(p)->isTransparent();
 }
 
-struct SRGBARaw {
-    uint8_t red;
-    uint8_t green;
-    uint8_t blue;
-    uint8_t alpha;
-};
-
-extern "C" WEBCORE_EXPORT SRGBARaw LocalFrameView_baseBackgroundColor(const void* p)
+extern "C" WEBCORE_EXPORT ColorRaw LocalFrameView_baseBackgroundColor(const void* p)
 {
     const auto color = static_cast<const WebCore::LocalFrameView*>(p)->baseBackgroundColor();
-    const auto [r, g, b, a] = color.tryGetAsSRGBABytes()->resolved();
-    return { r, g, b, a };
+    return toColorRaw(color);
 }
 
 extern "C" WEBCORE_EXPORT void LocalFrameView_updateExtendBackgroundIfNecessary(void* p)
@@ -401,11 +394,10 @@ extern "C" WEBCORE_EXPORT uint32_t LocalFrameView_paintBehavior(const void* p)
     return o.toRaw();
 }
 
-extern "C" WEBCORE_EXPORT SRGBARaw LocalFrameView_documentBackgroundColor(const void* p)
+extern "C" WEBCORE_EXPORT ColorRaw LocalFrameView_documentBackgroundColor(const void* p)
 {
     const auto color = static_cast<const WebCore::LocalFrameView*>(p)->documentBackgroundColor();
-    const auto [r, g, b, a] = color.tryGetAsSRGBABytes()->resolved();
-    return { r, g, b, a };
+    return toColorRaw(color);
 }
 
 extern "C" WEBCORE_EXPORT void LocalFrameView_incrementVisuallyNonEmptyPixelCount(void* p, int width, int height)

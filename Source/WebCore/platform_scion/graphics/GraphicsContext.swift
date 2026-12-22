@@ -60,8 +60,7 @@ class GraphicsContextWrapper {
   }
 
   func fillColor() -> ColorWrapper {
-    let c = wk_interop.GraphicsContext_fillColor(p!)
-    return ColorWrapper(SRGBA(red: c.red, green: c.green, blue: c.blue, alpha: c.alpha))
+    return ColorWrapper(raw: wk_interop.GraphicsContext_fillColor(p!))
   }
 
   func fillGradient() -> GradientWrapper? {
@@ -80,9 +79,8 @@ class GraphicsContextWrapper {
   }
 
   func setFillColor(color: ColorWrapper) {
-    let srgba = color.toSRGBA()
     wk_interop.GraphicsContext_setFillColor(
-      p!, SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha))
+      p!, color.raw())
   }
 
   func setFillPattern(pattern: PatternWrapper) {
@@ -95,8 +93,7 @@ class GraphicsContextWrapper {
   }
 
   func strokeColor() -> ColorWrapper {
-    let c = wk_interop.GraphicsContext_strokeColor(p!)
-    return ColorWrapper(SRGBA(red: c.red, green: c.green, blue: c.blue, alpha: c.alpha))
+    return ColorWrapper(raw: wk_interop.GraphicsContext_strokeColor(p!))
   }
 
   func strokeGradient() -> GradientWrapper? {
@@ -115,9 +112,8 @@ class GraphicsContextWrapper {
   }
 
   func setStrokeColor(color: ColorWrapper) {
-    let srgba = color.toSRGBA()
     wk_interop.GraphicsContext_setStrokeColor(
-      p!, SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha))
+      p!, color.raw())
   }
 
   func strokeThickness() -> Float32 { return wk_interop.GraphicsContext_strokeThickness(p!) }
@@ -135,11 +131,9 @@ class GraphicsContextWrapper {
   }
 
   func setDropShadow(dropShadow: GraphicsDropShadow) {
-    // Colors cross the bridge as 8-bit sRGBA, like setFillColor and setStrokeColor.
-    let srgba = dropShadow.color.toSRGBA()
     wk_interop.GraphicsContext_setDropShadow(
       p!, dropShadow.offset.width, dropShadow.offset.height, dropShadow.radius,
-      SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha),
+      dropShadow.color.raw(),
       dropShadow.radiusMode == .Legacy, dropShadow.opacity)
   }
 
@@ -252,10 +246,9 @@ class GraphicsContextWrapper {
   }
 
   func fillRect(rect: FloatRectWrapper, color: ColorWrapper) {
-    let srgba = color.toSRGBA()
     wk_interop.GraphicsContext_fillRect(
       p!, toFloatRectRaw(rect),
-      SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha))
+      color.raw())
   }
 
   func fillRect(
@@ -270,29 +263,26 @@ class GraphicsContextWrapper {
     rect: FloatRectWrapper, color: ColorWrapper, op: CompositeOperator,
     blendMode: BlendMode = .Normal
   ) {
-    let srgba = color.toSRGBA()
     wk_interop.GraphicsContext_fillRectComposite(
       p!, toFloatRectRaw(rect),
-      SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha),
+      color.raw(),
       op.rawValue, blendMode.rawValue)
   }
 
   func fillRoundedRect(rect: FloatRoundedRect, color: ColorWrapper, blendMode: BlendMode = .Normal)
   {
-    let srgba = color.toSRGBA()
     wk_interop.GraphicsContext_fillRoundedRect(
       p!, convertFloatRoundedRect(rect),
-      SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha),
+      color.raw(),
       blendMode.rawValue)
   }
 
   func fillRectWithRoundedHole(
     rect: FloatRectWrapper, roundedHoleRect: FloatRoundedRect, color: ColorWrapper
   ) {
-    let srgba = color.toSRGBA()
     wk_interop.GraphicsContext_fillRectWithRoundedHole(
       p!, toFloatRectRaw(rect), convertFloatRoundedRect(roundedHoleRect),
-      SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha))
+      color.raw())
   }
 
   func clearRect(rect: FloatRectWrapper) {
@@ -471,10 +461,9 @@ class GraphicsContextWrapper {
   }
 
   func drawDotsForDocumentMarker(rect: FloatRectWrapper, style: DocumentMarkerLineStyle) {
-    let color = style.color.toSRGBA()
     wk_interop.GraphicsContext_drawDotsForDocumentMarker(
       p!, toFloatRectRaw(rect), style.mode.rawValue,
-      SRGBARaw(red: color.red, green: color.green, blue: color.blue, alpha: color.alpha))
+      style.color.raw())
   }
 
   // DisplayList
@@ -504,12 +493,11 @@ class GraphicsContextWrapper {
     _ rects: [FloatRectWrapper], _ outlineOffset: Float32, _ outlineWidth: Float32,
     _ color: ColorWrapper
   ) {
-    let srgba = color.toSRGBA()
     let rectsRaw = rects.map { toFloatRectRaw($0) }
     rectsRaw.withUnsafeBufferPointer { buffer in
       wk_interop.GraphicsContext_drawFocusRingRects(
         p!, buffer.baseAddress, UInt64(buffer.count), outlineOffset, outlineWidth,
-        SRGBARaw(red: srgba.red, green: srgba.green, blue: srgba.blue, alpha: srgba.alpha))
+        color.raw())
     }
   }
 

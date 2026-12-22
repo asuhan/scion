@@ -58,8 +58,7 @@ class LocalFrameViewWrapper: FrameViewWrapper {
   func isTransparent() -> Bool { return wk_interop.LocalFrameView_isTransparent(pInterop) }
 
   func baseBackgroundColor() -> ColorWrapper {
-    let c = wk_interop.LocalFrameView_baseBackgroundColor(pInterop)
-    return ColorWrapper(SRGBA(red: c.red, green: c.green, blue: c.blue, alpha: c.alpha))
+    return ColorWrapper(raw: wk_interop.LocalFrameView_baseBackgroundColor(pInterop))
   }
 
   func updateExtendBackgroundIfNecessary() {
@@ -179,9 +178,7 @@ class LocalFrameViewWrapper: FrameViewWrapper {
   }
 
   func documentBackgroundColor() -> ColorWrapper {
-    // TODO(asuhan): handle all color types, flags.
-    let c = wk_interop.LocalFrameView_documentBackgroundColor(pInterop)
-    return ColorWrapper(SRGBA(red: c.red, green: c.green, blue: c.blue, alpha: c.alpha))
+    return ColorWrapper(raw: wk_interop.LocalFrameView_documentBackgroundColor(pInterop))
   }
 
   func incrementVisuallyNonEmptyCharacterCount(inlineText: StringWrapper) {
