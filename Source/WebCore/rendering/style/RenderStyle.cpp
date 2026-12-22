@@ -284,26 +284,6 @@ static BorderDataRadiiRaw borderDataRadiiRaw(const WebCore::BorderDataRadii& rad
     return { lengthSizeRaw(radii.topLeft), lengthSizeRaw(radii.topRight), lengthSizeRaw(radii.bottomLeft), lengthSizeRaw(radii.bottomRight) };
 }
 
-extern "C" WEBCORE_EXPORT LengthSizeRaw RenderStyle_borderTopLeftRadius(const void* p)
-{
-    return lengthSizeRaw(static_cast<const WebCore::RenderStyle*>(p)->borderTopLeftRadius());
-}
-
-extern "C" WEBCORE_EXPORT LengthSizeRaw RenderStyle_borderTopRightRadius(const void* p)
-{
-    return lengthSizeRaw(static_cast<const WebCore::RenderStyle*>(p)->borderTopRightRadius());
-}
-
-extern "C" WEBCORE_EXPORT LengthSizeRaw RenderStyle_borderBottomLeftRadius(const void* p)
-{
-    return lengthSizeRaw(static_cast<const WebCore::RenderStyle*>(p)->borderBottomLeftRadius());
-}
-
-extern "C" WEBCORE_EXPORT LengthSizeRaw RenderStyle_borderBottomRightRadius(const void* p)
-{
-    return lengthSizeRaw(static_cast<const WebCore::RenderStyle*>(p)->borderBottomRightRadius());
-}
-
 extern "C" WEBCORE_EXPORT const void* RenderStyle_backgroundLayers(const void* p)
 {
     return &static_cast<const WebCore::RenderStyle*>(p)->backgroundLayers();
@@ -380,16 +360,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_specifiesColumns(const void* p)
     return static_cast<const WebCore::RenderStyle*>(p)->specifiesColumns();
 }
 
-extern "C" WEBCORE_EXPORT GapLengthRaw RenderStyle_columnGap(const void* p)
-{
-    return gapLengthRaw(static_cast<const WebCore::RenderStyle*>(p)->columnGap());
-}
-
-extern "C" WEBCORE_EXPORT GapLengthRaw RenderStyle_rowGap(const void* p)
-{
-    return gapLengthRaw(static_cast<const WebCore::RenderStyle*>(p)->rowGap());
-}
-
 extern "C" WEBCORE_EXPORT bool RenderStyle_affectsTransform(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->affectsTransform();
@@ -408,11 +378,6 @@ extern "C" WEBCORE_EXPORT const void* RenderStyle_textEmphasisMarkString(const v
 extern "C" WEBCORE_EXPORT bool RenderStyle_isInterCharacterRubyPosition(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->isInterCharacterRubyPosition();
-}
-
-extern "C" WEBCORE_EXPORT LengthPointRaw RenderStyle_objectPosition(const void* p)
-{
-    return lengthPointRaw(static_cast<const WebCore::RenderStyle*>(p)->objectPosition());
 }
 
 extern "C" WEBCORE_EXPORT int32_t RenderStyle_initialLetterDrop(const void* p)
@@ -550,11 +515,6 @@ struct OptionalBorderDataRadiiRaw {
     BorderDataRadiiRaw value;
     bool is_valid;
 };
-
-extern "C" WEBCORE_EXPORT BorderDataRadiiRaw RenderStyle_borderRadii(const void* p)
-{
-    return borderDataRadiiRaw(static_cast<const WebCore::RenderStyle*>(p)->borderRadii());
-}
 
 namespace {
 
@@ -972,11 +932,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_hasAnyFixedBackground(const void* p)
 extern "C" WEBCORE_EXPORT bool RenderStyle_hasEntirelyFixedBackground(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->hasEntirelyFixedBackground();
-}
-
-extern "C" WEBCORE_EXPORT bool RenderStyle_hasBorderRadius(const void* p)
-{
-    return static_cast<const WebCore::RenderStyle*>(p)->hasBorderRadius();
 }
 
 extern "C" WEBCORE_EXPORT bool RenderStyle_hasOutline(const void* p)
@@ -1723,16 +1678,6 @@ extern "C" WEBCORE_EXPORT BlockEllipsisRaw RenderStyle_blockEllipsis(const void*
         static_cast<uint8_t>(blockEllipsis.type),
         &blockEllipsis.string
     };
-}
-
-extern "C" WEBCORE_EXPORT LengthPointRaw RenderStyle_offsetPosition(const void* p)
-{
-    return lengthPointRaw(static_cast<const WebCore::RenderStyle*>(p)->offsetPosition());
-}
-
-extern "C" WEBCORE_EXPORT LengthPointRaw RenderStyle_offsetAnchor(const void* p)
-{
-    return lengthPointRaw(static_cast<const WebCore::RenderStyle*>(p)->offsetAnchor());
 }
 
 struct OffsetRotationRaw {
