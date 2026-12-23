@@ -100,7 +100,7 @@ final class RangeBasedLineBuilder: AbstractLineBuilder {
     // Subsequent lines need leading spanning inline box run.
     lineLayoutResult.inlineContent.insert(
       Line.Run(
-        zeroWidthInlineItem: leadingInlineItem, style: RenderStyleWrapper(), logicalLeft: 0),
+        lineSpanningInlineBoxItem: leadingInlineItem, logicalLeft: 0, logicalWidth: 0),
       at: 0)
   }
 
