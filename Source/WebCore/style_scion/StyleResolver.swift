@@ -29,9 +29,17 @@
 
 import wk_interop
 
+// C++'s AllParts has every bit set.
+private func convertToRaw(_ part: ScrollbarPart) -> UInt32 {
+  return part == .AllParts ? UInt32.max : UInt32(part.rawValue)
+}
+
 private func convertToStyleScrollbarStateRaw(_ s: StyleScrollbarState) -> StyleScrollbarStateRaw {
-  // TODO(asuhan): implement this
-  fatalError("Not implemented")
+  return StyleScrollbarStateRaw(
+    scrollbarPart: convertToRaw(s.scrollbarPart), hoveredPart: convertToRaw(s.hoveredPart),
+    pressedPart: convertToRaw(s.pressedPart), isVertical: s.orientation == .Vertical,
+    buttonsPlacement: s.buttonsPlacement.rawValue, enabled: s.enabled,
+    scrollCornerIsVisible: s.scrollCornerIsVisible)
 }
 
 extension Style {

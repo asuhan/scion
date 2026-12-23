@@ -3266,14 +3266,16 @@ func RenderElementScion_setStyle(
   element.setStyle(style: style, minimalStyleDifference: minimalStyleDifferenceRaw)
 }
 
+// C++'s AllParts has every bit set.
+private func convertToScrollbarPart(_ part: UInt32) -> ScrollbarPart {
+  return part == UInt32.max ? .AllParts : ScrollbarPart(rawValue: UInt16(part))
+}
+
 private func convertToStyleScrollbarState(_ s: StyleScrollbarStateRaw) -> StyleScrollbarState {
   return StyleScrollbarState(
-    scrollbarPart: s.scrollbarPart == 0xffff_ffff
-      ? ScrollbarPart(rawValue: UInt16(s.scrollbarPart)) : .AllParts,
-    hoveredPart: s.hoveredPart == 0xffff_ffff
-      ? ScrollbarPart(rawValue: UInt16(s.hoveredPart)) : .AllParts,
-    pressedPart: s.pressedPart == 0xffff_ffff
-      ? ScrollbarPart(rawValue: UInt16(s.pressedPart)) : .AllParts,
+    scrollbarPart: convertToScrollbarPart(s.scrollbarPart),
+    hoveredPart: convertToScrollbarPart(s.hoveredPart),
+    pressedPart: convertToScrollbarPart(s.pressedPart),
     orientation: s.isVertical ? .Vertical : .Horizontal,
     buttonsPlacement: ScrollbarButtonsPlacement(rawValue: s.buttonsPlacement)!,
     enabled: s.enabled,

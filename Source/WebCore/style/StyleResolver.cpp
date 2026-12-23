@@ -117,9 +117,17 @@ struct PseudoElementRequestRaw {
 
 namespace {
 
-WebCore::StyleScrollbarState convertToStyleScrollbarState(const StyleScrollbarStateRaw&)
+WebCore::StyleScrollbarState convertToStyleScrollbarState(const StyleScrollbarStateRaw& s)
 {
-    ASSERT_NOT_REACHED();
+    return {
+        static_cast<WebCore::ScrollbarPart>(s.scrollbarPart),
+        static_cast<WebCore::ScrollbarPart>(s.hoveredPart),
+        static_cast<WebCore::ScrollbarPart>(s.pressedPart),
+        s.isVertical ? WebCore::ScrollbarOrientation::Vertical : WebCore::ScrollbarOrientation::Horizontal,
+        static_cast<WebCore::ScrollbarButtonsPlacement>(s.buttonsPlacement),
+        s.enabled,
+        s.scrollCornerIsVisible
+    };
 }
 
 } // namespace
