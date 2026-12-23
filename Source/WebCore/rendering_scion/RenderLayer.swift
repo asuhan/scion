@@ -764,8 +764,8 @@ class RenderLayerWrapper {
   }
 
   func cachedClippedOverflowRect() -> LayoutRectWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return repaintRectsValid ? m_repaintRects.clippedOverflowRect : nil
   }
 
   func dirtyNormalFlowList() {

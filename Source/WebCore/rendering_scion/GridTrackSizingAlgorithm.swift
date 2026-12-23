@@ -792,8 +792,11 @@ final class GridTrackSizingAlgorithm {
   }
 
   func copyBaselineItemsCache(source: GridTrackSizingAlgorithm, axis: GridAxis) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    if axis == .GridColumnAxis {
+      columnBaselineItemsMap = source.columnBaselineItemsMap.deepCopy()
+    } else {
+      rowBaselineItemsMap = source.rowBaselineItemsMap.deepCopy()
+    }
   }
 
   func clearBaselineItemsCache() {
@@ -2232,8 +2235,9 @@ final class GridTrackSizingAlgorithm {
   // since the generic HashMap port is a stub. Keys keep their insertion order.
   private class BaselineItemsCache {
     func set(_ key: RenderBoxWrapper, _ value: Bool) {
-      // TODO(asuhan): implement this
-      fatalError("Not implemented")
+      if values.updateValue(value, forKey: CPtrToInt(key.id())) == nil {
+        boxes.append(key)
+      }
     }
 
     func contains(_ key: RenderBoxWrapper) -> Bool {
@@ -2260,8 +2264,8 @@ final class GridTrackSizingAlgorithm {
     private var values: [UInt: Bool] = [:]
   }
 
-  private let columnBaselineItemsMap = BaselineItemsCache()
-  private let rowBaselineItemsMap = BaselineItemsCache()
+  private var columnBaselineItemsMap = BaselineItemsCache()
+  private var rowBaselineItemsMap = BaselineItemsCache()
 
   private let rowSubgridsWithBaselineAlignedItems = WeakHashSet<RenderGridWrapper>()
 
