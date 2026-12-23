@@ -134,13 +134,13 @@ inline RenderTable* RenderTableRow::table() const
 
 inline RenderTableRow* RenderTableRow::nextRow() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->nextRow(); }
     return downcast<RenderTableRow>(RenderBox::nextSibling());
 }
 
 inline RenderTableRow* RenderTableRow::previousRow() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->previousRow(); }
     return downcast<RenderTableRow>(RenderBox::previousSibling());
 }
 

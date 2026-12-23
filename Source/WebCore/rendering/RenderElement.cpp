@@ -1166,7 +1166,7 @@ void RenderElement::moveLayers(RenderLayer& newParent)
 
 RenderLayer* RenderElement::layerParent() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->layerParent(); }
     ASSERT_IMPLIES(isInTopLayerOrBackdrop(style(), protectedElement().get()), hasLayer());
 
     if (hasLayer() && isInTopLayerOrBackdrop(style(), protectedElement().get()))
@@ -1178,7 +1178,7 @@ RenderLayer* RenderElement::layerParent() const
 // This answers the question "if this renderer had a layer, what would its next sibling layer be".
 RenderLayer* RenderElement::layerNextSibling(RenderLayer& parentLayer) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->layerNextSibling(parentLayer); }
     return WebCore::layerNextSiblingRespectingTopLayer(*this, parentLayer);
 }
 

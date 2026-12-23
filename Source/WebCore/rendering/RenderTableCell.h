@@ -259,13 +259,13 @@ private:
 
 inline RenderTableCell* RenderTableCell::nextCell() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->nextCell(); }
     return downcast<RenderTableCell>(RenderBlockFlow::nextSibling());
 }
 
 inline RenderTableCell* RenderTableCell::previousCell() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->previousCell(); }
     return downcast<RenderTableCell>(RenderBlockFlow::previousSibling());
 }
 

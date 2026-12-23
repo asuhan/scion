@@ -3709,7 +3709,7 @@ bool RenderBlock::isInlineBlockOrInlineTable() const
 
 LayoutUnit RenderBlock::intrinsicBorderForFieldset() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->intrinsicBorderForFieldset(); }
     auto* rareData = getBlockRareData();
     return rareData ? rareData->m_intrinsicBorderForFieldset : 0_lu;
 }

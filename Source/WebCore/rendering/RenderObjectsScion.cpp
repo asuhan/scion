@@ -1896,6 +1896,19 @@ bool RenderObjectScion::isHTMLMarquee() const { return RenderObjectScion_isHTMLM
 
 bool RenderObjectScion::isTablePart() const { return RenderObjectScion_isTablePart(m_handle); }
 
+extern "C" bool RenderObjectScion_isBeforeContent(const void*);
+extern "C" bool RenderObjectScion_isBeforeOrAfterContent(const void*);
+extern "C" void RenderObjectScion_getTransformFromContainer(const void*, LayoutSizeRaw, void*);
+
+bool RenderObjectScion::isBeforeContent() const { return RenderObjectScion_isBeforeContent(m_handle); }
+
+bool RenderObjectScion::isBeforeOrAfterContent() const { return RenderObjectScion_isBeforeOrAfterContent(m_handle); }
+
+void RenderObjectScion::getTransformFromContainer(const LayoutSize& offsetInContainer, TransformationMatrix& transform) const
+{
+    RenderObjectScion_getTransformFromContainer(m_handle, { offsetInContainer.width().rawValue(), offsetInContainer.height().rawValue() }, &transform);
+}
+
 bool RenderObjectScion::isAfterContent() const { return RenderObjectScion_isAfterContent(m_handle); }
 
 bool RenderObjectScion::everHadLayout() const { return RenderObjectScion_everHadLayout(m_handle); }
@@ -2626,6 +2639,19 @@ void RenderElementScion::setChildNeedsLayout(MarkingBehavior markParents)
 void RenderElementScion::setOutOfFlowChildNeedsStaticPositionLayout()
 {
     RenderElementScion_setOutOfFlowChildNeedsStaticPositionLayout(m_handle);
+}
+
+extern "C" void* RenderElementScion_layerParent(const void*);
+extern "C" void* RenderElementScion_layerNextSibling(const void*, void*);
+
+RenderLayer* RenderElementScion::layerParent() const
+{
+    return static_cast<RenderLayer*>(RenderElementScion_layerParent(m_handle));
+}
+
+RenderLayer* RenderElementScion::layerNextSibling(RenderLayer& parentLayer) const
+{
+    return static_cast<RenderLayer*>(RenderElementScion_layerNextSibling(m_handle, &parentLayer));
 }
 
 bool RenderElementScion::hasEligibleContainmentForSizeQuery() const
@@ -4011,6 +4037,20 @@ void RenderTableCaptionScion::willBeRemovedFromTree()
     RenderTableCaptionScion_willBeRemovedFromTree(m_handle);
 }
 
+extern "C" void* RenderTableCellScion_nextCell(const void*);
+
+RenderTableCell* RenderTableCellScion::nextCell() const
+{
+    return static_cast<RenderTableCell*>(RenderTableCellScion_nextCell(m_handle));
+}
+
+extern "C" void* RenderTableCellScion_previousCell(const void*);
+
+RenderTableCell* RenderTableCellScion::previousCell() const
+{
+    return static_cast<RenderTableCell*>(RenderTableCellScion_previousCell(m_handle));
+}
+
 void RenderTableCellScion::willBeRemovedFromTree()
 {
     RenderTableCellScion_willBeRemovedFromTree(m_handle);
@@ -4063,6 +4103,20 @@ extern "C" void* RenderTableRowScion_lastCell(const void*);
 RenderTableCell* RenderTableRowScion::lastCell() const
 {
     return static_cast<RenderTableCell*>(RenderTableRowScion_lastCell(m_handle));
+}
+
+extern "C" void* RenderTableRowScion_nextRow(const void*);
+
+RenderTableRow* RenderTableRowScion::nextRow() const
+{
+    return static_cast<RenderTableRow*>(RenderTableRowScion_nextRow(m_handle));
+}
+
+extern "C" void* RenderTableRowScion_previousRow(const void*);
+
+RenderTableRow* RenderTableRowScion::previousRow() const
+{
+    return static_cast<RenderTableRow*>(RenderTableRowScion_previousRow(m_handle));
 }
 
 void RenderTableRowScion::willBeRemovedFromTree()
@@ -4332,6 +4386,13 @@ LayoutSize RenderBoxScion::size() const
 LayoutRect RenderBoxScion::frameRect() const
 {
     return convertLayoutRectRaw(RenderBoxScion_frameRect(m_handle));
+}
+
+extern "C" LayoutRectRaw RenderBoxScion_borderBoundingBox(const void*);
+
+LayoutRect RenderBoxScion::borderBoundingBox() const
+{
+    return convertLayoutRectRaw(RenderBoxScion_borderBoundingBox(m_handle));
 }
 
 LayoutRect RenderBoxScion::borderBoxRect() const
@@ -5273,6 +5334,13 @@ LayoutUnit RenderInlineScion::marginBefore(const RenderStyle* otherStyle) const
 LayoutUnit RenderInlineScion::marginAfter(const RenderStyle* otherStyle) const
 {
     return LayoutUnit::fromRawValue(RenderInlineScion_marginAfter(m_handle, otherStyle));
+}
+
+extern "C" int32_t RenderBlockScion_intrinsicBorderForFieldset(const void*);
+
+LayoutUnit RenderBlockScion::intrinsicBorderForFieldset() const
+{
+    return LayoutUnit::fromRawValue(RenderBlockScion_intrinsicBorderForFieldset(m_handle));
 }
 
 LayoutUnit RenderBlockScion::borderTop() const

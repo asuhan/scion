@@ -1760,6 +1760,32 @@ func RenderObjectScion_isTablePart(_ objectRaw: UnsafeRawPointer) -> Bool {
   return object.isTablePart()
 }
 
+@_cdecl("RenderObjectScion_isBeforeContent")
+func RenderObjectScion_isBeforeContent(_ objectRaw: UnsafeRawPointer) -> Bool {
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.isBeforeContent()
+}
+
+@_cdecl("RenderObjectScion_isBeforeOrAfterContent")
+func RenderObjectScion_isBeforeOrAfterContent(_ objectRaw: UnsafeRawPointer) -> Bool {
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.isBeforeOrAfterContent()
+}
+
+@_cdecl("RenderObjectScion_getTransformFromContainer")
+func RenderObjectScion_getTransformFromContainer(
+  _ objectRaw: UnsafeRawPointer, _ offsetInContainer: LayoutSizeRaw,
+  _ transformRaw: UnsafeMutableRawPointer
+) {
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  let offset = LayoutSizeWrapper(
+    width: LayoutUnit.fromRawValue(value: offsetInContainer.width),
+    height: LayoutUnit.fromRawValue(value: offsetInContainer.height))
+  let transform = TransformationMatrix(transformRaw, false)
+  transform.makeIdentity()
+  transform.multiply(mat: object.getTransformFromContainer(offset))
+}
+
 @_cdecl("RenderObjectScion_isAfterContent")
 func RenderObjectScion_isAfterContent(_ objectRaw: UnsafeRawPointer) -> Bool {
   let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
@@ -3409,6 +3435,26 @@ func RenderElementScion_setOutOfFlowChildNeedsStaticPositionLayout(
 ) {
   let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()
   element.setOutOfFlowChildNeedsStaticPositionLayout()
+}
+
+@_cdecl("RenderElementScion_layerParent")
+func RenderElementScion_layerParent(_ elementRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()
+  guard let layer = element.layerParent() else { return nil }
+  assert(!layer.isNativeImpl())
+  return layer.layerId()
+}
+
+@_cdecl("RenderElementScion_layerNextSibling")
+func RenderElementScion_layerNextSibling(
+  _ elementRaw: UnsafeRawPointer, _ parentLayerRaw: UnsafeMutableRawPointer
+) -> UnsafeMutableRawPointer? {
+  let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()
+  guard let layer = element.layerNextSibling(RenderLayerWrapper(p: parentLayerRaw)) else {
+    return nil
+  }
+  assert(!layer.isNativeImpl())
+  return layer.layerId()
 }
 
 @_cdecl("RenderElementScion_hasEligibleContainmentForSizeQuery")
@@ -5555,6 +5601,18 @@ func RenderTableCaptionScion_willBeRemovedFromTree(_ objectRaw: UnsafeMutableRaw
   object.willBeRemovedFromTree()
 }
 
+@_cdecl("RenderTableCellScion_nextCell")
+func RenderTableCellScion_nextCell(_ cellRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let cell = Unmanaged<RenderTableCellWrapper>.fromOpaque(cellRaw).takeUnretainedValue()
+  return wkRenderObject(cell.nextCell())
+}
+
+@_cdecl("RenderTableCellScion_previousCell")
+func RenderTableCellScion_previousCell(_ cellRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let cell = Unmanaged<RenderTableCellWrapper>.fromOpaque(cellRaw).takeUnretainedValue()
+  return wkRenderObject(cell.previousCell())
+}
+
 @_cdecl("RenderTableCellScion_willBeRemovedFromTree")
 func RenderTableCellScion_willBeRemovedFromTree(_ objectRaw: UnsafeMutableRawPointer) {
   let object = Unmanaged<RenderTableCellWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
@@ -5618,6 +5676,18 @@ func RenderTableRowScion_firstCell(_ rowRaw: UnsafeRawPointer) -> UnsafeMutableR
 func RenderTableRowScion_lastCell(_ rowRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
   let row = Unmanaged<RenderTableRowWrapper>.fromOpaque(rowRaw).takeUnretainedValue()
   return wkRenderObject(row.lastCell())
+}
+
+@_cdecl("RenderTableRowScion_nextRow")
+func RenderTableRowScion_nextRow(_ rowRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let row = Unmanaged<RenderTableRowWrapper>.fromOpaque(rowRaw).takeUnretainedValue()
+  return wkRenderObject(row.nextRow())
+}
+
+@_cdecl("RenderTableRowScion_previousRow")
+func RenderTableRowScion_previousRow(_ rowRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let row = Unmanaged<RenderTableRowWrapper>.fromOpaque(rowRaw).takeUnretainedValue()
+  return wkRenderObject(row.previousRow())
 }
 
 @_cdecl("RenderTableRowScion_willBeRemovedFromTree")
@@ -6154,6 +6224,12 @@ func RenderBoxScion_size(_ boxRaw: UnsafeRawPointer) -> LayoutSizeRaw {
 func RenderBoxScion_frameRect(_ boxRaw: UnsafeRawPointer) -> LayoutRectRaw {
   let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
   return convertLayoutRect(box.frameRect())
+}
+
+@_cdecl("RenderBoxScion_borderBoundingBox")
+func RenderBoxScion_borderBoundingBox(_ boxRaw: UnsafeRawPointer) -> LayoutRectRaw {
+  let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  return convertLayoutRect(box.borderBoundingBox())
 }
 
 @_cdecl("RenderBoxScion_borderBoxRect")
@@ -7834,6 +7910,12 @@ func RenderBlockScion_hasMarginAfterQuirk(_ blockRaw: UnsafeRawPointer) -> Bool 
 func RenderBlockScion_markForPaginationRelayoutIfNeeded(_ blockRaw: UnsafeMutableRawPointer) {
   let block = Unmanaged<RenderBlockWrapper>.fromOpaque(blockRaw).takeUnretainedValue()
   block.markForPaginationRelayoutIfNeeded()
+}
+
+@_cdecl("RenderBlockScion_intrinsicBorderForFieldset")
+func RenderBlockScion_intrinsicBorderForFieldset(_ blockRaw: UnsafeRawPointer) -> Int32 {
+  let block = Unmanaged<RenderBlockWrapper>.fromOpaque(blockRaw).takeUnretainedValue()
+  return block.intrinsicBorderForFieldset().rawValue()
 }
 
 @_cdecl("RenderBlockScion_borderTop")

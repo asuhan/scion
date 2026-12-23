@@ -1257,6 +1257,23 @@ bool RenderObject::isTablePart() const
     return isRenderTableCell() || isRenderTableCol() || isRenderTableCaption() || isRenderTableRow() || isRenderTableSection();
 }
 
+bool RenderObject::isBeforeContent() const
+{
+    if (m_scion) { return m_scion->isBeforeContent(); }
+    // Text nodes don't have their own styles, so ignore the style on a text node.
+    if (isRenderText())
+        return false;
+    if (style().pseudoElementType() != PseudoId::Before)
+        return false;
+    return true;
+}
+
+bool RenderObject::isBeforeOrAfterContent() const
+{
+    if (m_scion) { return m_scion->isBeforeOrAfterContent(); }
+    return isBeforeContent() || isAfterContent();
+}
+
 bool RenderObject::isAfterContent() const
 {
     if (m_scion) { return m_scion->isAfterContent(); }
@@ -2821,7 +2838,7 @@ bool RenderObject::shouldUseTransformFromContainer(const RenderObject* container
 // FIXME: Now that it's no longer passed a container maybe this should be renamed?
 void RenderObject::getTransformFromContainer(const LayoutSize& offsetInContainer, TransformationMatrix& transform) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->getTransformFromContainer(offsetInContainer, transform); return; }
     transform.makeIdentity();
     transform.translate(offsetInContainer.width(), offsetInContainer.height());
     CheckedPtr<RenderLayer> layer;

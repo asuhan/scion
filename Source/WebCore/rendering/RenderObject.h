@@ -552,9 +552,9 @@ public:
         return isRenderViewTransitionCapture() || isRenderViewTransitionContainer();
     }
 
-    inline bool isBeforeContent() const;
+    bool isBeforeContent() const;
     bool isAfterContent() const;
-    inline bool isBeforeOrAfterContent() const;
+    bool isBeforeOrAfterContent() const;
     static inline bool isBeforeContent(const RenderObject* obj) { return obj && obj->isBeforeContent(); }
     static inline bool isAfterContent(const RenderObject* obj) { return obj && obj->isAfterContent(); }
     static inline bool isBeforeOrAfterContent(const RenderObject* obj) { return obj && obj->isBeforeOrAfterContent(); }
@@ -1632,23 +1632,6 @@ private:
     bool m_preexistingForbidden;
 #endif
 };
-
-inline bool RenderObject::isBeforeContent() const
-{
-    if (m_scion) { ASSERT_NOT_REACHED(); }
-    // Text nodes don't have their own styles, so ignore the style on a text node.
-    if (isRenderText())
-        return false;
-    if (style().pseudoElementType() != PseudoId::Before)
-        return false;
-    return true;
-}
-
-inline bool RenderObject::isBeforeOrAfterContent() const
-{
-    if (m_scion) { ASSERT_NOT_REACHED(); }
-    return isBeforeContent() || isAfterContent();
-}
 
 inline void RenderObject::setHasVisibleBoxDecorations(bool b)
 {

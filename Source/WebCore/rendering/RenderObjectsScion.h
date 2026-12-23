@@ -648,6 +648,12 @@ public:
 
     bool shouldUseTransformFromContainer(const RenderObject* containerObject) const;
 
+    bool isBeforeContent() const;
+
+    bool isBeforeOrAfterContent() const;
+
+    void getTransformFromContainer(const LayoutSize& offsetInContainer, TransformationMatrix&) const;
+
 private:
     void* m_handle;
 };
@@ -808,6 +814,10 @@ public:
     void* handle() const { return m_handle; }
 
     bool hasEligibleContainmentForSizeQuery() const;
+
+    RenderLayer* layerParent() const;
+
+    RenderLayer* layerNextSibling(RenderLayer& parentLayer) const;
 
 private:
     void* m_handle;
@@ -1283,6 +1293,8 @@ public:
 
     LayoutUnit contentLogicalWidth() const;
 
+    LayoutRect borderBoundingBox() const;
+
 private:
     void* m_handle;
 };
@@ -1424,6 +1436,8 @@ public:
     bool isSelfCollapsingBlock() const;
 
     const RenderStyle& outlineStyleForRepaint() const;
+
+    LayoutUnit intrinsicBorderForFieldset() const;
 
 private:
     void* m_handle;
@@ -1741,6 +1755,10 @@ public:
 
     RenderTableCell* lastCell() const;
 
+    RenderTableRow* nextRow() const;
+
+    RenderTableRow* previousRow() const;
+
 private:
     void* m_handle;
 };
@@ -1820,6 +1838,10 @@ public:
     LayoutUnit intrinsicPaddingAfter() const;
 
     LayoutUnit intrinsicPaddingBefore() const;
+
+    RenderTableCell* nextCell() const;
+
+    RenderTableCell* previousCell() const;
 
 private:
     void* m_handle;
