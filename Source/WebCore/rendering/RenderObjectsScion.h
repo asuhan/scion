@@ -1295,6 +1295,10 @@ public:
 
     LayoutRect borderBoundingBox() const;
 
+    int scrollLeft() const;
+
+    int scrollTop() const;
+
 private:
     void* m_handle;
 };

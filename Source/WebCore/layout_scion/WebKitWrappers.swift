@@ -6232,6 +6232,18 @@ func RenderBoxScion_borderBoundingBox(_ boxRaw: UnsafeRawPointer) -> LayoutRectR
   return convertLayoutRect(box.borderBoundingBox())
 }
 
+@_cdecl("RenderBoxScion_scrollLeft")
+func RenderBoxScion_scrollLeft(_ boxRaw: UnsafeRawPointer) -> Int32 {
+  let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  return box.scrollLeft()
+}
+
+@_cdecl("RenderBoxScion_scrollTop")
+func RenderBoxScion_scrollTop(_ boxRaw: UnsafeRawPointer) -> Int32 {
+  let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  return box.scrollTop()
+}
+
 @_cdecl("RenderBoxScion_borderBoxRect")
 func RenderBoxScion_borderBoxRect(_ boxRaw: UnsafeRawPointer) -> LayoutRectRaw {
   let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()

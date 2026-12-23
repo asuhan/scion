@@ -1665,6 +1665,20 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     return roundToInt(value: max(clientHeight(), layoutOverflowRect().maxY() - borderTop()))
   }
 
+  func scrollLeft() -> Int32 {
+    assert(isNativeImpl())
+    let scrollableArea = layer()?.scrollableArea()
+    return hasNonVisibleOverflow() && scrollableArea != nil
+      ? scrollableArea!.scrollPosition().x : 0
+  }
+
+  func scrollTop() -> Int32 {
+    assert(isNativeImpl())
+    let scrollableArea = layer()?.scrollableArea()
+    return hasNonVisibleOverflow() && scrollableArea != nil
+      ? scrollableArea!.scrollPosition().y : 0
+  }
+
   override func marginTop() -> LayoutUnit {
     assert(isNativeImpl())
     return marginBox.top

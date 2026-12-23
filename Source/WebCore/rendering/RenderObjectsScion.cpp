@@ -4395,6 +4395,20 @@ LayoutRect RenderBoxScion::borderBoundingBox() const
     return convertLayoutRectRaw(RenderBoxScion_borderBoundingBox(m_handle));
 }
 
+extern "C" int32_t RenderBoxScion_scrollLeft(const void*);
+
+int RenderBoxScion::scrollLeft() const
+{
+    return RenderBoxScion_scrollLeft(m_handle);
+}
+
+extern "C" int32_t RenderBoxScion_scrollTop(const void*);
+
+int RenderBoxScion::scrollTop() const
+{
+    return RenderBoxScion_scrollTop(m_handle);
+}
+
 LayoutRect RenderBoxScion::borderBoxRect() const
 {
     return convertLayoutRectRaw(RenderBoxScion_borderBoxRect(m_handle));

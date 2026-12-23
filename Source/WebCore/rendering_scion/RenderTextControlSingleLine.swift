@@ -355,6 +355,22 @@ class RenderTextControlSingleLineWrapper: RenderTextControlWrapper {
     return super.scrollHeight()
   }
 
+  override final func scrollLeft() -> Int32 {
+    assert(isNativeImpl())
+    if let innerTextRenderer = innerTextElement()?.renderer() {
+      return innerTextRenderer.scrollLeft()
+    }
+    return super.scrollLeft()
+  }
+
+  override final func scrollTop() -> Int32 {
+    assert(isNativeImpl())
+    if let innerTextRenderer = innerTextElement()?.renderer() {
+      return innerTextRenderer.scrollTop()
+    }
+    return super.scrollTop()
+  }
+
   override final func getAverageCharWidth() -> Float32 {
     assert(isNativeImpl())
     // TODO(asuhan): add iOS support

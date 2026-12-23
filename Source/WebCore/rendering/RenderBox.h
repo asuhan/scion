@@ -539,10 +539,8 @@ public:
     bool canAutoscroll() const;
     IntSize calculateAutoscrollDirection(const IntPoint& windowPoint) const;
     static RenderBox* findAutoscrollable(RenderObject*);
-    virtual void stopAutoscroll()
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-    }
+    // NB(asuhan): this is empty, we can skip the Scion check
+    virtual void stopAutoscroll() { }
     virtual void panScroll(const IntPoint&);
 
     bool canUseOverlayScrollbars() const;
