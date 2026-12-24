@@ -188,6 +188,8 @@ public:
     bool hasRenderersWithOutline() const;
 
     ImageQualityController& imageQualityController();
+    // NB(asuhan): C++ renderers can live in a native view, which keeps its own controller.
+    void imageQualityRendererWillBeDestroyed(RenderBoxModelObject&);
 
     void setHasSoftwareFilters(bool hasSoftwareFilters) {
         if (m_scion) { ASSERT_NOT_REACHED(); }

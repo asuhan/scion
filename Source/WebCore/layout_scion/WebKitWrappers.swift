@@ -950,6 +950,15 @@ func RenderViewScion_decrementRendersWithOutline(_ viewRaw: UnsafeMutableRawPoin
   view.decrementRendersWithOutline()
 }
 
+@_cdecl("RenderViewScion_imageQualityRendererWillBeDestroyed")
+func RenderViewScion_imageQualityRendererWillBeDestroyed(
+  _ viewRaw: UnsafeMutableRawPointer, _ rendererRaw: UnsafeMutableRawPointer
+) {
+  let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
+  let renderer = createRenderObjectWrapperOrNative(rendererRaw) as! RenderBoxModelObjectWrapper
+  view.imageQualityController().rendererWillBeDestroyed(renderer)
+}
+
 @_cdecl("RenderViewScion_hasRenderersWithOutline")
 func RenderViewScion_hasRenderersWithOutline(_ viewRaw: UnsafeRawPointer) -> Bool {
   let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()

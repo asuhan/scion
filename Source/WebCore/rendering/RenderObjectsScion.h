@@ -1689,6 +1689,8 @@ public:
 
     void* handle() const { return m_handle; }
 
+    void imageQualityRendererWillBeDestroyed(RenderBoxModelObject&);
+
 private:
     void* m_handle;
     void* m_accumulatedRepaintRegion;

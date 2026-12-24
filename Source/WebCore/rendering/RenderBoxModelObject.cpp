@@ -251,7 +251,7 @@ void RenderBoxModelObject::willBeDestroyed()
 {
     if (m_scion) { ASSERT_NOT_REACHED(); }
     if (!renderTreeBeingDestroyed())
-        view().imageQualityController().rendererWillBeDestroyed(*this);
+        view().imageQualityRendererWillBeDestroyed(*this);
 
     RenderLayerModelObject::willBeDestroyed();
 }

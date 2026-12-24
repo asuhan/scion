@@ -1154,6 +1154,15 @@ bool RenderView::hasRenderersWithOutline() const
     return m_renderersWithOutlineCount;
 }
 
+void RenderView::imageQualityRendererWillBeDestroyed(RenderBoxModelObject& renderer)
+{
+    if (m_scion) {
+        m_scion->imageQualityRendererWillBeDestroyed(renderer);
+        return;
+    }
+    imageQualityController().rendererWillBeDestroyed(renderer);
+}
+
 ImageQualityController& RenderView::imageQualityController()
 {
     if (m_scion) { ASSERT_NOT_REACHED(); }

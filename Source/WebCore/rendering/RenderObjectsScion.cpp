@@ -5942,6 +5942,13 @@ void RenderViewScion::decrementRendersWithOutline()
     RenderViewScion_decrementRendersWithOutline(m_handle);
 }
 
+extern "C" void RenderViewScion_imageQualityRendererWillBeDestroyed(void*, void*);
+
+void RenderViewScion::imageQualityRendererWillBeDestroyed(RenderBoxModelObject& renderer)
+{
+    RenderViewScion_imageQualityRendererWillBeDestroyed(m_handle, &renderer);
+}
+
 bool RenderViewScion::hasRenderersWithOutline() const
 {
     return RenderViewScion_hasRenderersWithOutline(m_handle);
