@@ -764,7 +764,10 @@ class RenderLayerWrapper {
   }
 
   func cachedClippedOverflowRect() -> LayoutRectWrapper? {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      let r = wk_interop.RenderLayer_cachedClippedOverflowRect(layerId())
+      return r.is_valid ? convertLayoutRect(r.rect) : nil
+    }
     return repaintRectsValid ? m_repaintRects.clippedOverflowRect : nil
   }
 
@@ -1848,7 +1851,13 @@ class RenderLayerWrapper {
   }
 
   func enclosingOverflowClipLayer(includeSelf: IncludeSelfOrNot) -> RenderLayerWrapper? {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      guard
+        let layerRaw = wk_interop.RenderLayer_enclosingOverflowClipLayer(
+          layerId(), includeSelf == .IncludeSelf)
+      else { return nil }
+      return RenderLayerWrapper(p: layerRaw)
+    }
     var layer = (includeSelf == .IncludeSelf) ? self : parent()
     while layer != nil {
       if layer!.renderer().hasPotentiallyScrollableOverflow() {
@@ -3177,8 +3186,20 @@ class RenderLayerWrapper {
   }
 
   func perspectiveOrigin() -> FloatPoint {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    if !isNativeImpl() {
+      var x: Float32 = 0
+      var y: Float32 = 0
+      wk_interop.RenderLayer_perspectiveOrigin(layerId(), &x, &y)
+      return FloatPoint(x: x, y: y)
+    }
+    if !renderer().hasTransformRelatedProperty() {
+      return FloatPoint()
+    }
+    let style = renderer().style()
+    let boxSize = renderer().transformReferenceBoxRect(style: style).size()
+    return FloatPoint(
+      x: floatValueForLength(style.perspectiveOriginX(), boxSize.width),
+      y: floatValueForLength(style.perspectiveOriginY(), boxSize.height))
   }
 
   func transformOriginPixelSnappedIfNeeded() -> FloatPoint3D {

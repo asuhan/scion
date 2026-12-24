@@ -819,6 +819,8 @@ public:
 
     RenderLayer* layerNextSibling(RenderLayer& parentLayer) const;
 
+    void moveLayers(RenderLayer& newParent);
+
 private:
     void* m_handle;
 };

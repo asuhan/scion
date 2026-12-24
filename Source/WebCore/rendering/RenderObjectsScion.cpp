@@ -2626,6 +2626,13 @@ void RenderElementScion::didAttachChild(RenderObject& child)
     RenderElementScion_didAttachChild(m_handle, &child);
 }
 
+extern "C" void RenderElementScion_moveLayers(void*, void*);
+
+void RenderElementScion::moveLayers(RenderLayer& newParent)
+{
+    RenderElementScion_moveLayers(m_handle, &newParent);
+}
+
 void RenderElementScion::removeLayers()
 {
     RenderElementScion_removeLayers(m_handle);

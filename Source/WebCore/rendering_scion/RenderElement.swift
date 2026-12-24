@@ -813,8 +813,25 @@ class RenderElementWrapper: RenderObjectWrapper {
   }
 
   func moveLayers(_ newParent: RenderLayerWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    if !isNativeImpl() {
+      wk_interop.RenderElement_moveLayers(id(), newParent.layerId())
+      return
+    }
+    if hasLayer() {
+      if isInTopLayerOrBackdrop(style: style(), element: element()) {
+        return
+      }
+      let layer = (self as! RenderLayerModelObjectWrapper).layer()!
+      if let layerParent = layer.parent() {
+        layerParent.removeChild(oldChild: layer)
+      }
+      newParent.addChild(layer)
+      return
+    }
+
+    for child: RenderElementWrapper in childrenOfType(parent: self) {
+      child.moveLayers(newParent)
+    }
   }
 
   func dirtyLineFromChangedChild() {}

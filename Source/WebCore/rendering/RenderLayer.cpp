@@ -275,6 +275,31 @@ extern "C" WEBCORE_EXPORT LayoutRectRaw RenderLayer_childrenClipRect(const void*
     return { r.x().rawValue(), r.y().rawValue(), r.width().rawValue(), r.height().rawValue() };
 }
 
+struct OptionalLayoutRectRaw {
+    LayoutRectRaw rect;
+    bool is_valid;
+};
+
+extern "C" WEBCORE_EXPORT OptionalLayoutRectRaw RenderLayer_cachedClippedOverflowRect(const void* p)
+{
+    const auto r = static_cast<const WebCore::RenderLayer*>(p)->cachedClippedOverflowRect();
+    if (!r)
+        return { { }, false };
+    return { { r->x().rawValue(), r->y().rawValue(), r->width().rawValue(), r->height().rawValue() }, true };
+}
+
+extern "C" WEBCORE_EXPORT void* RenderLayer_enclosingOverflowClipLayer(const void* p, bool includeSelf)
+{
+    return static_cast<const WebCore::RenderLayer*>(p)->enclosingOverflowClipLayer(includeSelf ? WebCore::IncludeSelf : WebCore::ExcludeSelf);
+}
+
+extern "C" WEBCORE_EXPORT void RenderLayer_perspectiveOrigin(const void* p, float* x, float* y)
+{
+    const auto origin = static_cast<const WebCore::RenderLayer*>(p)->perspectiveOrigin();
+    *x = origin.x();
+    *y = origin.y();
+}
+
 extern "C" WEBCORE_EXPORT void RenderLayer_styleChanged(void* p, uint8_t diff_raw, const void* old_style_raw)
 {
     const auto diff = static_cast<WebCore::StyleDifference>(diff_raw);

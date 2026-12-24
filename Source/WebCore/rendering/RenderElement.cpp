@@ -172,6 +172,11 @@ extern "C" WEBCORE_EXPORT void RenderElement_removeLayers(void* p)
     static_cast<WebCore::RenderElement*>(p)->removeLayers();
 }
 
+extern "C" WEBCORE_EXPORT void RenderElement_moveLayers(void* p, void* newParent)
+{
+    static_cast<WebCore::RenderElement*>(p)->moveLayers(*static_cast<WebCore::RenderLayer*>(newParent));
+}
+
 extern "C" WEBCORE_EXPORT void RenderElement_setChildNeedsLayout(void* p, uint8_t mark_parents)
 {
     static_cast<WebCore::RenderElement*>(p)->setChildNeedsLayout(static_cast<WebCore::MarkingBehavior>(mark_parents));
@@ -1149,7 +1154,7 @@ void RenderElement::removeLayers()
 
 void RenderElement::moveLayers(RenderLayer& newParent)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->moveLayers(newParent); return; }
     if (hasLayer()) {
         if (isInTopLayerOrBackdrop(style(), element()))
             return;

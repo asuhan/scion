@@ -3415,6 +3415,14 @@ func RenderElementScion_didAttachChild(
   element.didAttachChild(child: createRenderObjectWrapperOrNative(child))
 }
 
+@_cdecl("RenderElementScion_moveLayers")
+func RenderElementScion_moveLayers(
+  _ elementRaw: UnsafeMutableRawPointer, _ newParentRaw: UnsafeMutableRawPointer
+) {
+  let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()
+  element.moveLayers(RenderLayerWrapper(p: newParentRaw))
+}
+
 @_cdecl("RenderElementScion_removeLayers")
 func RenderElementScion_removeLayers(_ elementRaw: UnsafeMutableRawPointer) {
   let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()
