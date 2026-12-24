@@ -2271,7 +2271,7 @@ class RenderBlockWrapper: RenderBoxWrapper {
 
     if !checkChildren
       && hitTestExcludedChildrenInBorder(
-        request, result, locationInContainer, adjustedLocation, hitTestAction)
+        request, &result, locationInContainer, adjustedLocation, hitTestAction)
     {
       return true
     }
@@ -3692,12 +3692,26 @@ class RenderBlockWrapper: RenderBoxWrapper {
   }
 
   private func hitTestExcludedChildrenInBorder(
-    _ request: HitTestRequestWrapper, _ result: HitTestResultWrapper,
+    _ request: HitTestRequestWrapper, _ result: inout HitTestResultWrapper,
     _ locationInContainer: HitTestLocationWrapper, _ accumulatedOffset: LayoutPointWrapper,
     _ hitTestAction: HitTestAction
   ) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    if !isFieldset() {
+      return false
+    }
+
+    guard let legend = findFieldsetLegend(),
+      legend.isExcludedFromNormalLayout() && !legend.hasSelfPaintingLayer()
+    else {
+      return false
+    }
+
+    let childHitTest =
+      hitTestAction == .HitTestChildBlockBackgrounds
+      ? HitTestAction.HitTestChildBlockBackground : hitTestAction
+    let childPoint = flipForWritingModeForChild(child: legend, point: accumulatedOffset)
+    return legend.nodeAtPoint(request, &result, locationInContainer, childPoint, childHitTest)
   }
 
   func computeBlockPreferredLogicalWidths(
