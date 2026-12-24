@@ -1173,6 +1173,18 @@ class RenderBlockWrapper: RenderBoxWrapper {
     return boxBorderBefore() + intrinsicBorderForFieldset()
   }
 
+  override func adjustBorderBoxLogicalHeightForBoxSizing(height: LayoutUnit) -> LayoutUnit {
+    assert(isNativeImpl())
+    // FIXME: We're doing this to match other browsers even though it's questionable.
+    // Shouldn't height:100px mean the fieldset content gets 100px of height even if the
+    // resulting fieldset becomes much taller because of the legend?
+    let bordersPlusPadding = borderAndPaddingLogicalHeight()
+    if style().boxSizing() == .ContentBox {
+      return height + bordersPlusPadding - intrinsicBorderForFieldset()
+    }
+    return max(height, bordersPlusPadding)
+  }
+
   override func adjustContentBoxLogicalHeightForBoxSizing(height: LayoutUnit?) -> LayoutUnit {
     assert(isNativeImpl())
     // FIXME: We're doing this to match other browsers even though it's questionable.
