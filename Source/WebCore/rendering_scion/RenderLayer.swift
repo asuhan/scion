@@ -6717,7 +6717,20 @@ class RenderLayerWrapper {
   var contentsScrollingScope: ScrollingScope? = nil
 
   // Note that this transform has the transform-origin baked in.
-  var transform: TransformationMatrix? = nil
+  var transform: TransformationMatrix? {
+    get {
+      if !isNativeImpl() {
+        guard let raw = wk_interop.RenderLayer_transform(layerId()) else { return nil }
+        return TransformationMatrix(raw, false)
+      }
+      return m_transform
+    }
+    set {
+      assert(isNativeImpl())
+      m_transform = newValue
+    }
+  }
+  private var m_transform: TransformationMatrix? = nil
 
   // May ultimately be extended to many replicas (with their own paint order).
   private var reflection: RenderReplicaWrapper? = nil

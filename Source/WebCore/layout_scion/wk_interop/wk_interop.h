@@ -1152,6 +1152,7 @@ struct LayoutRectRaw RenderLayer_childrenClipRect(const void*);
 struct OptionalLayoutRectRaw RenderLayer_cachedClippedOverflowRect(const void*);
 void* RenderLayer_enclosingOverflowClipLayer(const void*, bool includeSelf);
 void RenderLayer_perspectiveOrigin(const void*, float* x, float* y);
+void* RenderLayer_transform(const void*);
 bool LocalFrameViewLayoutContext_isInLayout(const void*);
 bool LocalFrameViewLayoutContext_needsSkippedContentLayout(const void*);
 void* LocalFrameViewLayoutContext_subtreeLayoutRoot(const void*);

@@ -417,6 +417,11 @@ extern "C" WEBCORE_EXPORT bool RenderLayer_hasFilter(const void* p)
     return static_cast<const WebCore::RenderLayer*>(p)->hasFilter();
 }
 
+extern "C" WEBCORE_EXPORT void* RenderLayer_transform(const void* p)
+{
+    return static_cast<const WebCore::RenderLayer*>(p)->transform();
+}
+
 extern "C" WEBCORE_EXPORT void* RenderLayer_currentTransform(const void* p)
 {
     return new WebCore::TransformationMatrix(static_cast<const WebCore::RenderLayer*>(p)->currentTransform());
