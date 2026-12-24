@@ -368,6 +368,16 @@ final class RenderTableCellWrapper: RenderBlockFlowWrapper {
     setCellWidthChanged(b: true)
   }
 
+  override func borderWidths() -> RectEdges<LayoutUnit> {
+    assert(isNativeImpl())
+    guard let table = table(), table.collapseBorders() else {
+      return super.borderWidths()
+    }
+    return RectEdges<LayoutUnit>(
+      top: borderHalfTop(outer: false), right: borderHalfRight(outer: false),
+      bottom: borderHalfBottom(outer: false), left: borderHalfLeft(outer: false))
+  }
+
   override func borderLeft() -> LayoutUnit {
     if let table = table() {
       return table.collapseBorders() ? borderHalfLeft(outer: false) : super.borderLeft()

@@ -1136,6 +1136,15 @@ class RenderBlockWrapper: RenderBoxWrapper {
     rareData!.m_intrinsicBorderForFieldset = padding
   }
 
+  override func borderWidths() -> RectEdges<LayoutUnit> {
+    assert(isNativeImpl())
+    if !intrinsicBorderForFieldset().bool() {
+      return super.borderWidths()
+    }
+    return RectEdges<LayoutUnit>(
+      top: borderTop(), right: borderRight(), bottom: borderBottom(), left: borderLeft())
+  }
+
   override func borderTop() -> LayoutUnit {
     assert(isNativeImpl())
     if style().blockFlowDirection() != .TopToBottom || !intrinsicBorderForFieldset().bool() {

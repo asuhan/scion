@@ -104,6 +104,12 @@ class RenderTableWrapper: RenderBlockWrapper {
     return super.borderAfter()
   }
 
+  override final func borderWidths() -> RectEdges<LayoutUnit> {
+    assert(isNativeImpl())
+    return RectEdges<LayoutUnit>(
+      top: borderTop(), right: borderRight(), bottom: borderBottom(), left: borderLeft())
+  }
+
   override final func borderLeft() -> LayoutUnit {
     if style().isHorizontalWritingMode() {
       return style().isLeftToRightDirection() ? borderStart() : borderEnd()
