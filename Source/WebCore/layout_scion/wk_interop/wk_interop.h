@@ -1122,6 +1122,7 @@ struct LayoutRectRaw RenderObject_clippedOverflowRect(const void*, const void* r
 void GlyphDisplayListCacheInlineDisplay_remove(const void*);
 void RenderBox_scrollLayerToYPosition(void*, int32_t, const void*);
 void RenderBox_scrollLayerToXPosition(void*, int32_t, const void*);
+void RenderBox_setLayerScrollPosition(void*, int32_t x, int32_t y, const void*);
 bool RenderBox_hasRelativeLogicalWidth(const void*);
 void BoxTree_destroy(void*);
 bool TextBreakingPositionCache_get(const void* text, const void* style, const void* securityOrigin, const uint64_t** positions, uint64_t* count);

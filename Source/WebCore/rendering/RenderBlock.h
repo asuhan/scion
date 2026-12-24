@@ -129,7 +129,7 @@ public:
     // FIXME-BLOCKFLOW: Remove virtualizaion when all of the line layout code has been moved out of RenderBlock
     virtual bool containsFloats() const
     {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
+        // NB(asuhan): this returns a literal, we can skip the Scion check
         return false;
     }
 

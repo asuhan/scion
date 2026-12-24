@@ -1181,9 +1181,18 @@ void RenderBox::setScrollTop(int newTop, const ScrollPositionChangeOptions& opti
     scrollableArea->scrollToYPosition(newTop, options);
 }
 
+// Called for a native box once it found that it can scroll, so this must not go back to it.
+extern "C" WEBCORE_EXPORT void RenderBox_setLayerScrollPosition(void* box, int x, int y, const void* options)
+{
+    auto* scrollableArea = static_cast<RenderBox*>(box)->layer()->scrollableArea();
+    ASSERT(scrollableArea);
+    setupWheelEventMonitor(*scrollableArea);
+    scrollableArea->setScrollPosition({ x, y }, *static_cast<const ScrollPositionChangeOptions*>(options));
+}
+
 void RenderBox::setScrollPosition(const ScrollPosition& position, const ScrollPositionChangeOptions& options)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->setScrollPosition(position, &options); return; }
     if (!hasPotentiallyScrollableOverflow() || !layer())
         return;
     auto* scrollableArea = layer()->scrollableArea();
@@ -1872,7 +1881,7 @@ bool RenderBox::canBeScrolledAndHasScrollableArea() const
 
 bool RenderBox::isScrollableOrRubberbandableBox() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->isScrollableOrRubberbandableBox(); }
     return canBeScrolledAndHasScrollableArea();
 }
 

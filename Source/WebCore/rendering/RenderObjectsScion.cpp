@@ -4735,6 +4735,19 @@ void RenderBoxScion::setScrollTop(int newTop, const void* options)
 
 extern "C" bool RenderBoxScion_hasHorizontalOverflow(const void*);
 
+extern "C" void RenderBoxScion_setScrollPosition(void*, int32_t, int32_t, const void*);
+extern "C" bool RenderBoxScion_isScrollableOrRubberbandableBox(const void*);
+
+void RenderBoxScion::setScrollPosition(const ScrollPosition& position, const void* options)
+{
+    RenderBoxScion_setScrollPosition(m_handle, position.x(), position.y(), options);
+}
+
+bool RenderBoxScion::isScrollableOrRubberbandableBox() const
+{
+    return RenderBoxScion_isScrollableOrRubberbandableBox(m_handle);
+}
+
 bool RenderBoxScion::hasHorizontalOverflow() const
 {
     return RenderBoxScion_hasHorizontalOverflow(m_handle);

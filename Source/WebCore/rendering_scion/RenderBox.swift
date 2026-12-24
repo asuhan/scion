@@ -4437,6 +4437,11 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
     return canBeProgramaticallyScrolled() && (hasHorizontalOverflow() || hasVerticalOverflow())
   }
 
+  func isScrollableOrRubberbandableBox() -> Bool {
+    assert(isNativeImpl())
+    return canBeScrolledAndHasScrollableArea()
+  }
+
   func canBeProgramaticallyScrolled() -> Bool {
     assert(isNativeImpl())
     if isRenderView() {
@@ -5619,6 +5624,14 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
       return
     }
     wk_interop.RenderBox_scrollLayerToYPosition(getWk(), newTop, options)
+  }
+
+  func setScrollPosition(_ position: ScrollPosition, _ options: UnsafeRawPointer) {
+    assert(isNativeImpl())
+    if !hasPotentiallyScrollableOverflow() || layer() == nil {
+      return
+    }
+    wk_interop.RenderBox_setLayerScrollPosition(getWk(), position.x, position.y, options)
   }
 
   func hasRelativeLogicalWidth() -> Bool {

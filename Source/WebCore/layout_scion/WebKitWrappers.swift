@@ -6695,6 +6695,20 @@ func RenderBoxScion_setScrollTop(
   box.setScrollTop(newTop, options)
 }
 
+@_cdecl("RenderBoxScion_setScrollPosition")
+func RenderBoxScion_setScrollPosition(
+  _ boxRaw: UnsafeMutableRawPointer, _ x: Int32, _ y: Int32, _ options: UnsafeRawPointer
+) {
+  let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  box.setScrollPosition(ScrollPosition(x: x, y: y), options)
+}
+
+@_cdecl("RenderBoxScion_isScrollableOrRubberbandableBox")
+func RenderBoxScion_isScrollableOrRubberbandableBox(_ boxRaw: UnsafeRawPointer) -> Bool {
+  let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  return box.isScrollableOrRubberbandableBox()
+}
+
 @_cdecl("RenderBoxScion_hasHorizontalOverflow")
 func RenderBoxScion_hasHorizontalOverflow(_ boxRaw: UnsafeRawPointer) -> Bool {
   let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()

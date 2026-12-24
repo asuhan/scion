@@ -1301,6 +1301,10 @@ public:
 
     int scrollTop() const;
 
+    void setScrollPosition(const ScrollPosition&, const void* options);
+
+    bool isScrollableOrRubberbandableBox() const;
+
 private:
     void* m_handle;
 };
