@@ -59,7 +59,7 @@ enum LayoutUpToDate {
   case Yes
 }
 
-enum RepaintStatus {
+enum RepaintStatus: UInt8 {
   case NeedsNormalRepaint
   case NeedsFullRepaint
   case NeedsFullRepaintForPositionedMovementLayout
@@ -349,7 +349,7 @@ class RenderLayerWrapper {
     usedTransparency = false
     paintingInsideReflection = false
     visibleContentStatusDirty = true
-    hasVisibleContent = false
+    m_hasVisibleContent = false
     visibleDescendantStatusDirty = false
     hasVisibleDescendant = false
     m_isFixedIntersectingViewport = false
@@ -6634,12 +6634,37 @@ class RenderLayerWrapper {
   // blend).
   private var usedTransparency = false
   private var paintingInsideReflection = false  // A state bit tracking if we are painting inside a replica.
-  var repaintStatus: RepaintStatus = .NeedsNormalRepaint
+  var repaintStatus: RepaintStatus {
+    get {
+      if !isNativeImpl() {
+        return RepaintStatus(rawValue: wk_interop.RenderLayer_repaintStatus(layerId()))!
+      }
+      return m_repaintStatus
+    }
+    set {
+      if !isNativeImpl() {
+        wk_interop.RenderLayer_setRepaintStatus(layerId(), newValue.rawValue)
+        return
+      }
+      m_repaintStatus = newValue
+    }
+  }
+  private var m_repaintStatus: RepaintStatus = .NeedsNormalRepaint
 
   private var m_blockSelectionGapsBounds = IntRect()
 
   private var visibleContentStatusDirty = false
-  var hasVisibleContent = false
+  var hasVisibleContent: Bool {
+    get {
+      if !isNativeImpl() { return wk_interop.RenderLayer_hasVisibleContent(layerId()) }
+      return m_hasVisibleContent
+    }
+    set {
+      assert(isNativeImpl())
+      m_hasVisibleContent = newValue
+    }
+  }
+  private var m_hasVisibleContent = false
   private var visibleDescendantStatusDirty = false
   var hasVisibleDescendant = false
   private var m_isFixedIntersectingViewport = false
