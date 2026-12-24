@@ -41,14 +41,17 @@ class ViewportConstraints {
   }
 
   func addAnchorEdge(edgeFlag: AnchorEdgeFlags) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    anchorEdges.insert(edgeFlag)
   }
+
+  func hasAnchorEdge(_ flag: AnchorEdgeFlags) -> Bool { return anchorEdges.contains(flag) }
 
   func setAlignmentOffset(_ offset: FloatSize) {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
+
+  private var anchorEdges: AnchorEdgeFlags = []
 }
 
 final class FixedPositionViewportConstraints: ViewportConstraints {
@@ -65,8 +68,53 @@ final class FixedPositionViewportConstraints: ViewportConstraints {
 
 final class StickyPositionViewportConstraints: ViewportConstraints {
   func computeStickyOffset(constrainingRect: FloatRectWrapper) -> FloatSize {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    var boxRect = stickyBoxRect
+
+    if hasAnchorEdge(.AnchorEdgeRight) {
+      let rightLimit = constrainingRect.maxX() - rightOffset
+      var rightDelta = min(0, rightLimit - stickyBoxRect.maxX())
+      let availableSpace = min(0, containingBlockRect.x() - stickyBoxRect.x())
+      if rightDelta < availableSpace {
+        rightDelta = availableSpace
+      }
+
+      boxRect.move(dx: rightDelta, dy: 0)
+    }
+
+    if hasAnchorEdge(.AnchorEdgeLeft) {
+      let leftLimit = constrainingRect.x() + leftOffset
+      var leftDelta = max(0, leftLimit - stickyBoxRect.x())
+      let availableSpace = max(0, containingBlockRect.maxX() - stickyBoxRect.maxX())
+      if leftDelta > availableSpace {
+        leftDelta = availableSpace
+      }
+
+      boxRect.move(dx: leftDelta, dy: 0)
+    }
+
+    if hasAnchorEdge(.AnchorEdgeBottom) {
+      let bottomLimit = constrainingRect.maxY() - bottomOffset
+      var bottomDelta = min(0, bottomLimit - stickyBoxRect.maxY())
+      let availableSpace = min(0, containingBlockRect.y() - stickyBoxRect.y())
+      if bottomDelta < availableSpace {
+        bottomDelta = availableSpace
+      }
+
+      boxRect.move(dx: 0, dy: bottomDelta)
+    }
+
+    if hasAnchorEdge(.AnchorEdgeTop) {
+      let topLimit = constrainingRect.y() + topOffset
+      var topDelta = max(0, topLimit - stickyBoxRect.y())
+      let availableSpace = max(0, containingBlockRect.maxY() - stickyBoxRect.maxY())
+      if topDelta > availableSpace {
+        topDelta = availableSpace
+      }
+
+      boxRect.move(dx: 0, dy: topDelta)
+    }
+
+    return boxRect.location() - stickyBoxRect.location()
   }
 
   func setStickyOffsetAtLastLayout(_ offset: FloatSize) {
@@ -80,37 +128,38 @@ final class StickyPositionViewportConstraints: ViewportConstraints {
   }
 
   func setLeftOffset(offset: Float32) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    leftOffset = offset
   }
 
   func setRightOffset(offset: Float32) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    rightOffset = offset
   }
 
   func setTopOffset(offset: Float32) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    topOffset = offset
   }
 
   func setBottomOffset(offset: Float32) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    bottomOffset = offset
   }
 
   func setConstrainingRectAtLastLayout(rect: FloatRectWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    constrainingRectAtLastLayout = rect
   }
 
   func setContainingBlockRect(rect: FloatRectWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    containingBlockRect = rect
   }
 
   func setStickyBoxRect(rect: FloatRectWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    stickyBoxRect = rect
   }
+
+  private var leftOffset: Float32 = 0
+  private var rightOffset: Float32 = 0
+  private var topOffset: Float32 = 0
+  private var bottomOffset: Float32 = 0
+  private var constrainingRectAtLastLayout = FloatRectWrapper()
+  private var containingBlockRect = FloatRectWrapper()
+  private var stickyBoxRect = FloatRectWrapper()
 }
