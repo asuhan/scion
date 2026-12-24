@@ -3074,9 +3074,9 @@ final class RenderGridWrapper: RenderBlockWrapper {
             baselineGridItem = gridItem
             break
           }
-          if baselineGridItem == nil {
-            baselineGridItem = gridItem
-          }
+        }
+        if baselineGridItem == nil {
+          baselineGridItem = gridItem
         }
       }
     }
