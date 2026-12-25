@@ -32,6 +32,7 @@ struct StyleMiscNonInheritedData {
   var flexibleBox = StyleFlexibleBoxData()
   var multiCol = StyleMultiColData()
   var transform = StyleTransformData()
+  var visitedLinkColor = StyleVisitedLinkColorData()
 
   var aspectRatioWidth: Float64 = 1.0
   var aspectRatioHeight: Float64 = 1.0

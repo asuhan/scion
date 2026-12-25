@@ -79,6 +79,17 @@ class StyleRareInheritedData {
     c.hyphenationLimitBefore = hyphenationLimitBefore
     c.hyphenationLimitAfter = hyphenationLimitAfter
     c.strokeWidth = strokeWidth
+    c.textStrokeColor = textStrokeColor
+    c.textFillColor = textFillColor
+    c.textEmphasisColor = textEmphasisColor
+    c.visitedLinkTextStrokeColor = visitedLinkTextStrokeColor
+    c.visitedLinkTextFillColor = visitedLinkTextFillColor
+    c.visitedLinkTextEmphasisColor = visitedLinkTextEmphasisColor
+    c.caretColor = caretColor
+    c.visitedLinkCaretColor = visitedLinkCaretColor
+    c.accentColor = accentColor
+    c.strokeColor = strokeColor
+    c.visitedLinkStrokeColor = visitedLinkStrokeColor
     return c
   }
 
@@ -138,4 +149,15 @@ class StyleRareInheritedData {
   var hyphenationLimitBefore: Int16 = -1
   var hyphenationLimitAfter: Int16 = -1
   var strokeWidth = Length(value: Int32(1), type: .Fixed)
+  var textStrokeColor = StyleColorWrapper()
+  var textFillColor = StyleColorWrapper()
+  var textEmphasisColor = StyleColorWrapper()
+  var visitedLinkTextStrokeColor = StyleColorWrapper()
+  var visitedLinkTextFillColor = StyleColorWrapper()
+  var visitedLinkTextEmphasisColor = StyleColorWrapper()
+  var caretColor = StyleColorWrapper()
+  var visitedLinkCaretColor = StyleColorWrapper()
+  var accentColor = StyleColorWrapper()
+  var strokeColor = StyleColorWrapper(ColorWrapper.transparentBlack)
+  var visitedLinkStrokeColor = StyleColorWrapper()
 }

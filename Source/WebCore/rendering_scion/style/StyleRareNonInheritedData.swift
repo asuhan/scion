@@ -70,4 +70,5 @@ struct StyleRareNonInheritedData {
   var offsetDistance = Length(type: .Fixed)
   var offsetPosition = LengthPoint(x: Length(type: .Normal), y: Length(type: .Normal))
   var offsetAnchor = LengthPoint()
+  var textDecorationColor = StyleColorWrapper()
 }

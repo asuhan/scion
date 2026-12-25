@@ -349,12 +349,6 @@ struct ListStyleTypeRaw {
     const void* identifier;
 };
 
-struct BorderValueRaw {
-    float width;
-    uint8_t style;
-    bool isTransparent;
-};
-
 struct CounterStyleSymbolRaw {
     bool isCustomIdent;
     const void* text;
@@ -421,6 +415,12 @@ struct StyleColorRaw {
     // Any other color but currentcolor: the C++ StyleColor itself.
     const void* indirect;
     bool is_current_color;
+};
+
+struct BorderValueRaw {
+    float width;
+    uint8_t style;
+    struct StyleColorRaw color;
 };
 
 struct FloatPointRaw {

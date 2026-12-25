@@ -27,6 +27,7 @@ target_sources(layout_scion PRIVATE
     ScrollbarGutter.swift
     ShadowData.swift
     ShapeValue.swift
+    StyleBackgroundData.swift
     StyleBoxData.swift
     StyleCachedImage.swift
     StyleContentAlignmentData.swift
@@ -48,6 +49,7 @@ target_sources(layout_scion PRIVATE
     StyleSurroundData.swift
     StyleTextEdge.swift
     StyleTransformData.swift
+    StyleVisitedLinkColorData.swift
     SVGRenderStyle.swift
     TextDecorationThickness.swift
     WillChangeData.swift

@@ -65,6 +65,10 @@ struct BorderData: Equatable {
 
   func bottomRightRadius() -> LengthSize { return radii.bottomRight }
 
-  // The sides and the image are still read from C++.
+  // The image is still read from C++.
+  var left = BorderValue()
+  var right = BorderValue()
+  var top = BorderValue()
+  var bottom = BorderValue()
   var radii = Radii()
 }

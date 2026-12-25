@@ -24,23 +24,25 @@
 
 import wk_interop
 
-struct BorderValue {
+struct BorderValue: Equatable {
   init() {}
 
-  // Snapshot of a C++ BorderValue. The color is not mirrored yet, only whether it is transparent.
   init(raw: BorderValueRaw) {
     width = raw.width
     style = BorderStyle(rawValue: raw.style)!
-    m_isTransparent = raw.isTransparent
+    color = StyleColorWrapper(raw: raw.color)
   }
 
   func nonZero() -> Bool {
     return width != 0 && style != .None
   }
 
-  func isTransparent() -> Bool { return m_isTransparent }
+  func isTransparent() -> Bool {
+    return color.isAbsoluteColor() && color.absoluteColor().isValid()
+      && !color.absoluteColor().isVisible()
+  }
 
   private(set) var width: Float32 = 3
   private(set) var style: BorderStyle = .None
-  private var m_isTransparent = false
+  private(set) var color = StyleColorWrapper()
 }

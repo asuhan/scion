@@ -29,6 +29,8 @@ class StyleInheritedData {
     c.horizontalBorderSpacing = horizontalBorderSpacing
     c.verticalBorderSpacing = verticalBorderSpacing
     c.lineHeight = lineHeight
+    c.color = color
+    c.visitedLinkColor = visitedLinkColor
     return c
   }
 
@@ -38,4 +40,6 @@ class StyleInheritedData {
   var horizontalBorderSpacing: Float32 = 0.0
   var verticalBorderSpacing: Float32 = 0.0
   var lineHeight = Length(type: .Normal)
+  var color = ColorWrapper.black
+  var visitedLinkColor = ColorWrapper.black
 }

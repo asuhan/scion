@@ -32,4 +32,5 @@ struct StyleMultiColData {
   var columnSpan: ColumnSpan = .None
   var axis: ColumnAxis = .Auto
   var progression: ColumnProgression = .Normal
+  var visitedLinkColumnRuleColor = StyleColorWrapper()
 }

@@ -1463,12 +1463,12 @@ extern "C" WEBCORE_EXPORT StyleContentAlignmentDataRaw RenderStyle_alignContent(
 struct BorderValueRaw {
     float width;
     uint8_t style;
-    bool isTransparent;
+    StyleColorRaw color;
 };
 
 static BorderValueRaw convertBorderValue(const WebCore::BorderValue& border)
 {
-    return { border.width(), static_cast<uint8_t>(border.style()), border.isTransparent() };
+    return { border.width(), static_cast<uint8_t>(border.style()), toStyleColorRaw(border.color()) };
 }
 
 extern "C" WEBCORE_EXPORT BorderValueRaw RenderStyle_borderLeft(const void* p)
