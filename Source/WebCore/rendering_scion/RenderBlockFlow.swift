@@ -2238,7 +2238,7 @@ class RenderBlockFlowWrapper: RenderBlockWrapper {
     -> LayoutUnit
   {
     if !isNativeImpl() {
-      return LayoutUnit(
+      return LayoutUnit.fromRawValue(
         value: wk_interop.RenderBlockFlow_lowestFloatLogicalBottom(id(), floatType.rawValue))
     }
     if floatingObjects == nil {

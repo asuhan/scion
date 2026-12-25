@@ -797,7 +797,7 @@ extern "C" WEBCORE_EXPORT int32_t RenderStyle_getBoxShadowHorizontalExtentLeft(c
     WebCore::LayoutUnit left;
     WebCore::LayoutUnit right;
     static_cast<const WebCore::RenderStyle*>(p)->getBoxShadowHorizontalExtent(left, right);
-    return left;
+    return left.rawValue();
 }
 
 extern "C" WEBCORE_EXPORT int32_t RenderStyle_getBoxShadowHorizontalExtentRight(const void* p)
@@ -805,7 +805,7 @@ extern "C" WEBCORE_EXPORT int32_t RenderStyle_getBoxShadowHorizontalExtentRight(
     WebCore::LayoutUnit left;
     WebCore::LayoutUnit right;
     static_cast<const WebCore::RenderStyle*>(p)->getBoxShadowHorizontalExtent(left, right);
-    return right;
+    return right.rawValue();
 }
 
 extern "C" WEBCORE_EXPORT int32_t RenderStyle_getBoxShadowVerticalExtentTop(const void* p)
