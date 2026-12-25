@@ -495,6 +495,24 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
       + LayoutUnit(value: (direction == .HorizontalLine ? marginTop() : marginRight()).toInt())
   }
 
+  override func paintChildren(
+    paintInfo: PaintInfoWrapper, paintOffset: LayoutPointWrapper,
+    paintInfoForChild: inout PaintInfoWrapper, usePrintRect: Bool
+  ) {
+    assert(isNativeImpl())
+    var flexItem = orderIterator!.first()
+    while flexItem != nil {
+      if !paintChild(
+        child: flexItem!, paintInfo: paintInfo, paintOffset: paintOffset,
+        paintInfoForChild: &paintInfoForChild, usePrintRect: usePrintRect,
+        paintType: .PaintAsInlineBlock)
+      {
+        return
+      }
+      flexItem = orderIterator!.next()
+    }
+  }
+
   override func firstLineBaseline() -> LayoutUnit? {
     if (isWritingModeRoot() && !isFlexItem()) || numberOfFlexItemsOnFirstLine == 0
       || shouldApplyLayoutContainment()

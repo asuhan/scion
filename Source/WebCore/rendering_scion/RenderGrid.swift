@@ -2993,6 +2993,22 @@ final class RenderGridWrapper: RenderBlockWrapper {
       + LayoutUnit(value: (direction == .HorizontalLine ? marginTop() : marginRight()).toInt())
   }
 
+  override func paintChildren(
+    paintInfo: PaintInfoWrapper, paintOffset: LayoutPointWrapper,
+    paintInfoForChild: inout PaintInfoWrapper, usePrintRect: Bool
+  ) {
+    assert(isNativeImpl())
+    assert(!currentGrid().needsItemsPlacement())
+    var gridItem = currentGrid().orderIterator.first()
+    while gridItem != nil {
+      let _ = paintChild(
+        child: gridItem!, paintInfo: paintInfo, paintOffset: paintOffset,
+        paintInfoForChild: &paintInfoForChild, usePrintRect: usePrintRect,
+        paintType: .PaintAsInlineBlock)
+      gridItem = currentGrid().orderIterator.next()
+    }
+  }
+
   override func firstLineBaseline() -> LayoutUnit? {
     if (isWritingModeRoot() && !isFlexItem()) || !currentGrid().hasGridItems()
       || shouldApplyLayoutContainment()
