@@ -732,6 +732,7 @@ class RenderStyleWrapper: Equatable {
   // Each data group is copied on its first read after the epoch moves, so a style crossing into
   // Swift does not convert groups it never reads.
   private var convertedBoxEpoch = UInt64.max
+  private var convertedBackgroundEpoch = UInt64.max
   private var convertedSurroundEpoch = UInt64.max
   private var convertedBorderEpoch = UInt64.max
   private var convertedMiscEpoch = UInt64.max
@@ -739,6 +740,7 @@ class RenderStyleWrapper: Equatable {
   private var convertedFlexibleBoxEpoch = UInt64.max
   private var convertedMultiColEpoch = UInt64.max
   private var convertedTransformEpoch = UInt64.max
+  private var convertedVisitedLinkColorEpoch = UInt64.max
   private var convertedRareNonInheritedEpoch = UInt64.max
   private var convertedRareInheritedEpoch = UInt64.max
   private var convertedInheritedEpoch = UInt64.max
@@ -753,6 +755,14 @@ class RenderStyleWrapper: Equatable {
       convertedBoxEpoch = RenderStyleWrapper.copiesEpoch
     }
     return nonInheritedData.boxData
+  }
+
+  private var currentBackgroundData: StyleBackgroundData {
+    if isStale(convertedBackgroundEpoch) {
+      nonInheritedData.backgroundData = StyleBackgroundData(RenderStyle_backgroundData(p!))
+      convertedBackgroundEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return nonInheritedData.backgroundData
   }
 
   private var currentSurroundData: StyleSurroundData {
@@ -784,6 +794,7 @@ class RenderStyleWrapper: Equatable {
       convertedFlexibleBoxEpoch = UInt64.max
       convertedMultiColEpoch = UInt64.max
       convertedTransformEpoch = UInt64.max
+      convertedVisitedLinkColorEpoch = UInt64.max
     }
     return nonInheritedData.miscData
   }
@@ -824,6 +835,16 @@ class RenderStyleWrapper: Equatable {
       convertedTransformEpoch = RenderStyleWrapper.copiesEpoch
     }
     return nonInheritedData.miscData.transform
+  }
+
+  private var currentVisitedLinkColorData: StyleVisitedLinkColorData {
+    _ = currentMiscData
+    if isStale(convertedVisitedLinkColorEpoch) {
+      nonInheritedData.miscData.visitedLinkColor =
+        StyleVisitedLinkColorData(RenderStyle_visitedLinkColorData(p!))
+      convertedVisitedLinkColorEpoch = RenderStyleWrapper.copiesEpoch
+    }
+    return nonInheritedData.miscData.visitedLinkColor
   }
 
   private var currentRareNonInheritedData: StyleRareNonInheritedData {
@@ -1094,21 +1115,13 @@ class RenderStyleWrapper: Equatable {
     fatalError("Not implemented")
   }
 
-  func borderLeft() -> BorderValue {
-    return BorderValue(raw: wk_interop.RenderStyle_borderLeft(p!))
-  }
+  func borderLeft() -> BorderValue { return currentBorderData.left }
 
-  func borderRight() -> BorderValue {
-    return BorderValue(raw: wk_interop.RenderStyle_borderRight(p!))
-  }
+  func borderRight() -> BorderValue { return currentBorderData.right }
 
-  func borderTop() -> BorderValue {
-    return BorderValue(raw: wk_interop.RenderStyle_borderTop(p!))
-  }
+  func borderTop() -> BorderValue { return currentBorderData.top }
 
-  func borderBottom() -> BorderValue {
-    return BorderValue(raw: wk_interop.RenderStyle_borderBottom(p!))
-  }
+  func borderBottom() -> BorderValue { return currentBorderData.bottom }
 
   func borderBefore() -> BorderValue { return borderBefore(styleForFlow: self) }
 
@@ -2956,14 +2969,10 @@ class RenderStyleWrapper: Equatable {
     return strokeWidth().isPositive()
   }
 
-  private func strokeColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  private func strokeColor() -> StyleColorWrapper { return currentRareInheritedData.strokeColor }
 
   private func visitedLinkStrokeColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentRareInheritedData.visitedLinkStrokeColor
   }
 
   func usedStrokeColorProperty() -> CSSPropertyID {
@@ -3397,31 +3406,17 @@ class RenderStyleWrapper: Equatable {
     return Length(adopting: wk_interop.RenderStyle_initialMaxSize())
   }
 
-  private func borderLeftColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  private func borderLeftColor() -> StyleColorWrapper { return borderLeft().color }
 
-  private func borderRightColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  private func borderRightColor() -> StyleColorWrapper { return borderRight().color }
 
-  private func borderTopColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  private func borderTopColor() -> StyleColorWrapper { return borderTop().color }
 
-  private func borderBottomColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  private func borderBottomColor() -> StyleColorWrapper { return borderBottom().color }
 
-  func backgroundColor() -> StyleColorWrapper {
-    return StyleColorWrapper(raw: wk_interop.RenderStyle_backgroundColor(p!))
-  }
+  func backgroundColor() -> StyleColorWrapper { return currentBackgroundData.color }
 
-  func color() -> ColorWrapper { return ColorWrapper(raw: wk_interop.RenderStyle_color(p!)) }
+  func color() -> ColorWrapper { return currentInheritedData.color }
 
   private func columnRuleColor() -> StyleColorWrapper {
     // TODO(asuhan): implement this
@@ -3434,92 +3429,71 @@ class RenderStyleWrapper: Equatable {
   }
 
   private func textEmphasisColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentRareInheritedData.textEmphasisColor
   }
 
   private func textFillColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentRareInheritedData.textFillColor
   }
 
   private func textStrokeColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentRareInheritedData.textStrokeColor
   }
 
-  private func caretColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  private func caretColor() -> StyleColorWrapper { return currentRareInheritedData.caretColor }
 
-  func visitedLinkColor() -> ColorWrapper {
-    return ColorWrapper(raw: wk_interop.RenderStyle_visitedLinkColor(p!))
-  }
+  func visitedLinkColor() -> ColorWrapper { return currentInheritedData.visitedLinkColor }
 
   private func visitedLinkBackgroundColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentVisitedLinkColorData.background
   }
 
   private func visitedLinkBorderLeftColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentVisitedLinkColorData.borderLeft
   }
 
   private func visitedLinkBorderRightColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentVisitedLinkColorData.borderRight
   }
 
   private func visitedLinkBorderBottomColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentVisitedLinkColorData.borderBottom
   }
 
   private func visitedLinkBorderTopColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentVisitedLinkColorData.borderTop
   }
 
   private func visitedLinkOutlineColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentVisitedLinkColorData.outline
   }
 
   private func visitedLinkColumnRuleColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentMultiColData.visitedLinkColumnRuleColor
   }
 
   private func textDecorationColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentRareNonInheritedData.textDecorationColor
   }
 
   private func visitedLinkTextDecorationColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentVisitedLinkColorData.textDecoration
   }
 
   private func visitedLinkTextEmphasisColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentRareInheritedData.visitedLinkTextEmphasisColor
   }
 
   private func visitedLinkTextFillColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentRareInheritedData.visitedLinkTextFillColor
   }
 
   private func visitedLinkTextStrokeColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentRareInheritedData.visitedLinkTextStrokeColor
   }
 
   private func visitedLinkCaretColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return currentRareInheritedData.visitedLinkCaretColor
   }
 
   private func stopColor() -> StyleColorWrapper {
@@ -3537,10 +3511,7 @@ class RenderStyleWrapper: Equatable {
     fatalError("Not implemented")
   }
 
-  private func accentColor() -> StyleColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  private func accentColor() -> StyleColorWrapper { return currentRareInheritedData.accentColor }
 
   func offsetPath() -> PathOperation? {
     if wk_interop.RenderStyle_offsetPath(p!) == nil {
