@@ -265,6 +265,13 @@ private func lineCountFor(_ blockFlow: RenderBlockFlowWrapper) -> UInt64 {
 }
 
 final class RenderDeprecatedFlexibleBoxWrapper: RenderBlockWrapper {
+  init(element: ElementWrapper, style: RenderStyleWrapper) {
+    super.init(.DeprecatedFlexibleBox, element, style, [])
+    setChildrenInline(b: false)  // All of our children must be block-level
+  }
+
+  override init(p: UnsafeMutableRawPointer) { super.init(p: p) }
+
   override func styleWillChange(diff: StyleDifference, newStyle: RenderStyleWrapper) {
     let shouldClearLineClamp = { [self] () in
       let oldStyle = hasInitializedStyle ? style() : nil
@@ -1358,4 +1365,11 @@ final class RenderDeprecatedFlexibleBoxWrapper: RenderBlockWrapper {
   }
 
   private var stretchingChildren = false
+
+  // TODO(asuhan): remove
+  func setWk(_ wk: UnsafeMutableRawPointer) { self.wk = wk }
+
+  override func getWk() -> UnsafeMutableRawPointer { return wk! }
+
+  private var wk: UnsafeMutableRawPointer? = nil
 }

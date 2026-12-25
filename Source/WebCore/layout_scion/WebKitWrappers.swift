@@ -4408,6 +4408,20 @@ func RenderGridScion_create(_ elementRaw: UnsafeMutableRawPointer, _ styleRaw: U
   return unmanaged.toOpaque()
 }
 
+@_cdecl("RenderDeprecatedFlexibleBoxScion_create")
+func RenderDeprecatedFlexibleBoxScion_create(
+  _ elementRaw: UnsafeMutableRawPointer, _ styleRaw: UnsafeRawPointer
+)
+  -> UnsafeMutableRawPointer
+{
+  let style = convert_render_style(p: styleRaw)
+  style.pOwner = true
+  let flexibleBox = RenderDeprecatedFlexibleBoxWrapper(
+    element: createElementWrapper(elementRaw), style: style)
+  let unmanaged = Unmanaged.passRetained(flexibleBox)
+  return unmanaged.toOpaque()
+}
+
 @_cdecl("RenderHTMLCanvasScion_create")
 func RenderHTMLCanvasScion_create(
   _ elementRaw: UnsafeMutableRawPointer, _ styleRaw: UnsafeRawPointer
@@ -4638,6 +4652,24 @@ func RenderCombineTextScion_isCombined(_ combineTextRaw: UnsafeRawPointer) -> Bo
 func RenderGridScion_dirtyGrid(_ gridRaw: UnsafeMutableRawPointer, _ subgridChanged: Bool) {
   let grid = Unmanaged<RenderGridWrapper>.fromOpaque(gridRaw).takeUnretainedValue()
   grid.dirtyGrid(subgridChanged: subgridChanged)
+}
+
+@_cdecl("RenderDeprecatedFlexibleBoxScion_setWk")
+func RenderDeprecatedFlexibleBoxScion_setWk(
+  _ wk: UnsafeMutableRawPointer, _ flexibleBoxRaw: UnsafeMutableRawPointer
+) {
+  let flexibleBox = Unmanaged<RenderDeprecatedFlexibleBoxWrapper>.fromOpaque(flexibleBoxRaw)
+    .takeUnretainedValue()
+  flexibleBox.setWk(wk)
+}
+
+@_cdecl("RenderDeprecatedFlexibleBoxScion_isStretchingChildren")
+func RenderDeprecatedFlexibleBoxScion_isStretchingChildren(_ flexibleBoxRaw: UnsafeRawPointer)
+  -> Bool
+{
+  let flexibleBox = Unmanaged<RenderDeprecatedFlexibleBoxWrapper>.fromOpaque(flexibleBoxRaw)
+    .takeUnretainedValue()
+  return flexibleBox.isStretchingChildren()
 }
 
 @_cdecl("RenderGridScion_setWk")

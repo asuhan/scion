@@ -27,6 +27,7 @@
 namespace WebCore {
 
 class FlexBoxIterator;
+class RenderDeprecatedFlexibleBoxScion;
 
 class RenderDeprecatedFlexibleBox final : public RenderBlock {
     WTF_MAKE_TZONE_OR_ISO_ALLOCATED(RenderDeprecatedFlexibleBox);
@@ -34,6 +35,8 @@ class RenderDeprecatedFlexibleBox final : public RenderBlock {
 public:
     RenderDeprecatedFlexibleBox(Element&, RenderStyle&&);
     virtual ~RenderDeprecatedFlexibleBox();
+
+    void setScionHandle(void* handle);
 
     Element& element() const { return downcast<Element>(nodeForNonAnonymous()); }
 
@@ -45,8 +48,9 @@ public:
     void layoutHorizontalBox(bool relayoutChildren);
     void layoutVerticalBox(bool relayoutChildren);
 
-    bool isStretchingChildren() const { return m_stretchingChildren; }
+    bool isStretchingChildren() const;
 
+    // NB(asuhan): these return literals, we can skip the Scion checks
     bool avoidsFloats() const override { return true; }
     bool canDropAnonymousBlockChild() const override { return false; }
 
@@ -57,9 +61,9 @@ private:
     LayoutUnit allowedChildFlex(RenderBox* child, bool expanding, unsigned group);
     void placeChild(RenderBox* child, const LayoutPoint& location, LayoutSize* childLayoutDelta = nullptr);
 
-    bool hasMultipleLines() const { return style().boxLines() == BoxLines::Multiple; }
-    bool isVertical() const { return style().boxOrient() == BoxOrient::Vertical; }
-    bool isHorizontal() const { return style().boxOrient() == BoxOrient::Horizontal; }
+    bool hasMultipleLines() const { if (m_scion) { ASSERT_NOT_REACHED(); } return style().boxLines() == BoxLines::Multiple; }
+    bool isVertical() const { if (m_scion) { ASSERT_NOT_REACHED(); } return style().boxOrient() == BoxOrient::Vertical; }
+    bool isHorizontal() const { if (m_scion) { ASSERT_NOT_REACHED(); } return style().boxOrient() == BoxOrient::Horizontal; }
 
     struct ClampedContent {
         LayoutUnit contentHeight;
@@ -69,6 +73,8 @@ private:
     void clearLineClamp();
 
     bool m_stretchingChildren;
+
+    std::unique_ptr<RenderDeprecatedFlexibleBoxScion> m_scion;
 };
 
 } // namespace WebCore

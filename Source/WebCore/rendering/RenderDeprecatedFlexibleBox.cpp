@@ -35,6 +35,7 @@
 #include "RenderLayer.h"
 #include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
+#include "RenderObjectsScion.h"
 #include "RenderStyleInlines.h"
 #include "RenderView.h"
 #include <wtf/Scope.h>
@@ -138,6 +139,24 @@ RenderDeprecatedFlexibleBox::RenderDeprecatedFlexibleBox(Element& element, Rende
 
 RenderDeprecatedFlexibleBox::~RenderDeprecatedFlexibleBox() = default;
 
+void RenderDeprecatedFlexibleBox::setScionHandle(void* handle)
+{
+    RenderObject::setScionHandle(handle);
+    RenderElement::setScionHandle(handle);
+    RenderLayerModelObject::setScionHandle(handle);
+    RenderBoxModelObject::setScionHandle(handle);
+    RenderBox::setScionHandle(handle);
+    RenderBlock::setScionHandle(handle);
+    m_scion = std::make_unique<RenderDeprecatedFlexibleBoxScion>(handle);
+    m_scion->setWk(this);
+}
+
+bool RenderDeprecatedFlexibleBox::isStretchingChildren() const
+{
+    if (m_scion) { return m_scion->isStretchingChildren(); }
+    return m_stretchingChildren;
+}
+
 static LayoutUnit marginWidthForChild(RenderBox* child)
 {
     // A margin basically has three types: fixed, percentage, and auto (variable).
@@ -185,6 +204,7 @@ static LayoutUnit contentHeightForChild(RenderBox* child)
 
 void RenderDeprecatedFlexibleBox::styleWillChange(StyleDifference diff, const RenderStyle& newStyle)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     auto shouldClearLineClamp = [&] {
         auto* oldStyle = hasInitializedStyle() ? &style() : nullptr;
         if (!oldStyle || oldStyle->lineClamp().isNone())
@@ -200,6 +220,7 @@ void RenderDeprecatedFlexibleBox::styleWillChange(StyleDifference diff, const Re
 
 void RenderDeprecatedFlexibleBox::computeIntrinsicLogicalWidths(LayoutUnit& minLogicalWidth, LayoutUnit& maxLogicalWidth) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     auto addScrollbarWidth = [&]() {
         LayoutUnit scrollbarWidth = intrinsicScrollbarLogicalWidthIncludingGutter();
         maxLogicalWidth += scrollbarWidth;
@@ -244,6 +265,7 @@ void RenderDeprecatedFlexibleBox::computeIntrinsicLogicalWidths(LayoutUnit& minL
 
 void RenderDeprecatedFlexibleBox::computePreferredLogicalWidths()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     ASSERT(preferredLogicalWidthsDirty());
 
     m_minPreferredLogicalWidth = m_maxPreferredLogicalWidth = 0;
@@ -300,6 +322,7 @@ static void repaintChildrenDuringLayoutIfMoved(RenderDeprecatedFlexibleBox* box,
 
 void RenderDeprecatedFlexibleBox::layoutBlock(bool relayoutChildren, LayoutUnit)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     ASSERT(needsLayout());
 
     if (!relayoutChildren && simplifiedLayout())
@@ -410,6 +433,7 @@ static void layoutChildIfNeededApplyingDelta(RenderBox* child, const LayoutSize&
 
 void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     LayoutUnit toAdd = borderBottom() + paddingBottom() + horizontalScrollbarHeight();
     LayoutUnit yPos = borderTop() + paddingTop();
     LayoutUnit xPos = borderLeft() + paddingLeft();
@@ -693,6 +717,7 @@ void RenderDeprecatedFlexibleBox::layoutHorizontalBox(bool relayoutChildren)
 
 void RenderDeprecatedFlexibleBox::layoutVerticalBox(bool relayoutChildren)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     LayoutUnit yPos = borderTop() + paddingTop();
     LayoutUnit toAdd = borderBottom() + paddingBottom() + horizontalScrollbarHeight();
     bool heightSpecified = false;
@@ -964,6 +989,7 @@ static size_t lineCountFor(const RenderBlockFlow& blockFlow)
 
 RenderDeprecatedFlexibleBox::ClampedContent RenderDeprecatedFlexibleBox::applyLineClamp(FlexBoxIterator& iterator, bool relayoutChildren)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     auto initialize = [&] {
         for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
             if (childDoesNotAffectWidthOrFlexing(child))
@@ -1026,6 +1052,7 @@ RenderDeprecatedFlexibleBox::ClampedContent RenderDeprecatedFlexibleBox::applyLi
 
 void RenderDeprecatedFlexibleBox::clearLineClamp()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     FlexBoxIterator iterator(this);
     for (RenderBox* child = iterator.first(); child; child = iterator.next()) {
         if (childDoesNotAffectWidthOrFlexing(child))
@@ -1044,6 +1071,7 @@ void RenderDeprecatedFlexibleBox::clearLineClamp()
 
 void RenderDeprecatedFlexibleBox::placeChild(RenderBox* child, const LayoutPoint& location, LayoutSize* childLayoutDelta)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     // Place the child and track the layout delta so we can apply it if we do another layout.
     if (childLayoutDelta)
         *childLayoutDelta += LayoutSize(child->x() - location.x(), child->y() - location.y());
@@ -1052,6 +1080,7 @@ void RenderDeprecatedFlexibleBox::placeChild(RenderBox* child, const LayoutPoint
 
 LayoutUnit RenderDeprecatedFlexibleBox::allowedChildFlex(RenderBox* child, bool expanding, unsigned int group)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (childDoesNotAffectWidthOrFlexing(child) || child->style().boxFlex() == 0.0f || child->style().boxFlexGroup() != group)
         return 0;
 
@@ -1111,6 +1140,7 @@ LayoutUnit RenderDeprecatedFlexibleBox::allowedChildFlex(RenderBox* child, bool 
 
 ASCIILiteral RenderDeprecatedFlexibleBox::renderName() const
 {
+    // TODO(asuhan): don't route to Scion since it's correct as-is and all calls will be from Scion eventually.
     if (isFloating())
         return "RenderDeprecatedFlexibleBox (floating)"_s;
     if (isOutOfFlowPositioned())

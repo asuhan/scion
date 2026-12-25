@@ -928,6 +928,9 @@ extern "C" void RenderFlexibleBoxScion_clearCachedMainSizeForFlexItem(void*, con
 
 extern "C" void RenderGridScion_setWk(void*, void*);
 
+extern "C" void RenderDeprecatedFlexibleBoxScion_setWk(void*, void*);
+extern "C" bool RenderDeprecatedFlexibleBoxScion_isStretchingChildren(const void*);
+
 extern "C" void RenderListMarkerScion_setWk(void*, void*);
 
 extern "C" void RenderTableSectionScion_willBeRemovedFromTree(void*);
@@ -4168,6 +4171,16 @@ void RenderFlexibleBoxScion::clearCachedMainSizeForFlexItem(const RenderBox& fle
 void RenderFlexibleBoxScion::setWk(void* wk)
 {
     RenderFlexibleBoxScion_setWk(wk, m_handle);
+}
+
+void RenderDeprecatedFlexibleBoxScion::setWk(void* wk)
+{
+    RenderDeprecatedFlexibleBoxScion_setWk(wk, m_handle);
+}
+
+bool RenderDeprecatedFlexibleBoxScion::isStretchingChildren() const
+{
+    return RenderDeprecatedFlexibleBoxScion_isStretchingChildren(m_handle);
 }
 
 void RenderGridScion::setWk(void* wk)

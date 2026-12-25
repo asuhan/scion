@@ -54,6 +54,7 @@ extern "C" void* RenderHTMLCanvasScion_create(void*, const void*);
 
 extern "C" void* RenderFlexibleBoxScion_create(void*, const void*);
 extern "C" void* RenderGridScion_create(void*, const void*);
+extern "C" void* RenderDeprecatedFlexibleBoxScion_create(void*, const void*);
 
 extern "C" void* RenderButtonScion_create(void*, const void*);
 
@@ -2249,6 +2250,20 @@ public:
 
     void setWk(void*);
     void dirtyGrid(bool subgridChanged);
+
+private:
+    void* m_handle;
+};
+
+class RenderDeprecatedFlexibleBoxScion final {
+public:
+    RenderDeprecatedFlexibleBoxScion(void* handle)
+        : m_handle(handle)
+    {
+    }
+
+    void setWk(void*);
+    bool isStretchingChildren() const;
 
 private:
     void* m_handle;

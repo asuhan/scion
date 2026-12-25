@@ -475,6 +475,12 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, RenderStyle&
         return createRenderer<RenderGrid>(element, WTFMove(style));
     case DisplayType::Box:
     case DisplayType::InlineBox:
+        if (Document::s_useScionRendering >= 24) {
+            auto clonedStyle = makeUnique<RenderStyle>(RenderStyle::cloneIncludingPseudoElements(style));
+            auto renderer = createRenderer<RenderDeprecatedFlexibleBox>(element, WTFMove(style));
+            renderer->setScionHandle(RenderDeprecatedFlexibleBoxScion_create(&element, clonedStyle.release()));
+            return renderer;
+        }
         return createRenderer<RenderDeprecatedFlexibleBox>(element, WTFMove(style));
     case DisplayType::RubyBase:
         if (Document::s_useScionRendering >= 17) {
