@@ -5907,6 +5907,7 @@ struct StyleRareNonInheritedDataRaw {
     struct LengthRaw shapeMargin;
     float shapeImageThreshold;
     float perspective;
+    struct StyleColorRaw textDecorationColor;
     struct GapLengthRaw columnGap;
     struct GapLengthRaw rowGap;
     struct LengthRaw offsetDistance;
@@ -5957,6 +5958,7 @@ extern "C" WEBCORE_EXPORT StyleRareNonInheritedDataRaw RenderStyle_rareNonInheri
         Length_raw(&style.shapeMargin()),
         static_cast<float>(style.shapeImageThreshold()),
         static_cast<float>(style.perspective()),
+        toStyleColorRaw(style.textDecorationColor()),
         gapLengthRaw(style.columnGap()),
         gapLengthRaw(style.rowGap()),
         Length_raw(&style.offsetDistance()),
@@ -5995,6 +5997,15 @@ extern "C" WEBCORE_EXPORT StyleRareNonInheritedDataRaw RenderStyle_rareNonInheri
 
 struct StyleRareInheritedDataRaw {
     float textStrokeWidth;
+    struct StyleColorRaw textStrokeColor;
+    struct StyleColorRaw textFillColor;
+    struct StyleColorRaw textEmphasisColor;
+    struct StyleColorRaw visitedLinkTextStrokeColor;
+    struct StyleColorRaw visitedLinkTextFillColor;
+    struct StyleColorRaw visitedLinkTextEmphasisColor;
+    struct StyleColorRaw caretColor;
+    struct StyleColorRaw visitedLinkCaretColor;
+    struct StyleColorRaw accentColor;
     struct LengthRaw indent;
     float usedZoom;
     float miterLimit;
@@ -6044,6 +6055,8 @@ struct StyleRareInheritedDataRaw {
     uint8_t usedContentVisibility;
     uint8_t eventListenerRegionTypes;
     struct LengthRaw strokeWidth;
+    struct StyleColorRaw strokeColor;
+    struct StyleColorRaw visitedLinkStrokeColor;
     int16_t hyphenationLimitBefore;
     int16_t hyphenationLimitAfter;
     int16_t hyphenationLimitLines;
@@ -6054,6 +6067,15 @@ extern "C" WEBCORE_EXPORT StyleRareInheritedDataRaw RenderStyle_rareInheritedDat
     auto& style = *static_cast<const WebCore::RenderStyle*>(p);
     return {
         static_cast<float>(style.textStrokeWidth()),
+        toStyleColorRaw(style.textStrokeColor()),
+        toStyleColorRaw(style.textFillColor()),
+        toStyleColorRaw(style.textEmphasisColor()),
+        toStyleColorRaw(style.visitedLinkTextStrokeColor()),
+        toStyleColorRaw(style.visitedLinkTextFillColor()),
+        toStyleColorRaw(style.visitedLinkTextEmphasisColor()),
+        toStyleColorRaw(style.caretColor()),
+        toStyleColorRaw(style.visitedLinkCaretColor()),
+        toStyleColorRaw(style.accentColor()),
         Length_raw(&style.textIndent()),
         static_cast<float>(style.usedZoom()),
         static_cast<float>(style.strokeMiterLimit()),
@@ -6103,6 +6125,8 @@ extern "C" WEBCORE_EXPORT StyleRareInheritedDataRaw RenderStyle_rareInheritedDat
         static_cast<uint8_t>(style.usedContentVisibility()),
         style.eventListenerRegionTypes().toRaw(),
         Length_raw(&style.strokeWidth()),
+        toStyleColorRaw(style.strokeColor()),
+        toStyleColorRaw(style.visitedLinkStrokeColor()),
         static_cast<int16_t>(style.hyphenationLimitBefore()),
         static_cast<int16_t>(style.hyphenationLimitAfter()),
         static_cast<int16_t>(style.hyphenationLimitLines()),
@@ -6113,6 +6137,8 @@ struct StyleInheritedDataRaw {
     float horizontalBorderSpacing;
     float verticalBorderSpacing;
     struct LengthRaw lineHeight;
+    struct ColorRaw color;
+    struct ColorRaw visitedLinkColor;
 };
 
 extern "C" WEBCORE_EXPORT StyleInheritedDataRaw RenderStyle_inheritedData(const void* p)
@@ -6122,6 +6148,8 @@ extern "C" WEBCORE_EXPORT StyleInheritedDataRaw RenderStyle_inheritedData(const 
         static_cast<float>(style.horizontalBorderSpacing()),
         static_cast<float>(style.verticalBorderSpacing()),
         Length_raw(&style.lineHeight()),
+        toColorRaw(style.color()),
+        toColorRaw(style.visitedLinkColor()),
     };
 }
 
@@ -6210,6 +6238,7 @@ extern "C" WEBCORE_EXPORT StyleFlexibleBoxDataRaw RenderStyle_flexibleBoxData(co
 struct StyleMultiColDataRaw {
     float width;
     uint16_t count;
+    struct StyleColorRaw visitedLinkColumnRuleColor;
     bool autoWidth;
     bool autoCount;
     uint8_t fill;
@@ -6224,6 +6253,7 @@ extern "C" WEBCORE_EXPORT StyleMultiColDataRaw RenderStyle_multiColData(const vo
     return {
         static_cast<float>(style.columnWidth()),
         static_cast<uint16_t>(style.columnCount()),
+        toStyleColorRaw(style.visitedLinkColumnRuleColor()),
         style.hasAutoColumnWidth(),
         style.hasAutoColumnCount(),
         static_cast<uint8_t>(style.columnFill()),
@@ -6252,6 +6282,10 @@ extern "C" WEBCORE_EXPORT StyleTransformDataRaw RenderStyle_transformData(const 
 }
 
 struct BorderDataRaw {
+    struct BorderValueRaw left;
+    struct BorderValueRaw right;
+    struct BorderValueRaw top;
+    struct BorderValueRaw bottom;
     struct BorderDataRadiiRaw radii;
 };
 
@@ -6259,7 +6293,47 @@ extern "C" WEBCORE_EXPORT BorderDataRaw RenderStyle_borderData(const void* p)
 {
     auto& style = *static_cast<const WebCore::RenderStyle*>(p);
     return {
+        convertBorderValue(style.borderLeft()),
+        convertBorderValue(style.borderRight()),
+        convertBorderValue(style.borderTop()),
+        convertBorderValue(style.borderBottom()),
         borderDataRadiiRaw(style.borderRadii()),
+    };
+}
+
+struct StyleBackgroundDataRaw {
+    struct StyleColorRaw color;
+};
+
+extern "C" WEBCORE_EXPORT StyleBackgroundDataRaw RenderStyle_backgroundData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        toStyleColorRaw(style.backgroundColor()),
+    };
+}
+
+struct StyleVisitedLinkColorDataRaw {
+    struct StyleColorRaw background;
+    struct StyleColorRaw borderLeft;
+    struct StyleColorRaw borderRight;
+    struct StyleColorRaw borderTop;
+    struct StyleColorRaw borderBottom;
+    struct StyleColorRaw textDecoration;
+    struct StyleColorRaw outline;
+};
+
+extern "C" WEBCORE_EXPORT StyleVisitedLinkColorDataRaw RenderStyle_visitedLinkColorData(const void* p)
+{
+    auto& style = *static_cast<const WebCore::RenderStyle*>(p);
+    return {
+        toStyleColorRaw(style.visitedLinkBackgroundColor()),
+        toStyleColorRaw(style.visitedLinkBorderLeftColor()),
+        toStyleColorRaw(style.visitedLinkBorderRightColor()),
+        toStyleColorRaw(style.visitedLinkBorderTopColor()),
+        toStyleColorRaw(style.visitedLinkBorderBottomColor()),
+        toStyleColorRaw(style.visitedLinkTextDecorationColor()),
+        toStyleColorRaw(style.visitedLinkOutlineColor()),
     };
 }
 

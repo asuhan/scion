@@ -2906,6 +2906,7 @@ struct StyleRareNonInheritedDataRaw {
     struct LengthRaw shapeMargin;
     float shapeImageThreshold;
     float perspective;
+    struct StyleColorRaw textDecorationColor;
     struct GapLengthRaw columnGap;
     struct GapLengthRaw rowGap;
     struct LengthRaw offsetDistance;
@@ -2943,6 +2944,15 @@ struct StyleRareNonInheritedDataRaw {
 struct StyleRareNonInheritedDataRaw RenderStyle_rareNonInheritedData(const void*);
 struct StyleRareInheritedDataRaw {
     float textStrokeWidth;
+    struct StyleColorRaw textStrokeColor;
+    struct StyleColorRaw textFillColor;
+    struct StyleColorRaw textEmphasisColor;
+    struct StyleColorRaw visitedLinkTextStrokeColor;
+    struct StyleColorRaw visitedLinkTextFillColor;
+    struct StyleColorRaw visitedLinkTextEmphasisColor;
+    struct StyleColorRaw caretColor;
+    struct StyleColorRaw visitedLinkCaretColor;
+    struct StyleColorRaw accentColor;
     struct LengthRaw indent;
     float usedZoom;
     float miterLimit;
@@ -2992,6 +3002,8 @@ struct StyleRareInheritedDataRaw {
     uint8_t usedContentVisibility;
     uint8_t eventListenerRegionTypes;
     struct LengthRaw strokeWidth;
+    struct StyleColorRaw strokeColor;
+    struct StyleColorRaw visitedLinkStrokeColor;
     int16_t hyphenationLimitBefore;
     int16_t hyphenationLimitAfter;
     int16_t hyphenationLimitLines;
@@ -3001,6 +3013,8 @@ struct StyleInheritedDataRaw {
     float horizontalBorderSpacing;
     float verticalBorderSpacing;
     struct LengthRaw lineHeight;
+    struct ColorRaw color;
+    struct ColorRaw visitedLinkColor;
 };
 struct StyleInheritedDataRaw RenderStyle_inheritedData(const void*);
 
@@ -3043,6 +3057,7 @@ struct StyleFlexibleBoxDataRaw RenderStyle_flexibleBoxData(const void*);
 struct StyleMultiColDataRaw {
     float width;
     uint16_t count;
+    struct StyleColorRaw visitedLinkColumnRuleColor;
     bool autoWidth;
     bool autoCount;
     uint8_t fill;
@@ -3060,6 +3075,25 @@ struct StyleTransformDataRaw {
 struct StyleTransformDataRaw RenderStyle_transformData(const void*);
 
 struct BorderDataRaw {
+    struct BorderValueRaw left;
+    struct BorderValueRaw right;
+    struct BorderValueRaw top;
+    struct BorderValueRaw bottom;
     struct BorderDataRadiiRaw radii;
 };
 struct BorderDataRaw RenderStyle_borderData(const void*);
+
+struct StyleBackgroundDataRaw {
+    struct StyleColorRaw color;
+};
+struct StyleBackgroundDataRaw RenderStyle_backgroundData(const void*);
+struct StyleVisitedLinkColorDataRaw {
+    struct StyleColorRaw background;
+    struct StyleColorRaw borderLeft;
+    struct StyleColorRaw borderRight;
+    struct StyleColorRaw borderTop;
+    struct StyleColorRaw borderBottom;
+    struct StyleColorRaw textDecoration;
+    struct StyleColorRaw outline;
+};
+struct StyleVisitedLinkColorDataRaw RenderStyle_visitedLinkColorData(const void*);
