@@ -21,20 +21,87 @@
  */
 
 struct FlexBoxIterator {
-  init(_ parent: RenderDeprecatedFlexibleBoxWrapper?) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+  init(_ parent: RenderDeprecatedFlexibleBoxWrapper) {
+    box = parent
+    if box.style().boxOrient() == .Horizontal && !box.style().isLeftToRightDirection() {
+      forward = box.style().boxDirection() != .Normal
+    } else {
+      forward = box.style().boxDirection() == .Normal
+    }
+    if !forward {
+      // No choice, since we're going backwards, we have to find out the highest ordinal up front.
+      var child = box.firstChildBox()
+      while child != nil {
+        if child!.style().boxOrdinalGroup() > largestOrdinal {
+          largestOrdinal = child!.style().boxOrdinalGroup()
+        }
+        child = child!.nextSiblingBox()
+      }
+    }
+
+    reset()
+  }
+
+  mutating func reset() {
+    currentChild = nil
+    ordinalIteration = UInt32.max
   }
 
   mutating func first() -> RenderBoxWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    reset()
+    return next()
   }
 
   mutating func next() -> RenderBoxWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    repeat {
+      if currentChild == nil {
+        ordinalIteration &+= 1
+
+        if ordinalIteration == 0 {
+          currentOrdinal = forward ? 1 : largestOrdinal
+        } else {
+          if ordinalIteration > ordinalValues.count {
+            return nil
+          }
+
+          // Only copy+sort the values once per layout even if the iterator is reset.
+          if ordinalValues.count != sortedOrdinalValues.count {
+            sortedOrdinalValues = ordinalValues.sorted()
+          }
+          currentOrdinal =
+            forward
+            ? sortedOrdinalValues[Int(ordinalIteration) - 1]
+            : sortedOrdinalValues[sortedOrdinalValues.count - Int(ordinalIteration)]
+        }
+
+        currentChild = forward ? box.firstChildBox() : box.lastChildBox()
+      } else {
+        currentChild = forward ? currentChild!.nextSiblingBox() : currentChild!.previousSiblingBox()
+      }
+
+      if currentChild != nil && notFirstOrdinalValue() {
+        ordinalValues.insert(currentChild!.style().boxOrdinalGroup())
+      }
+    } while currentChild == nil || currentChild!.isExcludedFromNormalLayout()
+      || (!currentChild!.isAnonymous()
+        && currentChild!.style().boxOrdinalGroup() != currentOrdinal)
+    return currentChild
   }
+
+  private func notFirstOrdinalValue() -> Bool {
+    let firstOrdinalValue = forward ? 1 : largestOrdinal
+    return currentOrdinal == firstOrdinalValue
+      && currentChild!.style().boxOrdinalGroup() != firstOrdinalValue
+  }
+
+  private let box: RenderDeprecatedFlexibleBoxWrapper
+  private var currentChild: RenderBoxWrapper? = nil
+  private let forward: Bool
+  private var currentOrdinal: UInt32 = 0
+  private var largestOrdinal: UInt32 = 1
+  private var ordinalValues = Set<UInt32>()
+  private var sortedOrdinalValues: [UInt32] = []
+  private var ordinalIteration: UInt32 = 0
 }
 
 private func marginWidthForChild(_ child: RenderBoxWrapper) -> LayoutUnit {
@@ -79,7 +146,7 @@ typealias ChildFrameRects = [LayoutRectWrapper]
 typealias ChildLayoutDeltas = [LayoutSizeWrapper]
 
 private func appendChildFrameRects(
-  _ box: RenderDeprecatedFlexibleBoxWrapper?, _ childFrameRects: inout ChildFrameRects
+  _ box: RenderDeprecatedFlexibleBoxWrapper, _ childFrameRects: inout ChildFrameRects
 ) {
   var iterator = FlexBoxIterator(box)
   var child = iterator.first()
@@ -92,7 +159,7 @@ private func appendChildFrameRects(
 }
 
 private func appendChildLayoutDeltas(
-  _ box: RenderDeprecatedFlexibleBoxWrapper?, _ childLayoutDeltas: inout ChildLayoutDeltas
+  _ box: RenderDeprecatedFlexibleBoxWrapper, _ childLayoutDeltas: inout ChildLayoutDeltas
 ) {
   var iterator = FlexBoxIterator(box)
   var child = iterator.first()
@@ -105,7 +172,7 @@ private func appendChildLayoutDeltas(
 }
 
 private func repaintChildrenDuringLayoutIfMoved(
-  _ box: RenderDeprecatedFlexibleBoxWrapper?, _ oldChildRects: ChildFrameRects
+  _ box: RenderDeprecatedFlexibleBoxWrapper, _ oldChildRects: ChildFrameRects
 ) {
   var childIndex = 0
   var iterator = FlexBoxIterator(box)
@@ -119,7 +186,7 @@ private func repaintChildrenDuringLayoutIfMoved(
     // If the child moved, we have to repaint it as well as any floating/positioned
     // descendants. An exception is if we need a layout. In this case, we know we're going to
     // repaint ourselves (and the child) anyway.
-    if !box!.selfNeedsLayout() && child!.checkForRepaintDuringLayout() {
+    if !box.selfNeedsLayout() && child!.checkForRepaintDuringLayout() {
       child!.repaintDuringLayoutIfMoved(oldRect: oldChildRects[childIndex])
     }
 
@@ -427,7 +494,7 @@ final class RenderDeprecatedFlexibleBoxWrapper: RenderBlockWrapper {
           continue
         }
 
-        var childLayoutDelta = childLayoutDeltas[childIndex]
+        let childLayoutDeltaIndex = childIndex
         childIndex += 1
 
         // We need to see if this child's height has changed, since we make block elements
@@ -441,7 +508,7 @@ final class RenderDeprecatedFlexibleBoxWrapper: RenderBlockWrapper {
 
         child!.markForPaginationRelayoutIfNeeded()
 
-        layoutChildIfNeededApplyingDelta(child!, childLayoutDelta)
+        layoutChildIfNeededApplyingDelta(child!, childLayoutDeltas[childLayoutDeltaIndex])
 
         // We can place the child now, using our value of box-align.
         xPos += child!.marginLeft()
@@ -464,7 +531,8 @@ final class RenderDeprecatedFlexibleBoxWrapper: RenderBlockWrapper {
           childY += child!.marginTop()
         }
 
-        placeChild(child!, LayoutPointWrapper(x: xPos, y: childY), &childLayoutDelta)
+        placeChild(
+          child!, LayoutPointWrapper(x: xPos, y: childY), &childLayoutDeltas[childLayoutDeltaIndex])
 
         xPos += child!.width() + child!.marginRight()
 
@@ -489,7 +557,7 @@ final class RenderDeprecatedFlexibleBoxWrapper: RenderBlockWrapper {
         let expanding = remainingSpace > 0
         let start = expanding ? lowestFlexGroup : highestFlexGroup
         let end = expanding ? highestFlexGroup : lowestFlexGroup
-        for i in start...end {
+        for i in stride(from: start, through: end, by: 1) {
           if !remainingSpace.bool() {
             break
           }
@@ -801,7 +869,7 @@ final class RenderDeprecatedFlexibleBoxWrapper: RenderBlockWrapper {
         let expanding = remainingSpace > 0
         let start = expanding ? lowestFlexGroup : highestFlexGroup
         let end = expanding ? highestFlexGroup : lowestFlexGroup
-        for i in start...end {
+        for i in stride(from: start, through: end, by: 1) {
           if !remainingSpace.bool() {
             break
           }

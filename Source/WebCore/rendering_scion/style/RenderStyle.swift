@@ -1516,11 +1516,15 @@ class RenderStyleWrapper: Equatable {
 
   func boxAlign() -> BoxAlignment { return currentDeprecatedFlexibleBoxData.align }
 
+  func boxDirection() -> BoxDirection { return currentInheritedFlags.boxDirection }
+
   func boxFlex() -> Float32 { return currentDeprecatedFlexibleBoxData.flex }
 
   func boxFlexGroup() -> UInt32 { return currentDeprecatedFlexibleBoxData.flexGroup }
 
   func boxLines() -> BoxLines { return currentDeprecatedFlexibleBoxData.lines }
+
+  func boxOrdinalGroup() -> UInt32 { return currentDeprecatedFlexibleBoxData.ordinalGroup }
 
   func boxOrient() -> BoxOrient { return currentDeprecatedFlexibleBoxData.orient }
 
