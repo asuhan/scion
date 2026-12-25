@@ -733,21 +733,6 @@ extern "C" WEBCORE_EXPORT void* RenderStyle_initialMaxSize()
     return new WebCore::Length(WebCore::RenderStyle::initialMaxSize());
 }
 
-extern "C" WEBCORE_EXPORT StyleColorRaw RenderStyle_backgroundColor(const void* p)
-{
-    return toStyleColorRaw(static_cast<const WebCore::RenderStyle*>(p)->backgroundColor());
-}
-
-extern "C" WEBCORE_EXPORT ColorRaw RenderStyle_color(const void* p)
-{
-    return toColorRaw(static_cast<const WebCore::RenderStyle*>(p)->color());
-}
-
-extern "C" WEBCORE_EXPORT ColorRaw RenderStyle_visitedLinkColor(const void* p)
-{
-    return toColorRaw(static_cast<const WebCore::RenderStyle*>(p)->visitedLinkColor());
-}
-
 extern "C" WEBCORE_EXPORT const void* RenderStyle_hyphenString(const void* p)
 {
     return &static_cast<const WebCore::RenderStyle*>(p)->hyphenString();
@@ -1469,26 +1454,6 @@ struct BorderValueRaw {
 static BorderValueRaw convertBorderValue(const WebCore::BorderValue& border)
 {
     return { border.width(), static_cast<uint8_t>(border.style()), toStyleColorRaw(border.color()) };
-}
-
-extern "C" WEBCORE_EXPORT BorderValueRaw RenderStyle_borderLeft(const void* p)
-{
-    return convertBorderValue(static_cast<const WebCore::RenderStyle*>(p)->borderLeft());
-}
-
-extern "C" WEBCORE_EXPORT BorderValueRaw RenderStyle_borderRight(const void* p)
-{
-    return convertBorderValue(static_cast<const WebCore::RenderStyle*>(p)->borderRight());
-}
-
-extern "C" WEBCORE_EXPORT BorderValueRaw RenderStyle_borderTop(const void* p)
-{
-    return convertBorderValue(static_cast<const WebCore::RenderStyle*>(p)->borderTop());
-}
-
-extern "C" WEBCORE_EXPORT BorderValueRaw RenderStyle_borderBottom(const void* p)
-{
-    return convertBorderValue(static_cast<const WebCore::RenderStyle*>(p)->borderBottom());
 }
 
 struct CounterDirectivesRaw {
