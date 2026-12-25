@@ -755,6 +755,39 @@ final class RenderTableCellWrapper: RenderBlockFlowWrapper {
     setIntrinsicPadding(LayoutUnit(value: 0), LayoutUnit(value: 0))
   }
 
+  override func scrollbarsChanged(
+    _ horizontalScrollbarChanged: Bool, _ verticalScrollbarChanged: Bool
+  ) {
+    assert(isNativeImpl())
+    let scrollbarHeight = LayoutUnit(value: scrollbarLogicalHeight())
+    if !scrollbarHeight.bool() {
+      return  // Not sure if we should be doing something when a scrollbar goes away or not.
+    }
+
+    // We only care if the scrollbar that affects our intrinsic padding has been added.
+    if (isHorizontalWritingMode() && !horizontalScrollbarChanged)
+      || (!isHorizontalWritingMode() && !verticalScrollbarChanged)
+    {
+      return
+    }
+
+    // Shrink our intrinsic padding as much as possible to accommodate the scrollbar.
+    if (style().verticalAlign() == .Middle && style().alignContent().isNormal())
+      || style().alignContent().isCentered()
+    {
+      var totalHeight = logicalHeight()
+      let heightWithoutIntrinsicPadding =
+        totalHeight - intrinsicPaddingBefore() - intrinsicPaddingAfter()
+      totalHeight -= scrollbarHeight
+      let newBeforePadding = (totalHeight - heightWithoutIntrinsicPadding) / 2
+      let newAfterPadding = totalHeight - heightWithoutIntrinsicPadding - newBeforePadding
+      setIntrinsicPaddingBefore(p: newBeforePadding)
+      setIntrinsicPaddingAfter(p: newAfterPadding)
+    } else {
+      setIntrinsicPaddingAfter(p: intrinsicPaddingAfter() - scrollbarHeight)
+    }
+  }
+
   func intrinsicPaddingBefore() -> LayoutUnit {
     assert(isNativeImpl())
     return m_intrinsicPaddingBefore
@@ -763,6 +796,26 @@ final class RenderTableCellWrapper: RenderBlockFlowWrapper {
   func intrinsicPaddingAfter() -> LayoutUnit {
     assert(isNativeImpl())
     return m_intrinsicPaddingAfter
+  }
+
+  override func padding() -> RectEdges<LayoutUnit> {
+    assert(isNativeImpl())
+    var top = computedCSSPaddingTop()
+    var right = computedCSSPaddingRight()
+    var bottom = computedCSSPaddingBottom()
+    var left = computedCSSPaddingLeft()
+
+    if isHorizontalWritingMode() {
+      let isTopToBottom = style().blockFlowDirection() == .TopToBottom
+      top += isTopToBottom ? intrinsicPaddingBefore() : intrinsicPaddingAfter()
+      bottom += isTopToBottom ? intrinsicPaddingAfter() : intrinsicPaddingBefore()
+    } else {
+      let isLeftToRight = style().blockFlowDirection() == .LeftToRight
+      left += isLeftToRight ? intrinsicPaddingBefore() : intrinsicPaddingAfter()
+      right += isLeftToRight ? intrinsicPaddingAfter() : intrinsicPaddingBefore()
+    }
+
+    return RectEdges<LayoutUnit>(top: top, right: right, bottom: bottom, left: left)
   }
 
   override func paddingTop() -> LayoutUnit {

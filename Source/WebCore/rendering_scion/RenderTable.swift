@@ -104,6 +104,25 @@ class RenderTableWrapper: RenderBlockWrapper {
     return super.borderAfter()
   }
 
+  override final func markForPaginationRelayoutIfNeeded() {
+    assert(isNativeImpl())
+    guard let layoutState = view().frameView().layoutContext().layoutState(),
+      layoutState.isPaginated(),
+      layoutState.pageLogicalHeightChanged()
+        || (layoutState.pageLogicalHeight().bool()
+          && layoutState.pageLogicalOffset(child: self, childLogicalOffset: logicalTop())
+            != pageLogicalOffset())
+    else { return }
+
+    // When a table moves, we have to dirty all of the sections too.
+    setChildNeedsLayout(markParents: .MarkOnlyThis)
+    for child: RenderTableSectionWrapper in childrenOfType(parent: self) {
+      if !child.needsLayout() {
+        child.setChildNeedsLayout(markParents: .MarkOnlyThis)
+      }
+    }
+  }
+
   override final func borderWidths() -> RectEdges<LayoutUnit> {
     assert(isNativeImpl())
     return RectEdges<LayoutUnit>(
