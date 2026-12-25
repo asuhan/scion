@@ -1136,6 +1136,29 @@ class RenderBlockWrapper: RenderBoxWrapper {
     rareData!.m_intrinsicBorderForFieldset = padding
   }
 
+  override func paintRectToClipOutFromBorder(paintRect: LayoutRectWrapper) -> LayoutRectWrapper {
+    assert(isNativeImpl())
+    let clipRect = LayoutRectWrapper()
+    if !isFieldset() || isSkippedContentRootForRenderElement() {
+      return clipRect
+    }
+    guard let legend = findFieldsetLegend() else { return clipRect }
+
+    let borderExtent = boxBorderBefore()
+    if style().isHorizontalWritingMode() {
+      return LayoutRectWrapper(
+        x: paintRect.x() + legend.x(),
+        y: style().blockFlowDirection() == .TopToBottom
+          ? paintRect.y() : paintRect.y() + paintRect.height() - borderExtent,
+        width: legend.width(), height: borderExtent)
+    }
+    return LayoutRectWrapper(
+      x: style().blockFlowDirection() == .LeftToRight
+        ? paintRect.x() : paintRect.x() + paintRect.width() - borderExtent,
+      y: paintRect.y() + legend.y(),
+      width: borderExtent, height: legend.height())
+  }
+
   override func borderWidths() -> RectEdges<LayoutUnit> {
     assert(isNativeImpl())
     if !intrinsicBorderForFieldset().bool() {
