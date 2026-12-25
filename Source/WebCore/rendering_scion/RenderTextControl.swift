@@ -278,6 +278,11 @@ final class RenderTextControlInnerContainerWrapper: RenderFlexibleBoxWrapper {
       linePositionMode: linePositionMode)
   }
 
+  override func canHaveGeneratedChildren() -> Bool {
+    // NB(asuhan): this returns a literal, we can skip the native check
+    return false
+  }
+
   override final func firstLineBaseline() -> LayoutUnit? {
     assert(isNativeImpl())
     return blockFirstLineBaseline()

@@ -29,6 +29,11 @@
  */
 
 class RenderFragmentContainerWrapper: RenderBlockFlowWrapper {
+  override func canHaveGeneratedChildren() -> Bool {
+    // NB(asuhan): this returns a literal, we can skip the native check
+    return true
+  }
+
   init(
     _ type: RenderObjectWrapper.`Type`, _ document: Document, _ style: RenderStyleWrapper,
     _ fragmentedFlow: RenderFragmentedFlowWrapper?

@@ -45,6 +45,13 @@ final class RenderMenuListWrapper: RenderFlexibleBoxWrapper {
 
   override func createsAnonymousWrapper() -> Bool { return true }
 
+  override func canHaveGeneratedChildren() -> Bool {
+    // NB(asuhan): this returns a literal, we can skip the native check
+    return false
+  }
+
+  override func firstLineBaseline() -> LayoutUnit? { return blockFirstLineBaseline() }
+
   override func controlClipRect(additionalOffset: LayoutPointWrapper) -> LayoutRectWrapper {
     // Clip to the intersection of the content box and the content box for the inner box
     // This will leave room for the arrows which sit in the inner box padding,

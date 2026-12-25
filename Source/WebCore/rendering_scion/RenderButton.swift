@@ -148,6 +148,14 @@ final class RenderButtonWrapper: RenderFlexibleBoxWrapper {
     }
   }
 
+  override func canHaveGeneratedChildren() -> Bool {
+    assert(isNativeImpl())
+    // Input elements can't have generated children, but button elements can. We'll
+    // write the code assuming any other button types that might emerge in the future
+    // can also have children.
+    return !(formControlElement() is HTMLInputElementWrapper)
+  }
+
   override final func baselinePosition(
     baselineType: FontBaseline, firstLine: Bool, direction: LineDirectionMode,
     linePositionMode: LinePositionMode = .PositionOnContainingLine
