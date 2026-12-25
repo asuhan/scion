@@ -147,7 +147,10 @@ final class SVGRootInlineBox: LegacyRootInlineBox {
         characterLayout.layoutInlineTextBox(InlineIterator.svgTextBoxFor(legacyTextBox))
       } else {
         // Skip generated content.
-        guard let node = child!.rendererObject().node() else { continue }
+        guard let node = child!.rendererObject().node() else {
+          child = child!.nextOnLine()
+          continue
+        }
 
         let flowBox = child! as! SVGInlineFlowBox
         let isTextPath = node.hasTextPathTagName()  // TODO(asuhan): use hasTagName
@@ -199,6 +202,7 @@ final class SVGRootInlineBox: LegacyRootInlineBox {
       } else {
         // Skip generated content.
         if child!.rendererObject().node() == nil {
+          child = child!.nextOnLine()
           continue
         }
 
@@ -229,6 +233,7 @@ final class SVGRootInlineBox: LegacyRootInlineBox {
     while child != nil {
       // Skip generated content.
       if child!.rendererObject().node() == nil {
+        child = child!.nextOnLine()
         continue
       }
       child!.adjustPosition(-childRect.x(), -childRect.y())

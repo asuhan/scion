@@ -1205,6 +1205,7 @@ class BackgroundPainter {
     var currentShadow = style.boxShadow()
     while currentShadow != nil {
       if currentShadow!.style != .Normal {
+        currentShadow = currentShadow!.next
         continue
       }
 

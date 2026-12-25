@@ -39,6 +39,7 @@ private func updateStyleOfAnonymousBlockContinuations(
   // If any descendant blocks exist then they will be in the next anonymous block and its siblings.
   var box = block.nextSiblingBox()
   while box != nil && box!.isAnonymousBlock() {
+    defer { box = box!.nextSiblingBox() }
     if box!.style().position() == newStyle.position() {
       continue
     }
@@ -58,7 +59,6 @@ private func updateStyleOfAnonymousBlockContinuations(
       parentStyle: block.style(), display: .Block)
     blockStyle.setPosition(v: newStyle.position())
     block.setStyle(style: blockStyle)
-    box = box!.nextSiblingBox()
   }
 }
 

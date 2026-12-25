@@ -2394,6 +2394,7 @@ class RenderBlockWrapper: RenderBoxWrapper {
     var child = firstInFlowChildBox()
     while child != nil {
       if child!.isLegend() && child!.isExcludedFromNormalLayout() {
+        child = child!.nextInFlowSiblingBox()
         continue
       }
       if let baseline = child!.firstLineBaseline() {
@@ -2417,6 +2418,7 @@ class RenderBlockWrapper: RenderBoxWrapper {
     var child = lastInFlowChildBox()
     while child != nil {
       if child!.isLegend() && child!.isExcludedFromNormalLayout() {
+        child = child!.previousInFlowSiblingBox()
         continue
       }
       if let baseline = child!.lastLineBaseline() {
