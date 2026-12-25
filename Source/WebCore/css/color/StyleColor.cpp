@@ -37,23 +37,28 @@
 #include "RenderTheme.h"
 #include "StyleColorLayers.h"
 #include "StyleColorMix.h"
+#include "StyleColorRaw.h"
 #include "StyleContrastColor.h"
 #include "StyleRelativeColor.h"
 #include <wtf/text/TextStream.h>
 
-extern "C" WEBCORE_EXPORT const void* StyleColor_create()
+StyleColorRaw toStyleColorRaw(const WebCore::StyleColor& color)
 {
-    return new WebCore::StyleColor();
+    if (color.isAbsoluteColor())
+        return { toColorRaw(color.absoluteColor()), nullptr, false };
+    if (color.isCurrentColor())
+        return { { }, nullptr, true };
+    return { { }, &color, false };
 }
 
-extern "C" WEBCORE_EXPORT void StyleColor_destroy(const void* p)
+extern "C" WEBCORE_EXPORT ColorRaw StyleColor_resolveColor(const void* p, ColorRaw currentColor)
 {
-    delete static_cast<const WebCore::StyleColor*>(p);
+    return toColorRaw(static_cast<const WebCore::StyleColor*>(p)->resolveColor(toColor(currentColor)));
 }
 
-extern "C" WEBCORE_EXPORT bool StyleColor_isCurrentColor(const void* p)
+extern "C" WEBCORE_EXPORT bool StyleColor_equals(const void* a, const void* b)
 {
-    return static_cast<const WebCore::StyleColor*>(p)->isCurrentColor();
+    return *static_cast<const WebCore::StyleColor*>(a) == *static_cast<const WebCore::StyleColor*>(b);
 }
 
 namespace WebCore {

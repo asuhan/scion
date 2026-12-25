@@ -415,6 +415,14 @@ struct ColorRaw {
     bool uses_color_function_serialization;
 };
 
+struct StyleColorRaw {
+    // An absolute color.
+    struct ColorRaw color;
+    // Any other color but currentcolor: the C++ StyleColor itself.
+    const void* indirect;
+    bool is_current_color;
+};
+
 struct FloatPointRaw {
     float x;
     float y;
@@ -1546,7 +1554,9 @@ bool RenderStyle_hasExplicitlySetStrokeWidth(const void*);
 void* RenderStyle_willChange(const void*);
 void* RenderStyle_initialMinSize();
 void* RenderStyle_initialMaxSize();
-const void* RenderStyle_backgroundColor(const void*);
+struct StyleColorRaw RenderStyle_backgroundColor(const void*);
+struct ColorRaw RenderStyle_color(const void*);
+struct ColorRaw RenderStyle_visitedLinkColor(const void*);
 const void* RenderStyle_hyphenString(const void*);
 bool RenderStyle_isDisplayInlineType(const void*);
 bool RenderStyle_isOriginalDisplayInlineType(const void*);
@@ -1555,7 +1565,6 @@ bool RenderStyle_isDisplayBlockLevel(const void*);
 bool RenderStyle_isOriginalDisplayBlockType(const void*);
 bool RenderStyle_isDisplayTableOrTablePart(const void*);
 bool RenderStyle_isOriginalDisplayListItemType(const void*);
-struct ColorRaw RenderStyle_colorResolvingCurrentColor(const void*, const void*, bool);
 struct ColorRaw RenderStyle_visitedDependentColorWithColorFilter(const void*, uint16_t, uint32_t);
 struct ColorRaw RenderStyle_colorByApplyingColorFilter(const void* p, struct ColorRaw);
 float RenderStyle_letterSpacing(const void*);
@@ -2643,15 +2652,14 @@ struct ShadowDataRaw {
     const void* y;
     const void* spread;
     const void* radius;
-    const void* color;
+    struct StyleColorRaw color;
     uint8_t style;
     bool isWebkitBoxShadow;
     const void* next;
 };
 struct ShadowDataRaw ShadowData_raw(const void*);
-const void* StyleColor_create();
-void StyleColor_destroy(const void*);
-bool StyleColor_isCurrentColor(const void*);
+struct ColorRaw StyleColor_resolveColor(const void*, struct ColorRaw);
+bool StyleColor_equals(const void*, const void*);
 const void* TextResourceDecoder_encoding(const void*);
 uint16_t TextEncoding_backslashAsCurrencySymbol(const void*);
 void* InlineDisplayBoxScion_create(void*);

@@ -651,7 +651,7 @@ private func convertShadowData(_ first: UnsafeRawPointer?) -> ShadowData? {
     next = ShadowData(
       location: LengthPoint(x: Length(p: raw.x!), y: Length(p: raw.y!)),
       spread: Length(p: raw.spread!), radius: Length(p: raw.radius!),
-      color: StyleColorWrapper(raw.color!), style: ShadowStyle(rawValue: raw.style)!,
+      color: StyleColorWrapper(raw: raw.color), style: ShadowStyle(rawValue: raw.style)!,
       isWebkitBoxShadow: raw.isWebkitBoxShadow, next: next)
   }
   return next
@@ -3087,8 +3087,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func colorWithColorFilter(color: StyleColorWrapper) -> ColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return colorByApplyingColorFilter(color: colorResolvingCurrentColor(color: color))
   }
 
   static func initialDisplay() -> DisplayType { return .Inline }
@@ -3382,8 +3381,7 @@ class RenderStyleWrapper: Equatable {
   func colorResolvingCurrentColor(color: StyleColorWrapper, visitedLink: Bool = false)
     -> ColorWrapper
   {
-    return ColorWrapper(
-      raw: wk_interop.RenderStyle_colorResolvingCurrentColor(p!, color.interop(), visitedLink))
+    return color.resolveColor(currentColor: visitedLink ? visitedLinkColor() : self.color())
   }
 
   static func initialObjectPosition() -> LengthPoint {
@@ -3420,13 +3418,10 @@ class RenderStyleWrapper: Equatable {
   }
 
   func backgroundColor() -> StyleColorWrapper {
-    return StyleColorWrapper(wk_interop.RenderStyle_backgroundColor(p!)!)
+    return StyleColorWrapper(raw: wk_interop.RenderStyle_backgroundColor(p!))
   }
 
-  func color() -> ColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func color() -> ColorWrapper { return ColorWrapper(raw: wk_interop.RenderStyle_color(p!)) }
 
   private func columnRuleColor() -> StyleColorWrapper {
     // TODO(asuhan): implement this
@@ -3459,8 +3454,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func visitedLinkColor() -> ColorWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return ColorWrapper(raw: wk_interop.RenderStyle_visitedLinkColor(p!))
   }
 
   private func visitedLinkBackgroundColor() -> StyleColorWrapper {

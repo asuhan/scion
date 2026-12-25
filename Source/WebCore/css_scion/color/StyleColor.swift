@@ -40,36 +40,68 @@ struct StyleColorOptions: OptionSet {
   static let UseElevatedUserInterfaceLevel = StyleColorOptions(rawValue: 1 << 3)
 }
 
-class StyleColorWrapper {
+struct StyleColorWrapper: Equatable {
   // The default constructor initializes to StyleCurrentColor to preserve old behavior,
   // we might want to change it to invalid color at some point.
-  init() {
-    p = wk_interop.StyleColor_create()!
-    pOwner = true
-  }
-
-  init(_ p: UnsafeRawPointer) {
-    self.p = p
-    pOwner = false
-  }
+  init() { m_color = .Current }
 
   // Convenience constructors that create StyleAbsoluteColor.
-  init(_ color: ColorWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+  init(_ color: ColorWrapper) { m_color = .Absolute(color) }
+
+  init(raw: StyleColorRaw) {
+    if let indirect = raw.indirect {
+      m_color = .Indirect(indirect)
+    } else {
+      m_color = raw.is_current_color ? .Current : .Absolute(ColorWrapper(raw: raw.color))
+    }
   }
 
-  deinit { if pOwner { wk_interop.StyleColor_destroy(p) } }
+  func isCurrentColor() -> Bool {
+    if case .Current = m_color { return true }
+    return false
+  }
 
-  func isCurrentColor() -> Bool { return wk_interop.StyleColor_isCurrentColor(p) }
+  func isAbsoluteColor() -> Bool {
+    if case .Absolute = m_color { return true }
+    return false
+  }
+
+  func absoluteColor() -> ColorWrapper {
+    guard case .Absolute(let color) = m_color else { fatalError("Not reached") }
+    return color
+  }
+
+  func resolveColor(currentColor: ColorWrapper) -> ColorWrapper {
+    switch m_color {
+    case .Absolute(let color):
+      return color
+    case .Current:
+      return currentColor
+    case .Indirect(let p):
+      return ColorWrapper(raw: wk_interop.StyleColor_resolveColor(p, currentColor.raw()))
+    }
+  }
 
   static func == (a: StyleColorWrapper, b: StyleColorWrapper) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    switch (a.m_color, b.m_color) {
+    case (.Absolute(let a), .Absolute(let b)):
+      return a == b
+    case (.Current, .Current):
+      return true
+    case (.Indirect(let a), .Indirect(let b)):
+      return wk_interop.StyleColor_equals(a, b)
+    default:
+      return false
+    }
   }
 
-  func interop() -> UnsafeRawPointer { return p }
+  private enum ColorKind {
+    case Absolute(ColorWrapper)
+    case Current
+    // Color mixes, contrast colors and relative colors stay in C++. The C++ style owns them, like
+    // the other pointers the style accessors return.
+    case Indirect(UnsafeRawPointer)
+  }
 
-  private let p: UnsafeRawPointer
-  private let pOwner: Bool
+  private let m_color: ColorKind
 }

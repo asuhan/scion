@@ -21,6 +21,7 @@
 
 #include "config.h"
 #include "ShadowData.h"
+#include "StyleColorRaw.h"
 
 #include <wtf/PointerComparison.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -158,7 +159,7 @@ struct ShadowDataRaw {
     const void* y;
     const void* spread;
     const void* radius;
-    const void* color;
+    StyleColorRaw color;
     uint8_t style;
     bool isWebkitBoxShadow;
     const void* next;
@@ -172,7 +173,7 @@ extern "C" WEBCORE_EXPORT ShadowDataRaw ShadowData_raw(const void* p)
         &shadow.y(),
         &shadow.spread(),
         &shadow.radius(),
-        &shadow.color(),
+        toStyleColorRaw(shadow.color()),
         static_cast<uint8_t>(shadow.style()),
         shadow.isWebkitBoxShadow(),
         shadow.next()

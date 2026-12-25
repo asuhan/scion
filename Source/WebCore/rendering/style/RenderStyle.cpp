@@ -52,6 +52,7 @@
 #include "ScrollbarGutter.h"
 #include "ShadowData.h"
 #include "StyleBuilderConverter.h"
+#include "StyleColorRaw.h"
 #include "StyleImage.h"
 #include "StyleInheritedData.h"
 #include "StyleResolver.h"
@@ -732,9 +733,19 @@ extern "C" WEBCORE_EXPORT void* RenderStyle_initialMaxSize()
     return new WebCore::Length(WebCore::RenderStyle::initialMaxSize());
 }
 
-extern "C" WEBCORE_EXPORT const void* RenderStyle_backgroundColor(const void* p)
+extern "C" WEBCORE_EXPORT StyleColorRaw RenderStyle_backgroundColor(const void* p)
 {
-    return &static_cast<const WebCore::RenderStyle*>(p)->backgroundColor();
+    return toStyleColorRaw(static_cast<const WebCore::RenderStyle*>(p)->backgroundColor());
+}
+
+extern "C" WEBCORE_EXPORT ColorRaw RenderStyle_color(const void* p)
+{
+    return toColorRaw(static_cast<const WebCore::RenderStyle*>(p)->color());
+}
+
+extern "C" WEBCORE_EXPORT ColorRaw RenderStyle_visitedLinkColor(const void* p)
+{
+    return toColorRaw(static_cast<const WebCore::RenderStyle*>(p)->visitedLinkColor());
 }
 
 extern "C" WEBCORE_EXPORT const void* RenderStyle_hyphenString(const void* p)
@@ -775,13 +786,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_isDisplayTableOrTablePart(const void*
 extern "C" WEBCORE_EXPORT bool RenderStyle_isOriginalDisplayListItemType(const void* p)
 {
     return static_cast<const WebCore::RenderStyle*>(p)->isOriginalDisplayListItemType();
-}
-
-extern "C" WEBCORE_EXPORT ColorRaw RenderStyle_colorResolvingCurrentColor(const void* p, const void* colorRaw, bool visitedLink)
-{
-    const auto& color = *static_cast<const WebCore::StyleColor*>(colorRaw);
-    const auto currentColor = static_cast<const WebCore::RenderStyle*>(p)->colorResolvingCurrentColor(color, visitedLink);
-    return toColorRaw(currentColor);
 }
 
 extern "C" WEBCORE_EXPORT ColorRaw RenderStyle_visitedDependentColorWithColorFilter(const void* p, uint16_t colorPropertyRaw, uint32_t paintBehaviorRaw)
