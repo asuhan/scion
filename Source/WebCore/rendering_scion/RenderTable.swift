@@ -1638,9 +1638,12 @@ class RenderTableWrapper: RenderBlockWrapper {
   }
 
   override final func inlineBlockBaseline(_ direction: LineDirectionMode) -> LayoutUnit? {
-    assert(!isNativeImpl())
-    let baseline = wk_interop.RenderBox_inlineBlockBaseline(id(), direction == .VerticalLine)
-    return baseline.is_valid ? LayoutUnit.fromRawValue(value: baseline.value) : nil
+    if !isNativeImpl() {
+      let baseline = wk_interop.RenderBox_inlineBlockBaseline(id(), direction == .VerticalLine)
+      return baseline.is_valid ? LayoutUnit.fromRawValue(value: baseline.value) : nil
+    }
+    // Tables are skipped when computing an inline-block's baseline.
+    return nil
   }
 
   private func invalidateCachedColumns() {
