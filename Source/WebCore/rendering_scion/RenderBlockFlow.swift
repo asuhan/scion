@@ -63,8 +63,18 @@ private func calculateMinimumPageHeight(
 }
 
 private func needsAppleMailPaginationQuirk(renderer: RenderBlockFlowWrapper) -> Bool {
-  // TODO(asuhan): implement this
-  fatalError("Not implemented")
+  if !renderer.settings().appleMailPaginationQuirkEnabled() {
+    return false
+  }
+
+  if renderer.element() != nil
+    && renderer.element()!.idForStyleResolution().string()
+      == StringWrapper(ASCIILiteral("messageContentContainer"))
+  {
+    return true
+  }
+
+  return false
 }
 
 private func clearShouldBreakAtLineToAvoidWidowIfNeeded(blockFlow: RenderBlockFlowWrapper) {

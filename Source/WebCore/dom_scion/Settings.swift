@@ -48,6 +48,10 @@ class SettingsWrapper {
     return wk_interop.Settings_alignContentOnBlocksEnabled(p)
   }
 
+  func appleMailPaginationQuirkEnabled() -> Bool {
+    return wk_interop.Settings_appleMailPaginationQuirkEnabled(p)
+  }
+
   func animatedImageAsyncDecodingEnabled() -> Bool {
     return wk_interop.Settings_animatedImageAsyncDecodingEnabled(p)
   }

@@ -33,6 +33,10 @@ class ElementWrapper: ContainerNodeWrapper {
     return StringWrapper(p: wk_interop.Element_innerText(p), owner: true)
   }
 
+  func idForStyleResolution() -> AtomStringWrapper {
+    return AtomStringWrapper(p: wk_interop.Element_idForStyleResolution(p))
+  }
+
   func invalidateStyle() { wk_interop.Element_invalidateStyle(p) }
 
   func hasViewBoxAttr() -> Bool {
