@@ -84,8 +84,8 @@ class StringWrapper: Hashable {
   }
 
   func find(literal: String) -> UInt64? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    let result = literal.withCString { wk_interop.String_find(p, $0) }
+    return result == UInt64.max ? nil : result
   }
 
   func left(length: UInt32) -> StringWrapper {

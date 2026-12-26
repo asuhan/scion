@@ -39,6 +39,8 @@ struct GridLength: Equatable {
     assert(!length.isUndefined())
   }
 
+  init(flex: Float64) { m_lengthOrFlex = .Flex(flex) }
+
   func isLength() -> Bool {
     switch m_lengthOrFlex {
     case .Length:

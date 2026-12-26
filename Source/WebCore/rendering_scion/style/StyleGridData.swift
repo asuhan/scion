@@ -23,10 +23,29 @@
  *
  */
 
-typealias NamedGridLinesMap = [StringWrapper: [UInt32]]
+import wk_interop
 
-// TODO(asuhan): make it ordered
-typealias OrderedNamedGridLinesMap = [UInt32: [StringWrapper]]
+// Wraps the map of the C++ style, which owns it.
+struct NamedGridLinesMap {
+  init(p: UnsafeRawPointer) { self.p = p }
+
+  subscript(name: StringWrapper) -> [UInt32]? {
+    var size: UInt64 = 0
+    guard let lines = wk_interop.NamedGridLinesMap_find(p, name.p, &size) else { return nil }
+    return Array(UnsafeBufferPointer(start: lines, count: Int(size)))
+  }
+
+  private let p: UnsafeRawPointer
+}
+
+// Wraps the map of the C++ style, which owns it.
+struct OrderedNamedGridLinesMap {
+  init(p: UnsafeRawPointer) { self.p = p }
+
+  var count: Int { return Int(wk_interop.OrderedNamedGridLinesMap_size(p)) }
+
+  private let p: UnsafeRawPointer
+}
 
 struct MasonryAutoFlow {
   let placementAlgorithm: MasonryAutoFlowPlacementAlgorithm

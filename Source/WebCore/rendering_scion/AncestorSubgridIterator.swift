@@ -24,20 +24,40 @@
  */
 
 final class AncestorSubgridIterator: Sequence, IteratorProtocol {
+  init() {}
+
   init(firstAncestorSubgrid: RenderGridWrapper, direction: GridTrackSizingDirection) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(firstAncestorSubgrid.isSubgrid(direction: direction))
+    m_firstAncestorSubgrid = firstAncestorSubgrid
+    m_nextAncestorSubgrid = firstAncestorSubgrid
+    m_direction = direction
   }
 
   func next() -> RenderGridWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    guard let current = m_nextAncestorSubgrid else { return nil }
+    let nextAncestor: RenderGridWrapper? = RenderTraversal.findAncestorOfType(current)
+    m_nextAncestorSubgrid =
+      nextAncestor != nil
+        && nextAncestor!.isSubgrid(
+          direction: GridLayoutFunctions.flowAwareDirectionForGridItem(
+            grid: nextAncestor!, gridItem: m_firstAncestorSubgrid!, direction: m_direction!))
+      ? nextAncestor : nil
+    return current
   }
+
+  private var m_firstAncestorSubgrid: RenderGridWrapper? = nil
+  private var m_nextAncestorSubgrid: RenderGridWrapper? = nil
+  private var m_direction: GridTrackSizingDirection? = nil
 }
 
 func ancestorSubgridsOfGridItem(gridItem: RenderBoxWrapper, direction: GridTrackSizingDirection)
   -> AncestorSubgridIterator
 {
-  // TODO(asuhan): implement this
-  fatalError("Not implemented")
+  assert(gridItem.parent()!.isRenderGrid())
+  if let gridItemParent = gridItem.parent() as? RenderGridWrapper,
+    gridItemParent.isSubgrid(direction: direction)
+  {
+    return AncestorSubgridIterator(firstAncestorSubgrid: gridItemParent, direction: direction)
+  }
+  return AncestorSubgridIterator()
 }

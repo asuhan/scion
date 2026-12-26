@@ -120,6 +120,19 @@ struct GridSpan: Sequence {
     }
   }
 
+  mutating func clamp(min: Int32, max: Int32) -> Bool {
+    assert(min < max)
+    assert(m_startLine < m_endLine)
+    assert(m_type != .Indefinite)
+    if min >= m_endLine || max <= m_startLine {
+      return false
+    }
+    m_startLine = Swift.max(m_startLine, min)
+    m_endLine = Swift.min(m_endLine, max)
+    assert(m_startLine < m_endLine)
+    return true
+  }
+
   private enum GridSpanType {
     case UntranslatedDefinite
     case TranslatedDefinite

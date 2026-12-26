@@ -62,7 +62,7 @@ class NamedLineCollectionBase {
 
     self.namedLinesIndices = gridLineNames[lineName]
     self.autoRepeatNamedLinesIndices = autoRepeatGridLineNames[lineName]
-    self.implicitNamedLinesIndices = implicitGridLineNames[lineName]
+    self.styleImplicitNamedLinesIndices = implicitGridLineNames[lineName]
     self.isSubgrid = initialGrid.isSubgrid(direction: direction)
 
     self.autoRepeatTotalTracks = initialGrid.autoRepeatCountForDirection(direction: direction)
@@ -87,13 +87,13 @@ class NamedLineCollectionBase {
       return
     }
 
-    if self.implicitNamedLinesIndices == nil {
+    if self.implicitNamedLinesIndices != nil {
       // The implicit lines list was created based on the areas specified for the grid areas property, but the
       // subgrid might have inherited fewer tracks than needed to cover the specified area. We want to clamp
       // the specified area down to explicit grid we actually have, and then generate implicit -start/-end
       // lines for the new area.
       assert(self.implicitNamedLinesIndices!.count == 1)
-      self.implicitNamedLinesIndices = inheritedNamedLinesIndices
+      self.implicitNamedLinesAreInherited = true
 
       // Find the area name that creates the implicit line we're looking for. If the input was an area name,
       // then we can use that, otherwise we need to choose the substring and infer which side the input specified.
@@ -103,7 +103,7 @@ class NamedLineCollectionBase {
       var startSide = isStartSide(side: side)
       if !nameIsAreaName {
         var suffix = name.find(literal: "-start")
-        if suffix != nil {
+        if suffix == nil {
           suffix = name.find(literal: "-end")
           assert(suffix != nil)
           startSide = false
@@ -211,22 +211,33 @@ class NamedLineCollectionBase {
   }
 
   func ensureInheritedNamedIndices() {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    if !implicitNamedLinesAreInherited {
+      if let styleImplicitNamedLinesIndices {
+        inheritedNamedLinesIndices.append(contentsOf: styleImplicitNamedLinesIndices)
+      }
+      implicitNamedLinesAreInherited = true
+    }
   }
 
-  private var namedLinesIndices: [UInt32]? = nil
-  private var autoRepeatNamedLinesIndices: [UInt32]? = nil
-  private var implicitNamedLinesIndices: [UInt32]? = nil
+  fileprivate var namedLinesIndices: [UInt32]? = nil
+  fileprivate var autoRepeatNamedLinesIndices: [UInt32]? = nil
+
+  // Upstream's m_implicitNamedLinesIndices points either into the style or to the inherited lines.
+  fileprivate var implicitNamedLinesIndices: [UInt32]? {
+    return implicitNamedLinesAreInherited
+      ? inheritedNamedLinesIndices : styleImplicitNamedLinesIndices
+  }
+  private var styleImplicitNamedLinesIndices: [UInt32]? = nil
+  private var implicitNamedLinesAreInherited = false
 
   var inheritedNamedLinesIndices: [UInt32] = []
 
-  private var insertionPoint: UInt32 = 0
+  fileprivate var insertionPoint: UInt32 = 0
   var lastLine: UInt32 = 0
-  private var autoRepeatTotalTracks: UInt32 = 0
-  private var autoRepeatLines: UInt32 = 0
+  fileprivate var autoRepeatTotalTracks: UInt32 = 0
+  fileprivate var autoRepeatLines: UInt32 = 0
   private var autoRepeatTrackListLength: UInt32 = 0
-  private var isSubgrid = false
+  fileprivate var isSubgrid = false
 }
 
 class NamedLineCollection: NamedLineCollectionBase {
@@ -335,14 +346,44 @@ class NamedLineCollection: NamedLineCollectionBase {
     }
   }
 
+  private func firstExplicitPosition() -> Int32 {
+    assert(hasExplicitNamedLines())
+    let firstLine = 0
+    let autoRepeats = isSubgrid ? autoRepeatLines : autoRepeatTotalTracks
+
+    // If there is no auto repeat(), there must be some named line outside, return the 1st one. Also return it if it precedes the auto-repeat().
+    if autoRepeats == 0
+      || (namedLinesIndices != nil && namedLinesIndices![firstLine] <= insertionPoint)
+    {
+      return Int32(namedLinesIndices![firstLine])
+    }
+
+    // Return the 1st named line inside the auto repeat(), if any.
+    if autoRepeatNamedLinesIndices != nil {
+      return Int32(autoRepeatNamedLinesIndices![firstLine] + insertionPoint)
+    }
+
+    // The 1st named line must be after the auto repeat().
+    if isSubgrid {
+      return Int32(namedLinesIndices![firstLine] + autoRepeats)
+    }
+    return Int32(namedLinesIndices![firstLine] + autoRepeats - 1)
+  }
+
   func firstPosition() -> Int32 {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(hasNamedLines())
+    let firstLine = 0
+    if implicitNamedLinesIndices == nil {
+      return firstExplicitPosition()
+    }
+    if !hasExplicitNamedLines() {
+      return Int32(implicitNamedLinesIndices![firstLine])
+    }
+    return min(firstExplicitPosition(), Int32(implicitNamedLinesIndices![firstLine]))
   }
 
   func lastLine() -> UInt32 {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return lastLine
   }
 }
 
@@ -361,8 +402,8 @@ private func directionFromSide(side: GridPositionSide) -> GridTrackSizingDirecti
 private func implicitNamedGridLineForSide(lineName: StringWrapper, side: GridPositionSide)
   -> StringWrapper
 {
-  // TODO(asuhan): implement this
-  fatalError("Not implemented")
+  return makeString(
+    lineName, StringWrapper(ASCIILiteral(isStartSide(side: side) ? "-start" : "-end")))
 }
 
 private func explicitGridSizeForSide(gridContainer: RenderGridWrapper, side: GridPositionSide)
@@ -386,8 +427,13 @@ private func clampedImplicitLineForArea(
   style: RenderStyleWrapper, name: StringWrapper, min: Int32, max: Int32, isRowAxis: Bool,
   isStartSide: Bool
 ) -> Int32? {
-  // TODO(asuhan): implement this
-  fatalError("Not implemented")
+  if let gridArea = style.findNamedGridArea(name) {
+    var gridSpan = isRowAxis ? gridArea.columns : gridArea.rows
+    if gridSpan.clamp(min: min, max: max) {
+      return Int32(isStartSide ? gridSpan.startLine() : gridSpan.endLine())
+    }
+  }
+  return nil
 }
 
 // https://drafts.csswg.org/css-grid-2/#indefinite-grid-span
@@ -405,7 +451,7 @@ private func adjustGridPositionsFromStyle(
   gridItem: RenderBoxWrapper, direction: GridTrackSizingDirection
 ) -> (GridPosition, GridPosition) {
   let isForColumns = direction == .ForColumns
-  let initialPosition =
+  var initialPosition =
     isForColumns ? gridItem.style().gridItemColumnStart() : gridItem.style().gridItemRowStart()
   var finalPosition =
     isForColumns ? gridItem.style().gridItemColumnEnd() : gridItem.style().gridItemRowEnd()

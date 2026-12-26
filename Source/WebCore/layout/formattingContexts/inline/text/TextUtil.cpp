@@ -263,6 +263,12 @@ extern "C" WEBCORE_EXPORT const void* String_substring(const void* p, uint32_t p
     return new String(static_cast<const String*>(p)->substring(position, length));
 }
 
+extern "C" WEBCORE_EXPORT uint64_t String_find(const void* p, const char* literal)
+{
+    const size_t position = static_cast<const String*>(p)->find(ASCIILiteral::fromLiteralUnsafe(literal));
+    return position == notFound ? UINT64_MAX : position;
+}
+
 extern "C" WEBCORE_EXPORT bool String_is8Bit(const void* p)
 {
     return static_cast<const String*>(p)->is8Bit();

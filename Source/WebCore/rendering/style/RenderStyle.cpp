@@ -1684,6 +1684,15 @@ struct GridTrackSizeRaw {
 struct GridPositionRaw {
     uint8_t type;
     int32_t integerPosition;
+    const void* namedGridLine;
+};
+
+struct GridAreaRaw {
+    bool found;
+    uint32_t rowsStart;
+    uint32_t rowsEnd;
+    uint32_t columnsStart;
+    uint32_t columnsEnd;
 };
 
 extern "C" WEBCORE_EXPORT const void* RenderStyle_gridColumnTrackSizes(const void* p)
@@ -1738,6 +1747,7 @@ extern "C" WEBCORE_EXPORT GridTrackSizeRaw GridTrackSizeVector_at(const void* p,
     return raw;
 }
 
+// The caller owns the name of the line, which is null when there is none.
 static GridPositionRaw convertGridPosition(const WebCore::GridPosition& position)
 {
     int integerPosition = 0;
@@ -1745,7 +1755,10 @@ static GridPositionRaw convertGridPosition(const WebCore::GridPosition& position
         integerPosition = position.integerPosition();
     else if (position.isSpan())
         integerPosition = position.spanPosition();
-    return { static_cast<uint8_t>(position.type()), integerPosition };
+    const void* namedGridLine = nullptr;
+    if (!position.isAuto() && !position.namedGridLine().isNull())
+        namedGridLine = new String(position.namedGridLine());
+    return { static_cast<uint8_t>(position.type()), integerPosition, namedGridLine };
 }
 
 extern "C" WEBCORE_EXPORT GridPositionRaw RenderStyle_gridItemColumnStart(const void* p)
@@ -1766,6 +1779,82 @@ extern "C" WEBCORE_EXPORT GridPositionRaw RenderStyle_gridItemRowStart(const voi
 extern "C" WEBCORE_EXPORT GridPositionRaw RenderStyle_gridItemRowEnd(const void* p)
 {
     return convertGridPosition(static_cast<const WebCore::RenderStyle*>(p)->gridItemRowEnd());
+}
+
+extern "C" WEBCORE_EXPORT const void* RenderStyle_namedGridColumnLines(const void* p)
+{
+    return &static_cast<const WebCore::RenderStyle*>(p)->namedGridColumnLines();
+}
+
+extern "C" WEBCORE_EXPORT const void* RenderStyle_namedGridRowLines(const void* p)
+{
+    return &static_cast<const WebCore::RenderStyle*>(p)->namedGridRowLines();
+}
+
+extern "C" WEBCORE_EXPORT const void* RenderStyle_orderedNamedGridColumnLines(const void* p)
+{
+    return &static_cast<const WebCore::RenderStyle*>(p)->orderedNamedGridColumnLines();
+}
+
+extern "C" WEBCORE_EXPORT const void* RenderStyle_orderedNamedGridRowLines(const void* p)
+{
+    return &static_cast<const WebCore::RenderStyle*>(p)->orderedNamedGridRowLines();
+}
+
+extern "C" WEBCORE_EXPORT const void* RenderStyle_autoRepeatNamedGridColumnLines(const void* p)
+{
+    return &static_cast<const WebCore::RenderStyle*>(p)->autoRepeatNamedGridColumnLines();
+}
+
+extern "C" WEBCORE_EXPORT const void* RenderStyle_autoRepeatNamedGridRowLines(const void* p)
+{
+    return &static_cast<const WebCore::RenderStyle*>(p)->autoRepeatNamedGridRowLines();
+}
+
+extern "C" WEBCORE_EXPORT const void* RenderStyle_autoRepeatOrderedNamedGridColumnLines(const void* p)
+{
+    return &static_cast<const WebCore::RenderStyle*>(p)->autoRepeatOrderedNamedGridColumnLines();
+}
+
+extern "C" WEBCORE_EXPORT const void* RenderStyle_autoRepeatOrderedNamedGridRowLines(const void* p)
+{
+    return &static_cast<const WebCore::RenderStyle*>(p)->autoRepeatOrderedNamedGridRowLines();
+}
+
+extern "C" WEBCORE_EXPORT const void* RenderStyle_implicitNamedGridColumnLines(const void* p)
+{
+    return &static_cast<const WebCore::RenderStyle*>(p)->implicitNamedGridColumnLines();
+}
+
+extern "C" WEBCORE_EXPORT const void* RenderStyle_implicitNamedGridRowLines(const void* p)
+{
+    return &static_cast<const WebCore::RenderStyle*>(p)->implicitNamedGridRowLines();
+}
+
+extern "C" WEBCORE_EXPORT GridAreaRaw RenderStyle_findNamedGridArea(const void* p, const void* name)
+{
+    auto& areas = static_cast<const WebCore::RenderStyle*>(p)->namedGridArea().map;
+    auto it = areas.find(*static_cast<const String*>(name));
+    if (it == areas.end())
+        return { };
+    auto& area = it->value;
+    return { true, area.rows.startLine(), area.rows.endLine(), area.columns.startLine(), area.columns.endLine() };
+}
+
+// The lines point into the map; callers copy them.
+extern "C" WEBCORE_EXPORT const uint32_t* NamedGridLinesMap_find(const void* p, const void* name, uint64_t* size)
+{
+    auto& map = static_cast<const WebCore::NamedGridLinesMap*>(p)->map;
+    auto it = map.find(*static_cast<const String*>(name));
+    if (it == map.end())
+        return nullptr;
+    *size = it->value.size();
+    return it->value.data();
+}
+
+extern "C" WEBCORE_EXPORT uint64_t OrderedNamedGridLinesMap_size(const void* p)
+{
+    return static_cast<const WebCore::OrderedNamedGridLinesMap*>(p)->map.size();
 }
 
 #if ENABLE(TEXT_AUTOSIZING)

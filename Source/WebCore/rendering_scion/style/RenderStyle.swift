@@ -2171,53 +2171,57 @@ class RenderStyleWrapper: Equatable {
   }
 
   func namedGridColumnLines() -> NamedGridLinesMap {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return NamedGridLinesMap(p: wk_interop.RenderStyle_namedGridColumnLines(p!))
   }
 
   func namedGridRowLines() -> NamedGridLinesMap {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return NamedGridLinesMap(p: wk_interop.RenderStyle_namedGridRowLines(p!))
   }
 
   func orderedNamedGridColumnLines() -> OrderedNamedGridLinesMap {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return OrderedNamedGridLinesMap(p: wk_interop.RenderStyle_orderedNamedGridColumnLines(p!))
   }
 
   func orderedNamedGridRowLines() -> OrderedNamedGridLinesMap {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return OrderedNamedGridLinesMap(p: wk_interop.RenderStyle_orderedNamedGridRowLines(p!))
   }
 
   func autoRepeatNamedGridColumnLines() -> NamedGridLinesMap {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return NamedGridLinesMap(p: wk_interop.RenderStyle_autoRepeatNamedGridColumnLines(p!))
   }
 
   func autoRepeatNamedGridRowLines() -> NamedGridLinesMap {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return NamedGridLinesMap(p: wk_interop.RenderStyle_autoRepeatNamedGridRowLines(p!))
   }
 
   func autoRepeatOrderedNamedGridColumnLines() -> OrderedNamedGridLinesMap {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return OrderedNamedGridLinesMap(
+      p: wk_interop.RenderStyle_autoRepeatOrderedNamedGridColumnLines(p!))
   }
 
   func autoRepeatOrderedNamedGridRowLines() -> OrderedNamedGridLinesMap {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return OrderedNamedGridLinesMap(
+      p: wk_interop.RenderStyle_autoRepeatOrderedNamedGridRowLines(p!))
   }
 
   func implicitNamedGridColumnLines() -> NamedGridLinesMap {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return NamedGridLinesMap(p: wk_interop.RenderStyle_implicitNamedGridColumnLines(p!))
   }
 
   func implicitNamedGridRowLines() -> NamedGridLinesMap {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return NamedGridLinesMap(p: wk_interop.RenderStyle_implicitNamedGridRowLines(p!))
+  }
+
+  // Upstream's namedGridArea().map.find().
+  func findNamedGridArea(_ name: StringWrapper) -> GridArea? {
+    let area = wk_interop.RenderStyle_findNamedGridArea(p!, name.p)
+    if !area.found {
+      return nil
+    }
+    return GridArea(
+      r: GridSpan.translatedDefiniteGridSpan(startLine: area.rowsStart, endLine: area.rowsEnd),
+      c: GridSpan.translatedDefiniteGridSpan(
+        startLine: area.columnsStart, endLine: area.columnsEnd))
   }
 
   func masonryAutoFlow() -> MasonryAutoFlow {
@@ -3687,8 +3691,7 @@ func isVisibleToHitTesting(_ style: RenderStyleWrapper, _ request: HitTestReques
 // a render grid still holds what it read (see fontCascade()).
 private func convertGridLength(_ raw: GridLengthRaw) -> GridLength {
   if raw.isFlex {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return GridLength(flex: raw.flex)
   }
   return GridLength(length: Length(p: raw.length!))
 }
@@ -3721,5 +3724,8 @@ private func convertGridPosition(_ raw: GridPositionRaw) -> GridPosition {
   let types: [GridPositionType] = [
     .AutoPosition, .ExplicitPosition, .SpanPosition, .NamedGridAreaPosition,
   ]
-  return GridPosition(type: types[Int(raw.type)], integerPosition: raw.integerPosition)
+  return GridPosition(
+    type: types[Int(raw.type)], integerPosition: raw.integerPosition,
+    namedGridLine: raw.namedGridLine != nil
+      ? StringWrapper(p: raw.namedGridLine!, owner: true) : nil)
 }

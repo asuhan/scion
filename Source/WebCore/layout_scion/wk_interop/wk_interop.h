@@ -200,6 +200,15 @@ struct GridTrackSizeRaw {
 struct GridPositionRaw {
     uint8_t type;
     int32_t integerPosition;
+    const void* namedGridLine;
+};
+
+struct GridAreaRaw {
+    bool found;
+    uint32_t rowsStart;
+    uint32_t rowsEnd;
+    uint32_t columnsStart;
+    uint32_t columnsEnd;
 };
 
 struct LayoutRectRaw {
@@ -728,6 +737,7 @@ unsigned StringView_length(const void*);
 bool StringView_isEmpty(const void*);
 uint16_t String_subscript(const void*, unsigned);
 const void* String_substring(const void* p, uint32_t position, uint32_t length);
+uint64_t String_find(const void*, const char* literal);
 bool String_is8Bit(const void*);
 const void* String_convertToLowercaseWithLocale(const void*, const void*);
 const void* String_convertToUppercaseWithLocale(const void*, const void*);
@@ -1459,6 +1469,19 @@ struct GridPositionRaw RenderStyle_gridItemColumnStart(const void*);
 struct GridPositionRaw RenderStyle_gridItemColumnEnd(const void*);
 struct GridPositionRaw RenderStyle_gridItemRowStart(const void*);
 struct GridPositionRaw RenderStyle_gridItemRowEnd(const void*);
+const void* RenderStyle_namedGridColumnLines(const void*);
+const void* RenderStyle_namedGridRowLines(const void*);
+const void* RenderStyle_orderedNamedGridColumnLines(const void*);
+const void* RenderStyle_orderedNamedGridRowLines(const void*);
+const void* RenderStyle_autoRepeatNamedGridColumnLines(const void*);
+const void* RenderStyle_autoRepeatNamedGridRowLines(const void*);
+const void* RenderStyle_autoRepeatOrderedNamedGridColumnLines(const void*);
+const void* RenderStyle_autoRepeatOrderedNamedGridRowLines(const void*);
+const void* RenderStyle_implicitNamedGridColumnLines(const void*);
+const void* RenderStyle_implicitNamedGridRowLines(const void*);
+struct GridAreaRaw RenderStyle_findNamedGridArea(const void*, const void* name);
+const uint32_t* NamedGridLinesMap_find(const void*, const void* name, uint64_t* size);
+uint64_t OrderedNamedGridLinesMap_size(const void*);
 const void* RenderStyle_borderImage(const void*);
 float RenderStyle_borderStartWidth(const void*);
 float RenderStyle_borderEndWidth(const void*);

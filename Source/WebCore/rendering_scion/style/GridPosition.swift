@@ -48,9 +48,10 @@ private let kGridMaxPosition: Int32 = 1_000_000
 struct GridPosition: Equatable {
   init() {}
 
-  init(type: GridPositionType, integerPosition: Int32) {
+  init(type: GridPositionType, integerPosition: Int32, namedGridLine: StringWrapper?) {
     self.type = type
     m_integerPosition = integerPosition
+    m_namedGridLine = namedGridLine
   }
 
   func isPositive() -> Bool { return integerPosition() > 0 }
@@ -67,9 +68,10 @@ struct GridPosition: Equatable {
   // 'span' values cannot be negative, yet we reuse the <integer> position which can
   // be. This means that we have to convert the span position to an integer, losing
   // some precision here. It shouldn't be an issue in practice though.
-  func setSpanPosition(position: Int32, namedGridLine: StringWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+  mutating func setSpanPosition(position: Int32, namedGridLine: StringWrapper) {
+    type = .SpanPosition
+    m_integerPosition = Swift.min(Swift.max(position, GridPosition.min()), GridPosition.max())
+    m_namedGridLine = namedGridLine.isNull() ? nil : namedGridLine
   }
 
   func integerPosition() -> Int32 {
@@ -78,8 +80,8 @@ struct GridPosition: Equatable {
   }
 
   func namedGridLine() -> StringWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(type == .ExplicitPosition || type == .SpanPosition || type == .NamedGridAreaPosition)
+    return m_namedGridLine ?? StringWrapper()
   }
 
   func spanPosition() -> Int32 {
@@ -99,4 +101,6 @@ struct GridPosition: Equatable {
 
   var type: GridPositionType = .AutoPosition
   private var m_integerPosition: Int32 = 0
+  // Upstream's null string is nil here.
+  private var m_namedGridLine: StringWrapper? = nil
 }
