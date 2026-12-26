@@ -427,7 +427,7 @@ class InlineIterator {
         if horizontalPosition < box.get().logicalRightIgnoringInlineDirection() {
           return box
         }
-        closestBox = box
+        closestBox = LeafBoxIterator(box.get())
       }
       box = box.traverseNextOnLineIgnoringLineBreak()
     }

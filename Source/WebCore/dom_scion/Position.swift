@@ -1177,7 +1177,7 @@ struct Position {
             break
           }
         }
-        candidate = textBox
+        candidate = InlineIterator.TextBoxIterator(textBox.get())
         textBox.traverseNextTextBox()
       }
       if candidate.bool() && !candidate.get().nextTextBox().bool() && affinity == .Downstream {
@@ -1246,7 +1246,7 @@ struct Position {
           if Int32(nextBox.get().bidiLevel()) < Int32(level) {
             break
           }
-          box = nextBox
+          box = InlineIterator.LeafBoxIterator(nextBox.get())
           nextBox.traverseNextOnLine()
         }
         caretOffset = box.get().rightmostCaretOffset()
@@ -1270,7 +1270,7 @@ struct Position {
           if Int32(previousRun.get().bidiLevel()) < Int32(level) {
             break
           }
-          box = previousRun
+          box = InlineIterator.LeafBoxIterator(previousRun.get())
           previousRun.traversePreviousOnLine()
         }
         caretOffset = box.get().leftmostCaretOffset()
@@ -1287,7 +1287,7 @@ struct Position {
             if Int32(nextBox.get().bidiLevel()) < Int32(level) {
               break
             }
-            box = nextBox
+            box = InlineIterator.LeafBoxIterator(nextBox.get())
             nextBox.traverseNextOnLineIgnoringLineBreak()
           }
         }
@@ -1299,7 +1299,7 @@ struct Position {
           if Int32(tertiaryRun.get().bidiLevel()) <= Int32(level) {
             break
           }
-          box = tertiaryRun
+          box = InlineIterator.LeafBoxIterator(tertiaryRun.get())
           tertiaryRun.traversePreviousOnLineIgnoringLineBreak()
         }
         caretOffset = box.get().leftmostCaretOffset()
@@ -1314,7 +1314,7 @@ struct Position {
             if Int32(previousRun.get().bidiLevel()) < Int32(level) {
               break
             }
-            box = previousRun
+            box = InlineIterator.LeafBoxIterator(previousRun.get())
             previousRun.traversePreviousOnLineIgnoringLineBreak()
           }
         }
@@ -1327,7 +1327,7 @@ struct Position {
             if Int32(tertiaryRun.get().bidiLevel()) <= Int32(level) {
               break
             }
-            box = tertiaryRun
+            box = InlineIterator.LeafBoxIterator(tertiaryRun.get())
             tertiaryRun.traverseNextOnLineIgnoringLineBreak()
           }
         }

@@ -221,7 +221,7 @@ struct VisiblePosition {
             break
           }
           level = previousBox.get().bidiLevel()
-          let nextBox = box
+          let nextBox = InlineIterator.LeafBoxIterator(box.get())
           repeat {
             nextBox.traverseNextOnLine()
           } while nextBox.bool() && Int32(nextBox.get().bidiLevel()) > Int32(level)
@@ -240,7 +240,7 @@ struct VisiblePosition {
           previousBox.traversePreviousOnLine()
         }
         if previousBox.bool() {
-          box = previousBox
+          box = InlineIterator.LeafBoxIterator(previousBox.get())
           renderer = box.get().renderer()
           offset = box.get().rightmostCaretOffset()
           if Int32(box.get().bidiLevel()) > Int32(level) {
@@ -418,7 +418,7 @@ struct VisiblePosition {
             break
           }
           level = nextBox.get().bidiLevel()
-          let previousBox = box
+          let previousBox = InlineIterator.LeafBoxIterator(box.get())
           repeat {
             previousBox.traversePreviousOnLine()
           } while previousBox.bool() && Int32(previousBox.get().bidiLevel()) > Int32(level)
@@ -438,7 +438,7 @@ struct VisiblePosition {
           nextBox.traverseNextOnLine()
         }
         if nextBox.bool() {
-          box = nextBox
+          box = InlineIterator.LeafBoxIterator(nextBox.get())
           renderer = box.get().renderer()
           offset = box.get().leftmostCaretOffset()
           if Int32(box.get().bidiLevel()) > Int32(level) {

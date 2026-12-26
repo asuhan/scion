@@ -171,12 +171,12 @@ private func createVisiblePositionAfterAdjustingOffsetForBiDi(
 
     if previousRun.bool() && previousRun.get().bidiLevel() > run.get().bidiLevel() {
       // e.g. left of B in aDC12BAb
-      var leftmostRun = previousRun
+      var leftmostRun = InlineIterator.LeafBoxIterator(previousRun.get())
       while previousRun.bool() {
         if previousRun.get().bidiLevel() <= run.get().bidiLevel() {
           break
         }
-        leftmostRun = previousRun
+        leftmostRun = InlineIterator.LeafBoxIterator(previousRun.get())
         previousRun.traversePreviousOnLineIgnoringLineBreak()
       }
       return createVisiblePositionForBox(
@@ -191,7 +191,7 @@ private func createVisiblePositionAfterAdjustingOffsetForBiDi(
         if nextRun.get().bidiLevel() < run.get().bidiLevel() {
           break
         }
-        rightmostRun = nextRun
+        rightmostRun = InlineIterator.LeafBoxIterator(nextRun.get())
         nextRun.traverseNextOnLineIgnoringLineBreak()
       }
       return createVisiblePositionForBox(
@@ -216,12 +216,12 @@ private func createVisiblePositionAfterAdjustingOffsetForBiDi(
   // offset is on the right edge
   if nextRun.bool() && nextRun.get().bidiLevel() > run.get().bidiLevel() {
     // e.g. right of C in aDC12BAb
-    var rightmostRun = nextRun
+    var rightmostRun = InlineIterator.LeafBoxIterator(nextRun.get())
     while nextRun.bool() {
       if nextRun.get().bidiLevel() <= run.get().bidiLevel() {
         break
       }
-      rightmostRun = nextRun
+      rightmostRun = InlineIterator.LeafBoxIterator(nextRun.get())
       nextRun.traverseNextOnLineIgnoringLineBreak()
     }
 
@@ -237,7 +237,7 @@ private func createVisiblePositionAfterAdjustingOffsetForBiDi(
       if previousRun.get().bidiLevel() < run.get().bidiLevel() {
         break
       }
-      leftmostRun = previousRun
+      leftmostRun = InlineIterator.LeafBoxIterator(previousRun.get())
       previousRun.traversePreviousOnLineIgnoringLineBreak()
     }
 
@@ -1742,7 +1742,7 @@ class RenderTextWrapper: RenderObjectWrapper {
           }
         }
       }
-      lastRun = run
+      lastRun = InlineIterator.TextBoxIterator(run.get())
       run.traverseNextTextBox()
     }
 

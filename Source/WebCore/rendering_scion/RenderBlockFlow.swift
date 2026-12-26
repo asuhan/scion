@@ -5931,7 +5931,7 @@ class RenderBlockFlowWrapper: RenderBlockWrapper {
       {
         result.unite(o: lineSelectionGap(lineBox, selectionTop, selectionHeight))
       }
-      lastSelectedLineBox = lineBox
+      lastSelectedLineBox = InlineIterator.LineBoxIterator(lineBox.get())
       lineBox.traverseNext()
     }
     if containsStart && !lastSelectedLineBox.bool() {
