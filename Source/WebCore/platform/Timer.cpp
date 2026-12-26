@@ -576,3 +576,27 @@ Seconds TimerBase::nextUnalignedFireInterval() const
 
 } // namespace WebCore
 
+extern "C" WEBCORE_EXPORT void* DeferrableOneShotTimer_new(void (*function)(void*), void* context, double delay)
+{
+    return new WebCore::DeferrableOneShotTimer([function, context] { function(context); }, Seconds { delay });
+}
+
+extern "C" WEBCORE_EXPORT void DeferrableOneShotTimer_destroy(void* p)
+{
+    delete static_cast<WebCore::DeferrableOneShotTimer*>(p);
+}
+
+extern "C" WEBCORE_EXPORT void DeferrableOneShotTimer_restart(void* p)
+{
+    static_cast<WebCore::DeferrableOneShotTimer*>(p)->restart();
+}
+
+extern "C" WEBCORE_EXPORT void DeferrableOneShotTimer_stop(void* p)
+{
+    static_cast<WebCore::DeferrableOneShotTimer*>(p)->stop();
+}
+
+extern "C" WEBCORE_EXPORT bool DeferrableOneShotTimer_isActive(const void* p)
+{
+    return static_cast<const WebCore::DeferrableOneShotTimer*>(p)->isActive();
+}

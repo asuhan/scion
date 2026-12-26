@@ -61,6 +61,12 @@ final class WeakHashMap<KeyType: AnyObject, ValueType> {
     return m_impl.removeValue(forKey: ObjectIdentifier(key)) != nil
   }
 
+  func forEachValue(_ functor: (ValueType) -> Void) {
+    for value in m_impl.values {
+      functor(value)
+    }
+  }
+
   func isEmpty() -> Bool {
     return m_impl.isEmpty
   }

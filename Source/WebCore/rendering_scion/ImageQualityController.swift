@@ -24,11 +24,13 @@
  */
 
 private let cInterpolationCutoff: Double = 800.0 * 800.0
+private let lowQualityTimeThreshold: Float64 = 0.5  // Seconds.
 
 class ImageQualityController {
   init(_ renderView: RenderViewWrapper) {
     m_renderView = renderView
-    // TODO(asuhan): initialize timer
+    m_timer = DeferrableOneShotTimer(
+      { [unowned self] in highQualityRepaintTimerFired() }, lowQualityTimeThreshold)
   }
 
   static func interpolationQualityFromStyle(_ style: RenderStyleWrapper) -> InterpolationQuality? {
@@ -141,6 +143,9 @@ class ImageQualityController {
   // Upstream's HashMap<const void*, LayoutSize>, keyed by the fill layer's address since its
   // wrappers are not unique. A class, so that it is shared like upstream's LayerSizeMap pointer.
   private final class LayerSizeMap {
+    init(_ object: RenderBoxModelObjectWrapper) { self.object = object }
+
+    unowned let object: RenderBoxModelObjectWrapper
     var sizes: [UInt: LayoutSizeWrapper] = [:]
   }
 
@@ -166,32 +171,47 @@ class ImageQualityController {
     if let innerMap {
       innerMap.sizes[layerKey(layer)] = size
     } else {
-      let newInnerMap = LayerSizeMap()
+      let newInnerMap = LayerSizeMap(object)
       newInnerMap.sizes[layerKey(layer)] = size
       m_objectLayerSizeMap.set(object, newInnerMap)
     }
   }
 
-  private func restartTimer() {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+  private func highQualityRepaintTimerFired() {
+    if m_renderView.renderTreeBeingDestroyed() {
+      return
+    }
+    if !m_animatedResizeIsActive && !m_liveResizeOptimizationIsActive {
+      return
+    }
+    m_animatedResizeIsActive = false
+
+    // If the FrameView is in live resize, punt the timer and hold back for now.
+    if m_renderView.frameView().inLiveResize() {
+      restartTimer()
+      return
+    }
+
+    m_objectLayerSizeMap.forEachValue { $0.object.repaint() }
+
+    m_liveResizeOptimizationIsActive = false
   }
 
-  private func timerIsActive() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  private func restartTimer() { m_timer.restart() }
+
+  private func timerIsActive() -> Bool { return m_timer.isActive() }
 
   private func removeObject(_ object: RenderBoxModelObjectWrapper) {
     m_objectLayerSizeMap.remove(object)
     if m_objectLayerSizeMap.isEmpty() {
       m_animatedResizeIsActive = false
-      // TODO(asuhan): stop timer
+      m_timer.stop()
     }
   }
 
   private let m_renderView: RenderViewWrapper
   private let m_objectLayerSizeMap = ObjectLayerSizeMap()
+  private var m_timer: DeferrableOneShotTimer! = nil
   private var m_animatedResizeIsActive = false
   private var m_liveResizeOptimizationIsActive = false
 }

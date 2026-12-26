@@ -8541,6 +8541,12 @@ func RenderViewScion_unregisterForVisibleInViewportCallback(
     createRenderObjectWrapperOrNative(rendererRaw) as! RenderElementWrapper)
 }
 
+@_cdecl("RenderViewScion_destroyImageQualityController")
+func RenderViewScion_destroyImageQualityController(_ raw: UnsafeMutableRawPointer) {
+  let view = Unmanaged<RenderViewWrapper>.fromOpaque(raw).takeUnretainedValue()
+  view.destroyImageQualityController()
+}
+
 @_cdecl("RenderListItemScion_markerTextWithoutSuffix")
 func RenderListItemScion_markerTextWithoutSuffix(_ raw: UnsafeRawPointer) -> UnsafeRawPointer? {
   let item = Unmanaged<RenderListItemWrapper>.fromOpaque(raw).takeUnretainedValue()

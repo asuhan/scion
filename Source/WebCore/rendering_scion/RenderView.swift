@@ -830,6 +830,12 @@ class RenderViewWrapper: RenderBlockFlowWrapper {
     return 0
   }
 
+  // Upstream's timer stops with the view; the Swift view outlives its C++ peer.
+  func destroyImageQualityController() {
+    assert(isNativeImpl())
+    m_imageQualityController = nil
+  }
+
   func updateVisibleViewportRect(_ visibleRect: IntRect) {
     assert(isNativeImpl())
     resumePausedImageAnimationsIfNeeded(visibleRect)

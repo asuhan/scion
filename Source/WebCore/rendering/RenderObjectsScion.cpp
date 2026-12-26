@@ -5741,8 +5741,11 @@ void RenderBlockFlowScion::setWk(void* wk)
     RenderBlockFlowScion_setWk(wk, m_handle);
 }
 
+extern "C" void RenderViewScion_destroyImageQualityController(void*);
+
 RenderViewScion::~RenderViewScion()
 {
+    RenderViewScion_destroyImageQualityController(m_handle);
     // TODO(asuhan): implement this
 }
 
