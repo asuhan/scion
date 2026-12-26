@@ -3364,8 +3364,14 @@ class RenderObjectWrapper: CachedImageClientWrapper {
   func caretMinOffset() -> Int32 { return 0 }
 
   func caretMaxOffset() -> Int32 {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    if isReplacedOrInlineBlock() {
+      return node() != nil ? Int32(max(1, node()!.countChildNodes())) : 1
+    }
+    if isHR() {
+      return 1
+    }
+    return 0
   }
 
   // Map points and quads through elements, potentially via 3d transforms. You should never need to call these directly; use

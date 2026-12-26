@@ -8325,6 +8325,12 @@ func InlineIterator_firstTextBoxInLogicalOrderFor(_ textRaw: UnsafeRawPointer)
   return unmanaged.toOpaque()
 }
 
+@_cdecl("RenderObjectScion_caretMaxOffset")
+func RenderObjectScion_caretMaxOffset(_ objectRaw: UnsafeRawPointer) -> Int32 {
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.caretMaxOffset()
+}
+
 @_cdecl("RenderObjectScion_previousOffset")
 func RenderObjectScion_previousOffset(_ objectRaw: UnsafeRawPointer, _ current: Int32) -> Int32 {
   let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()

@@ -57,6 +57,7 @@ extern "C" void* RenderObjectScion_previousSibling(const void*);
 
 extern "C" void* RenderObjectScion_nextSibling(const void*);
 
+extern "C" int32_t RenderObjectScion_caretMaxOffset(const void*);
 extern "C" int32_t RenderObjectScion_previousOffset(const void*, int32_t);
 
 extern "C" int32_t RenderObjectScion_previousOffsetForBackwardDeletion(const void*, int32_t);
@@ -1733,6 +1734,8 @@ RenderElement* RenderObjectScion::parent() const { return static_cast<RenderElem
 RenderObject* RenderObjectScion::previousSibling() const { return static_cast<RenderObject*>(RenderObjectScion_previousSibling(m_handle)); }
 
 RenderObject* RenderObjectScion::nextSibling() const { return static_cast<RenderObject*>(RenderObjectScion_nextSibling(m_handle)); }
+
+int RenderObjectScion::caretMaxOffset() const { return RenderObjectScion_caretMaxOffset(m_handle); }
 
 int RenderObjectScion::previousOffset(int current) const { return RenderObjectScion_previousOffset(m_handle, current); }
 

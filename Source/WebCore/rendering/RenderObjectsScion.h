@@ -190,6 +190,7 @@ public:
 
     RenderObject* lastChildSlow() const;
 
+    int caretMaxOffset() const;
     int previousOffset(int) const;
 
     int previousOffsetForBackwardDeletion(int) const;
