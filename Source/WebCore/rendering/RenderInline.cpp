@@ -931,7 +931,7 @@ LayoutUnit RenderInline::baselinePosition(FontBaseline baselineType, bool firstL
 
 LayoutSize RenderInline::offsetForInFlowPositionedInline(const RenderBox* child) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->offsetForInFlowPositionedInline(child); }
     // FIXME: This function isn't right with mixed writing modes.
 
     ASSERT(isInFlowPositioned());

@@ -63,7 +63,7 @@ public:
 
     RenderTableRow* row() const
     {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
+        if (m_scion) { return m_scion->row(); }
         return downcast<RenderTableRow>(parent());
     }
     RenderTableSection* section() const;

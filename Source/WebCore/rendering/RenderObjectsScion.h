@@ -1326,6 +1326,8 @@ public:
 
     LayoutRect linesVisualOverflowBoundingBox() const;
 
+    LayoutSize offsetForInFlowPositionedInline(const RenderBox* child) const;
+
     LayoutUnit offsetLeft() const;
 
     LayoutUnit offsetTop() const;
@@ -1852,6 +1854,8 @@ public:
     LayoutUnit intrinsicPaddingAfter() const;
 
     LayoutUnit intrinsicPaddingBefore() const;
+
+    RenderTableRow* row() const;
 
     RenderTableCell* nextCell() const;
 

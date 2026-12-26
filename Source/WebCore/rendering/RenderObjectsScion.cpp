@@ -854,6 +854,8 @@ extern "C" IntRectRaw RenderInlineScion_linesBoundingBox(const void*);
 
 extern "C" LayoutRectRaw RenderInlineScion_linesVisualOverflowBoundingBox(const void*);
 
+extern "C" LayoutSizeRaw RenderInlineScion_offsetForInFlowPositionedInline(const void*, void* child);
+
 extern "C" int32_t RenderInlineScion_offsetLeft(const void*);
 
 extern "C" int32_t RenderInlineScion_offsetTop(const void*);
@@ -3220,6 +3222,12 @@ LayoutRect RenderInlineScion::linesVisualOverflowBoundingBox() const
     return convertLayoutRectRaw(RenderInlineScion_linesVisualOverflowBoundingBox(m_handle));
 }
 
+LayoutSize RenderInlineScion::offsetForInFlowPositionedInline(const RenderBox* child) const
+{
+    const auto offset = RenderInlineScion_offsetForInFlowPositionedInline(m_handle, const_cast<RenderBox*>(child));
+    return { LayoutUnit::fromRawValue(offset.width), LayoutUnit::fromRawValue(offset.height) };
+}
+
 RenderObject::RepaintRects RenderInlineScion::rectsForRepaintingAfterLayout(const RenderLayerModelObject* repaintContainer, RepaintOutlineBounds repaintOutlineBounds) const
 {
     return convertRepaintRectsRaw(
@@ -4048,6 +4056,13 @@ void RenderTableCaptionScion::insertedIntoTree()
 void RenderTableCaptionScion::willBeRemovedFromTree()
 {
     RenderTableCaptionScion_willBeRemovedFromTree(m_handle);
+}
+
+extern "C" void* RenderTableCellScion_row(const void*);
+
+RenderTableRow* RenderTableCellScion::row() const
+{
+    return static_cast<RenderTableRow*>(RenderTableCellScion_row(m_handle));
 }
 
 extern "C" void* RenderTableCellScion_nextCell(const void*);

@@ -4448,6 +4448,17 @@ func RenderIFrameScion_create(_ elementRaw: UnsafeMutableRawPointer, _ styleRaw:
   return unmanaged.toOpaque()
 }
 
+@_cdecl("RenderInlineScion_offsetForInFlowPositionedInline")
+func RenderInlineScion_offsetForInFlowPositionedInline(
+  _ inlineRaw: UnsafeRawPointer, _ childRaw: UnsafeMutableRawPointer?
+) -> LayoutSizeRaw {
+  let inline = Unmanaged<RenderInlineWrapper>.fromOpaque(inlineRaw).takeUnretainedValue()
+  let child =
+    childRaw != nil ? createRenderObjectWrapperOrNative(childRaw!) as! RenderBoxWrapper? : nil
+  let offset = inline.offsetForInFlowPositionedInline(child)
+  return LayoutSizeRaw(width: offset.width().rawValue(), height: offset.height().rawValue())
+}
+
 @_cdecl("RenderInlineScion_linesBoundingBox")
 func RenderInlineScion_linesBoundingBox(_ inlineRaw: UnsafeRawPointer) -> IntRectRaw {
   let inline = Unmanaged<RenderInlineWrapper>.fromOpaque(inlineRaw).takeUnretainedValue()
@@ -5648,6 +5659,12 @@ func RenderTableCaptionScion_insertedIntoTree(_ objectRaw: UnsafeMutableRawPoint
 func RenderTableCaptionScion_willBeRemovedFromTree(_ objectRaw: UnsafeMutableRawPointer) {
   let object = Unmanaged<RenderTableCaptionWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
   object.willBeRemovedFromTree()
+}
+
+@_cdecl("RenderTableCellScion_row")
+func RenderTableCellScion_row(_ cellRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let cell = Unmanaged<RenderTableCellWrapper>.fromOpaque(cellRaw).takeUnretainedValue()
+  return wkRenderObject(cell.row())
 }
 
 @_cdecl("RenderTableCellScion_nextCell")
