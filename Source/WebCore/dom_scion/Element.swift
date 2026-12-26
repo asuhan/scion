@@ -37,6 +37,10 @@ class ElementWrapper: ContainerNodeWrapper {
     return AtomStringWrapper(p: wk_interop.Element_idForStyleResolution(p))
   }
 
+  func dispatchWebKitImageReadyEventForTesting() {
+    wk_interop.Element_dispatchWebKitImageReadyEventForTesting(p)
+  }
+
   func invalidateStyle() { wk_interop.Element_invalidateStyle(p) }
 
   func hasViewBoxAttr() -> Bool {

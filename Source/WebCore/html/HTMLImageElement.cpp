@@ -71,6 +71,11 @@
 #include "ImageControlsMac.h"
 #endif
 
+extern "C" WEBCORE_EXPORT bool HTMLImageElement_allowsAnimation(const void* p)
+{
+    return static_cast<const WebCore::HTMLImageElement*>(p)->allowsAnimation();
+}
+
 extern "C" WEBCORE_EXPORT uint8_t HTMLImageElement_decodingMode(const void* p)
 {
     return static_cast<uint8_t>(static_cast<const WebCore::HTMLImageElement*>(p)->decodingMode());

@@ -209,6 +209,11 @@ extern "C" WEBCORE_EXPORT const void* Element_idForStyleResolution(const void* p
     return &static_cast<const WebCore::Element*>(p)->idForStyleResolution();
 }
 
+extern "C" WEBCORE_EXPORT void Element_dispatchWebKitImageReadyEventForTesting(void* p)
+{
+    static_cast<WebCore::Element*>(p)->dispatchWebKitImageReadyEventForTesting();
+}
+
 extern "C" WEBCORE_EXPORT void Element_invalidateStyle(void* p)
 {
     static_cast<WebCore::Element*>(p)->invalidateStyle();

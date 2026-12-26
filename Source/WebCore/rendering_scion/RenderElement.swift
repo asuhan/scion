@@ -1554,7 +1554,10 @@ class RenderElementWrapper: RenderObjectWrapper {
   }
 
   func setVisibleInViewportState(_ state: VisibleInViewportState) {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      wk_interop.RenderElement_setVisibleInViewportState(id(), state.rawValue)
+      return
+    }
     if state == visibleInViewportState() {
       return
     }
@@ -1567,8 +1570,73 @@ class RenderElementWrapper: RenderObjectWrapper {
   func repaintForPausedImageAnimationsIfNeeded(
     _ visibleRect: IntRect, _ cachedImage: CachedImageWrapper
   ) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    assert(m_hasPausedImageAnimations)
+    if !allowsAnimation() || !isVisibleInDocumentRect(documentRect: visibleRect) {
+      return false
+    }
+
+    repaint()
+
+    if let image = cachedImage.image() {
+      if let svgImage = image as? SVGImageWrapper {
+        svgImage.scheduleStartAnimation()
+      } else {
+        image.startAnimation()
+      }
+    }
+
+    // For directly-composited animated GIFs it does not suffice to call repaint() to resume animation. We need to mark the image as changed.
+    if let modelObject = self as? RenderBoxModelObjectWrapper {
+      modelObject.contentChanged(.ImageChanged)
+    }
+
+    return true
+  }
+
+  func allowsAnimation() -> Bool {
+    assert(isNativeImpl())
+    if let imageElement = element() as? HTMLImageElementWrapper {
+      return imageElement.allowsAnimation()
+    }
+    return page().imageAnimationEnabled()
+  }
+
+  func imageFrameAvailable(
+    _ image: CachedImageWrapper, _ animatingState: ImageAnimatingState, _ changeRect: IntRect?
+  ) -> VisibleInViewportState {
+    assert(isNativeImpl())
+    let isVisible = isVisibleInViewport()
+
+    if !isVisible && animatingState == .Yes {
+      checkedView().addRendererWithPausedImageAnimations(self, image)
+    }
+
+    // Static images should repaint even if they are outside the viewport rectangle
+    // because they should be inside the TileCoverageRect.
+    if isVisible || animatingState == .No {
+      imageChanged(cachedImage: image, changeRect)
+    }
+
+    if element() != nil && image.image()!.isBitmapImage() {
+      element()!.dispatchWebKitImageReadyEventForTesting()
+    }
+
+    return isVisible ? .Yes : .No
+  }
+
+  func imageVisibleInViewport(_ documentRaw: UnsafeRawPointer) -> VisibleInViewportState {
+    assert(isNativeImpl())
+    if CPtrToInt(document().p) != CPtrToInt(documentRaw) {
+      return .No
+    }
+
+    return isVisibleInViewport() ? .Yes : .No
+  }
+
+  func scheduleRenderingUpdateForImage() {
+    assert(isNativeImpl())
+    document().page()?.scheduleRenderingUpdate(.Images)
   }
 
   func generatingElement() -> ElementWrapper? {
@@ -1596,6 +1664,11 @@ class RenderElementWrapper: RenderObjectWrapper {
   func hasPausedImageAnimations() -> Bool {
     assert(isNativeImpl())
     return m_hasPausedImageAnimations
+  }
+
+  func setHasPausedImageAnimations(_ b: Bool) {
+    assert(isNativeImpl())
+    m_hasPausedImageAnimations = b
   }
 
   func imageOrientation() -> ImageOrientation {
@@ -3122,7 +3195,7 @@ class RenderElementWrapper: RenderObjectWrapper {
   private var m_firstChild: RenderObjectWrapper?
   var hasInitializedStyle: Bool
 
-  private let m_hasPausedImageAnimations: Bool
+  private var m_hasPausedImageAnimations: Bool
   private var m_hasCounterNodeMap: Bool
   private var m_hasContinuationChainNode: Bool
 

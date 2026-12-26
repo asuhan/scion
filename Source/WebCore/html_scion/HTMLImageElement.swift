@@ -23,6 +23,8 @@
 import wk_interop
 
 class HTMLImageElementWrapper: HTMLElementWrapper {
+  func allowsAnimation() -> Bool { return wk_interop.HTMLImageElement_allowsAnimation(p) }
+
   func decodingMode() -> DecodingMode {
     return DecodingMode(rawValue: wk_interop.HTMLImageElement_decodingMode(p))!
   }

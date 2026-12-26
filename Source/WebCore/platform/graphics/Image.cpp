@@ -64,6 +64,11 @@ extern "C" WEBCORE_EXPORT FloatSizeRaw Image_size(const void* p, uint8_t orienta
     return { size.width(), size.height() };
 }
 
+extern "C" WEBCORE_EXPORT void Image_startAnimation(void* p)
+{
+    static_cast<WebCore::Image*>(p)->startAnimation();
+}
+
 extern "C" WEBCORE_EXPORT bool Image_isSVGImage(const void* p)
 {
     return static_cast<const WebCore::Image*>(p)->isSVGImage();

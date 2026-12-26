@@ -79,6 +79,7 @@
 #include "NullGraphicsContext.h"
 #include "Page.h"
 #include "PageOverlayController.h"
+#include "PaginationRaw.h"
 #include "PerformanceLoggingClient.h"
 #include "ProgressTracker.h"
 #include "Quirks.h"
@@ -432,13 +433,6 @@ extern "C" WEBCORE_EXPORT void LocalFrameView_topContentDirectionDidChange(void*
 {
     static_cast<WebCore::LocalFrameView*>(p)->topContentDirectionDidChange();
 }
-
-struct PaginationRaw {
-    uint8_t mode;
-    bool behavesLikeColumns;
-    uint32_t pageLength;
-    uint32_t gap;
-};
 
 extern "C" WEBCORE_EXPORT PaginationRaw LocalFrameView_pagination(const void* p)
 {

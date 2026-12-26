@@ -115,6 +115,7 @@ extern "C" void* RenderImageScion_create(void*, const void*, float);
 
 namespace WebCore {
 
+class HTMLAreaElement;
 class HitTestLocation;
 class HitTestRequest;
 class HitTestResult;
@@ -823,6 +824,13 @@ public:
 
     void moveLayers(RenderLayer& newParent);
 
+    bool isVisibleInViewport() const;
+    VisibleInViewportState imageFrameAvailable(CachedImage&, ImageAnimatingState, const IntRect*);
+    VisibleInViewportState imageVisibleInViewport(const Document&) const;
+    void notifyFinished(CachedResource&);
+    void scheduleRenderingUpdateForImage();
+    bool allowsAnimation() const;
+
 private:
     void* m_handle;
 };
@@ -1307,6 +1315,11 @@ public:
 
     bool isScrollableOrRubberbandableBox() const;
 
+    LayoutUnit clientLeft() const;
+    LayoutUnit clientTop() const;
+    int scrollWidth() const;
+    int scrollHeight() const;
+
 private:
     void* m_handle;
 };
@@ -1537,6 +1550,8 @@ public:
 
     void* handle() const { return m_handle; }
 
+    std::optional<LayoutUnit> inlineBlockBaseline(LineDirectionMode) const;
+
 private:
     void* m_handle;
 };
@@ -1699,6 +1714,10 @@ public:
 
     void imageQualityRendererWillBeDestroyed(RenderBoxModelObject&);
 
+    unsigned pageCount() const;
+    void registerForVisibleInViewportCallback(RenderElement&);
+    void unregisterForVisibleInViewportCallback(RenderElement&);
+
 private:
     void* m_handle;
     void* m_accumulatedRepaintRegion;
@@ -1728,6 +1747,8 @@ public:
     void willInsertTableSection(RenderTableSection&, RenderObject*);
 
     void setWk(void*);
+
+    void paint(PaintInfo&, const LayoutPoint&);
 
 private:
     void* m_handle;
@@ -2150,6 +2171,8 @@ public:
     uint8_t setImageSizeForAltText(CachedImage*);
     void paint(PaintInfo&, const LayoutPoint&);
 
+    void areaElementFocusChanged(HTMLAreaElement*);
+
 private:
     void* m_handle;
 };
@@ -2170,6 +2193,9 @@ public:
 
     RenderListMarker* markerRenderer() const;
     void setMarkerRenderer(RenderListMarker&);
+
+    StringView markerTextWithoutSuffix() const;
+    StringView markerTextWithSuffix() const;
 
 private:
     void* m_handle;
@@ -2355,6 +2381,8 @@ public:
     void setWidget(Widget*);
 
     uint8_t updateWidgetPosition();
+
+    bool requiresAcceleratedCompositing() const;
 
 private:
     void* m_handle;

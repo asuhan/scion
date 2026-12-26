@@ -28,6 +28,8 @@
 import wk_interop
 
 final class SVGImageWrapper: ImageWrapper {
+  func scheduleStartAnimation() { wk_interop.SVGImage_scheduleStartAnimation(p) }
+
   func embeddedContentBox() -> RenderBoxWrapper? {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

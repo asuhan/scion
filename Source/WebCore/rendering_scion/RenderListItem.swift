@@ -229,6 +229,16 @@ final class RenderListItemWrapper: RenderBlockFlowWrapper {
     super.paint(paintInfo: &paintInfo, paintOffset: paintOffset)
   }
 
+  func markerTextWithoutSuffix() -> StringWrapperView {
+    assert(isNativeImpl())
+    return m_marker?.textWithoutSuffix() ?? StringWrapperView(s: StringWrapper())
+  }
+
+  func markerTextWithSuffix() -> StringWrapperView {
+    assert(isNativeImpl())
+    return m_marker?.textWithSuffix() ?? StringWrapperView(s: StringWrapper())
+  }
+
   override func styleDidChange(diff: StyleDifference, oldStyle: RenderStyleWrapper?) {
     assert(isNativeImpl())
     super.styleDidChange(diff: diff, oldStyle: oldStyle)

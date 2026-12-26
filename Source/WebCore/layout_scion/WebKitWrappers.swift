@@ -8461,3 +8461,132 @@ func RenderImageScion_isGeneratedContent(_ objectRaw: UnsafeRawPointer) -> Bool 
   let object = Unmanaged<RenderImageWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
   return object.isGeneratedContent()
 }
+
+@_cdecl("RenderElementScion_isVisibleInViewport")
+func RenderElementScion_isVisibleInViewport(_ raw: UnsafeRawPointer) -> Bool {
+  let renderer = Unmanaged<RenderElementWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.isVisibleInViewport()
+}
+
+@_cdecl("RenderElementScion_imageFrameAvailable")
+func RenderElementScion_imageFrameAvailable(
+  _ raw: UnsafeMutableRawPointer, _ imageRaw: UnsafeMutableRawPointer, _ animatingState: UInt8,
+  _ hasChangeRect: Bool, _ changeRect: IntRectRaw
+) -> UInt8 {
+  let renderer = Unmanaged<RenderElementWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.imageFrameAvailable(
+    CachedImageWrapper(p: imageRaw), ImageAnimatingState(rawValue: animatingState)!,
+    hasChangeRect ? convertIntRect(changeRect) : nil
+  ).rawValue
+}
+
+@_cdecl("RenderElementScion_imageVisibleInViewport")
+func RenderElementScion_imageVisibleInViewport(
+  _ raw: UnsafeRawPointer, _ documentRaw: UnsafeRawPointer
+) -> UInt8 {
+  let renderer = Unmanaged<RenderElementWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.imageVisibleInViewport(documentRaw).rawValue
+}
+
+@_cdecl("RenderElementScion_notifyFinished")
+func RenderElementScion_notifyFinished(
+  _ raw: UnsafeMutableRawPointer, _ resourceRaw: UnsafeMutableRawPointer
+) {
+  let renderer = Unmanaged<RenderElementWrapper>.fromOpaque(raw).takeUnretainedValue()
+  renderer.notifyFinished(CachedResourceWrapper(p: resourceRaw))
+}
+
+@_cdecl("RenderElementScion_scheduleRenderingUpdateForImage")
+func RenderElementScion_scheduleRenderingUpdateForImage(_ raw: UnsafeMutableRawPointer) {
+  let renderer = Unmanaged<RenderElementWrapper>.fromOpaque(raw).takeUnretainedValue()
+  renderer.scheduleRenderingUpdateForImage()
+}
+
+@_cdecl("RenderElementScion_allowsAnimation")
+func RenderElementScion_allowsAnimation(_ raw: UnsafeRawPointer) -> Bool {
+  let renderer = Unmanaged<RenderElementWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.allowsAnimation()
+}
+
+@_cdecl("RenderBlockFlowScion_inlineBlockBaseline")
+func RenderBlockFlowScion_inlineBlockBaseline(_ raw: UnsafeRawPointer, _ isVertical: Bool)
+  -> OptionalLayoutUnitRaw
+{
+  let renderer = Unmanaged<RenderBlockFlowWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return toOptionalLayoutUnitRaw(
+    renderer.inlineBlockBaseline(isVertical ? .VerticalLine : .HorizontalLine))
+}
+
+@_cdecl("RenderViewScion_pageCount")
+func RenderViewScion_pageCount(_ raw: UnsafeRawPointer) -> UInt32 {
+  let view = Unmanaged<RenderViewWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return view.pageCount()
+}
+
+@_cdecl("RenderViewScion_registerForVisibleInViewportCallback")
+func RenderViewScion_registerForVisibleInViewportCallback(
+  _ raw: UnsafeMutableRawPointer, _ rendererRaw: UnsafeMutableRawPointer
+) {
+  let view = Unmanaged<RenderViewWrapper>.fromOpaque(raw).takeUnretainedValue()
+  view.registerForVisibleInViewportCallback(
+    createRenderObjectWrapperOrNative(rendererRaw) as! RenderElementWrapper)
+}
+
+@_cdecl("RenderViewScion_unregisterForVisibleInViewportCallback")
+func RenderViewScion_unregisterForVisibleInViewportCallback(
+  _ raw: UnsafeMutableRawPointer, _ rendererRaw: UnsafeMutableRawPointer
+) {
+  let view = Unmanaged<RenderViewWrapper>.fromOpaque(raw).takeUnretainedValue()
+  view.unregisterForVisibleInViewportCallback(
+    createRenderObjectWrapperOrNative(rendererRaw) as! RenderElementWrapper)
+}
+
+@_cdecl("RenderListItemScion_markerTextWithoutSuffix")
+func RenderListItemScion_markerTextWithoutSuffix(_ raw: UnsafeRawPointer) -> UnsafeRawPointer? {
+  let item = Unmanaged<RenderListItemWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return wk_interop.StringView_new_copy(item.markerTextWithoutSuffix().p)
+}
+
+@_cdecl("RenderListItemScion_markerTextWithSuffix")
+func RenderListItemScion_markerTextWithSuffix(_ raw: UnsafeRawPointer) -> UnsafeRawPointer? {
+  let item = Unmanaged<RenderListItemWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return wk_interop.StringView_new_copy(item.markerTextWithSuffix().p)
+}
+
+@_cdecl("RenderWidgetScion_requiresAcceleratedCompositing")
+func RenderWidgetScion_requiresAcceleratedCompositing(_ raw: UnsafeRawPointer) -> Bool {
+  let renderer = Unmanaged<RenderWidgetWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.requiresAcceleratedCompositing()
+}
+
+@_cdecl("RenderImageScion_areaElementFocusChanged")
+func RenderImageScion_areaElementFocusChanged(
+  _ raw: UnsafeMutableRawPointer, _ elementRaw: UnsafeMutableRawPointer
+) {
+  let image = Unmanaged<RenderImageWrapper>.fromOpaque(raw).takeUnretainedValue()
+  image.areaElementFocusChanged(HTMLAreaElementWrapper(p: elementRaw))
+}
+
+@_cdecl("RenderBoxScion_clientLeft")
+func RenderBoxScion_clientLeft(_ raw: UnsafeRawPointer) -> Int32 {
+  let renderer = Unmanaged<RenderBoxWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.clientLeft().rawValue()
+}
+
+@_cdecl("RenderBoxScion_clientTop")
+func RenderBoxScion_clientTop(_ raw: UnsafeRawPointer) -> Int32 {
+  let renderer = Unmanaged<RenderBoxWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.clientTop().rawValue()
+}
+
+@_cdecl("RenderBoxScion_scrollWidth")
+func RenderBoxScion_scrollWidth(_ raw: UnsafeRawPointer) -> Int32 {
+  let renderer = Unmanaged<RenderBoxWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.scrollWidth()
+}
+
+@_cdecl("RenderBoxScion_scrollHeight")
+func RenderBoxScion_scrollHeight(_ raw: UnsafeRawPointer) -> Int32 {
+  let renderer = Unmanaged<RenderBoxWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.scrollHeight()
+}

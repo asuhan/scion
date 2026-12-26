@@ -25,6 +25,10 @@ enum CompositingPolicy {
   case Conservative  // Used in low memory situations.
 }
 
+enum RenderingUpdateStep: UInt32 {
+  case Images = 0x800
+}
+
 class PageWrapper {
   init(_ p: UnsafeMutableRawPointer) { self.p = p }
 
@@ -54,6 +58,19 @@ class PageWrapper {
   }
 
   func settings() -> SettingsWrapper { return SettingsWrapper(wk_interop.Page_settings(p)) }
+
+  func imageAnimationEnabled() -> Bool { return wk_interop.Page_imageAnimationEnabled(p) }
+
+  func pagination() -> Pagination {
+    let raw = wk_interop.Page_pagination(p)
+    return Pagination(
+      mode: Pagination.Mode(rawValue: raw.mode)!, behavesLikeColumns: raw.behavesLikeColumns,
+      pageLength: raw.pageLength, gap: raw.gap)
+  }
+
+  func scheduleRenderingUpdate(_ requestedStep: RenderingUpdateStep) {
+    wk_interop.Page_scheduleRenderingUpdate(p, requestedStep.rawValue)
+  }
 
   func pageScaleFactor() -> Float32 { return wk_interop.Page_pageScaleFactor(p) }
 

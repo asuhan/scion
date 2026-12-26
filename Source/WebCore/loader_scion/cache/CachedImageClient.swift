@@ -20,7 +20,12 @@
     Boston, MA 02110-1301, USA.
 */
 
-enum VisibleInViewportState {
+enum ImageAnimatingState: UInt8 {
+  case No
+  case Yes
+}
+
+enum VisibleInViewportState: UInt8 {
   case Unknown
   case Yes
   case No

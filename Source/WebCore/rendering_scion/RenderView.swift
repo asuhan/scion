@@ -816,14 +816,25 @@ class RenderViewWrapper: RenderBlockFlowWrapper {
     m_rendererCount -= 1
   }
 
+  func pageCount() -> UInt32 {
+    assert(isNativeImpl())
+    let pagination = page().pagination()
+    if pagination.mode == .Unpaginated {
+      return 0
+    }
+
+    if let multiColumnSet = multiColumnFlowForBlockFlow()?.firstMultiColumnSet() {
+      return multiColumnSet.columnCount()
+    }
+
+    return 0
+  }
+
   func updateVisibleViewportRect(_ visibleRect: IntRect) {
     assert(isNativeImpl())
     resumePausedImageAnimationsIfNeeded(visibleRect)
 
-    for rendererRaw in m_visibleInViewportRenderers {
-      let renderer = Unmanaged<RenderElementWrapper>.fromOpaque(
-        UnsafeRawPointer(bitPattern: rendererRaw)!
-      ).takeUnretainedValue()
+    for renderer in m_visibleInViewportRenderers.values {
       let state: VisibleInViewportState =
         visibleRect.intersects(
           other: enclosingIntRect(rect: renderer.absoluteClippedOverflowRectForRepaint()))
@@ -832,28 +843,34 @@ class RenderViewWrapper: RenderBlockFlowWrapper {
     }
   }
 
+  func registerForVisibleInViewportCallback(_ renderer: RenderElementWrapper) {
+    assert(isNativeImpl())
+    assert(m_visibleInViewportRenderers[CPtrToInt(renderer.id())] == nil)
+    m_visibleInViewportRenderers[CPtrToInt(renderer.id())] = renderer
+  }
+
   func unregisterForVisibleInViewportCallback(_ renderer: RenderElementWrapper) {
     assert(isNativeImpl())
-    assert(m_visibleInViewportRenderers.contains(CPtrToInt(renderer.id())))
-    m_visibleInViewportRenderers.remove(CPtrToInt(renderer.id()))
+    assert(m_visibleInViewportRenderers[CPtrToInt(renderer.id())] != nil)
+    m_visibleInViewportRenderers.removeValue(forKey: CPtrToInt(renderer.id()))
   }
 
   func resumePausedImageAnimationsIfNeeded(_ visibleRect: IntRect) {
     assert(isNativeImpl())
     // TODO(asuhan): use array with inline storage
-    var toRemove: [(RenderElementWrapper, WeakRef<CachedImageWrapper>)] = []
+    var toRemove: [(RenderElementWrapper, CachedImageWrapper)] = []
     for (rendererRaw, cachedImages) in m_renderersWithPausedImageAnimation {
       for image in cachedImages {
         let renderer = Unmanaged<RenderElementWrapper>.fromOpaque(
           UnsafeRawPointer(bitPattern: rendererRaw)!
         ).takeUnretainedValue()
-        if renderer.repaintForPausedImageAnimationsIfNeeded(visibleRect, *image) {
+        if renderer.repaintForPausedImageAnimationsIfNeeded(visibleRect, image) {
           toRemove.append((renderer, image))
         }
       }
     }
     for (renderer, image) in toRemove {
-      removeRendererWithPausedImageAnimations(renderer, *image)
+      removeRendererWithPausedImageAnimations(renderer, image)
     }
 
     var svgSvgElementsToRemove: [SVGSVGElementWrapper] = []
@@ -871,16 +888,46 @@ class RenderViewWrapper: RenderBlockFlowWrapper {
     }
   }
 
+  func addRendererWithPausedImageAnimations(
+    _ renderer: RenderElementWrapper, _ image: CachedImageWrapper
+  ) {
+    assert(isNativeImpl())
+    let key = CPtrToInt(renderer.id())
+    assert(
+      !renderer.hasPausedImageAnimations() || m_renderersWithPausedImageAnimation[key] != nil)
+
+    renderer.setHasPausedImageAnimations(true)
+    var images = m_renderersWithPausedImageAnimation[key] ?? []
+    if !images.contains(where: { $0.p == image.p }) {
+      images.append(image)
+    }
+    m_renderersWithPausedImageAnimation[key] = images
+  }
+
   func removeRendererWithPausedImageAnimations(_ renderer: RenderElementWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    assert(renderer.hasPausedImageAnimations())
+    assert(m_renderersWithPausedImageAnimation[CPtrToInt(renderer.id())] != nil)
+
+    renderer.setHasPausedImageAnimations(false)
+    m_renderersWithPausedImageAnimation.removeValue(forKey: CPtrToInt(renderer.id()))
   }
 
   func removeRendererWithPausedImageAnimations(
     _ renderer: RenderElementWrapper, _ image: CachedImageWrapper
   ) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    assert(renderer.hasPausedImageAnimations())
+
+    let key = CPtrToInt(renderer.id())
+    let images = m_renderersWithPausedImageAnimation[key]!
+    guard let index = images.firstIndex(where: { $0.p == image.p }) else { return }
+
+    if images.count == 1 {
+      removeRendererWithPausedImageAnimations(renderer)
+    } else {
+      m_renderersWithPausedImageAnimation[key]!.remove(at: index)
+    }
   }
 
   class RepaintRegionAccumulator {
@@ -1168,10 +1215,11 @@ class RenderViewWrapper: RenderBlockFlowWrapper {
 
   private var m_countersNeedingUpdate: [UInt: RenderCounter] = [:]
 
-  private let m_renderersWithPausedImageAnimation: [UInt: [WeakRef<CachedImageWrapper>]] =
-    [:]
+  // The renderers are clients of the images, which report their removal.
+  private var m_renderersWithPausedImageAnimation: [UInt: [CachedImageWrapper]] = [:]
   private var m_SVGSVGElementsWithPausedImageAnimation: Set<UInt> = []
-  private var m_visibleInViewportRenderers: Set<UInt> = []
+  // Keyed by id: a C++ renderer gets a new wrapper each time it crosses.
+  private var m_visibleInViewportRenderers: [UInt: RenderElementWrapper] = [:]
 
   // Keyed by id: a C++ box gets a new wrapper each time it crosses.
   private var m_boxesWithScrollSnapPositions: [UInt: RenderBoxWrapper] = [:]

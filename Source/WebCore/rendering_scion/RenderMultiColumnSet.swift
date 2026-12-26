@@ -636,7 +636,7 @@ final class RenderMultiColumnSetWrapper: RenderFragmentContainerSetWrapper {
       height: computedColumnWidth)
   }
 
-  private func columnCount() -> UInt32 {
+  func columnCount() -> UInt32 {
     // We must always return a value of 1 or greater. Column count = 0 is a meaningless situation,
     // and will confuse and cause problems in other parts of the code.
     if computedColumnHeight <= Int32(0) {

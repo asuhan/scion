@@ -814,7 +814,10 @@ void RenderImage::paintAreaElementFocusRing(PaintInfo& paintInfo, const LayoutPo
 
 void RenderImage::areaElementFocusChanged(HTMLAreaElement* element)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->areaElementFocusChanged(element);
+        return;
+    }
     ASSERT_UNUSED(element, element->imageElement() == this->element());
 
     // It would be more efficient to only repaint the focus ring rectangle

@@ -53,8 +53,7 @@ class ImageWrapper {
   // Animation begins whenever someone draws the image, so startAnimation() is not normally called.
   // It will automatically pause once all observers no longer want to render the image anywhere.
   func startAnimation() {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    wk_interop.Image_startAnimation(p)
   }
 
   // Typically the CachedImage that owns us.

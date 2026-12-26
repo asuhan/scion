@@ -4712,6 +4712,11 @@ extern "C" WEBCORE_EXPORT OptionalRepaintRectsRaw RenderObject_computeVisibleRec
     return { convertRepaintRects(*result), true };
 }
 
+extern "C" WEBCORE_EXPORT LayoutRectRaw RenderObject_absoluteClippedOverflowRectForRepaint(const void* p)
+{
+    return convertLayoutRect(static_cast<const RenderObject*>(p)->absoluteClippedOverflowRectForRepaint());
+}
+
 extern "C" WEBCORE_EXPORT LayoutRectRaw RenderObject_clippedOverflowRect(const void* objectRaw, const void* repaintContainerRaw, VisibleRectContextRaw contextRaw)
 {
     RenderObject::VisibleRectContext context { contextRaw.hasPositionFixedDescendant, contextRaw.dirtyRectIsFlipped, OptionSet<RenderObject::VisibleRectContextOption>::fromRaw(contextRaw.options) };
@@ -6177,6 +6182,120 @@ float RenderImageScion::imageDevicePixelRatio() const
 bool RenderImageScion::isGeneratedContent() const
 {
     return RenderImageScion_isGeneratedContent(m_handle);
+}
+
+extern "C" bool RenderElementScion_isVisibleInViewport(const void*);
+extern "C" uint8_t RenderElementScion_imageFrameAvailable(void*, void*, uint8_t, bool, IntRectRaw);
+extern "C" uint8_t RenderElementScion_imageVisibleInViewport(const void*, const void*);
+extern "C" void RenderElementScion_notifyFinished(void*, void*);
+extern "C" void RenderElementScion_scheduleRenderingUpdateForImage(void*);
+extern "C" bool RenderElementScion_allowsAnimation(const void*);
+extern "C" OptionalLayoutUnitRaw RenderBlockFlowScion_inlineBlockBaseline(const void*, bool isVertical);
+extern "C" uint32_t RenderViewScion_pageCount(const void*);
+extern "C" void RenderViewScion_registerForVisibleInViewportCallback(void*, void*);
+extern "C" void RenderViewScion_unregisterForVisibleInViewportCallback(void*, void*);
+extern "C" const void* RenderListItemScion_markerTextWithoutSuffix(const void*);
+extern "C" const void* RenderListItemScion_markerTextWithSuffix(const void*);
+extern "C" bool RenderWidgetScion_requiresAcceleratedCompositing(const void*);
+extern "C" void RenderImageScion_areaElementFocusChanged(void*, void*);
+extern "C" int32_t RenderBoxScion_clientLeft(const void*);
+extern "C" int32_t RenderBoxScion_clientTop(const void*);
+extern "C" int32_t RenderBoxScion_scrollWidth(const void*);
+extern "C" int32_t RenderBoxScion_scrollHeight(const void*);
+
+bool RenderElementScion::isVisibleInViewport() const
+{
+    return RenderElementScion_isVisibleInViewport(m_handle);
+}
+
+VisibleInViewportState RenderElementScion::imageFrameAvailable(CachedImage& image, ImageAnimatingState animatingState, const IntRect* changeRect)
+{
+    return static_cast<VisibleInViewportState>(RenderElementScion_imageFrameAvailable(m_handle, &image, static_cast<uint8_t>(animatingState), changeRect, changeRect ? IntRectRaw { { changeRect->x(), changeRect->y() }, { changeRect->width(), changeRect->height() } } : IntRectRaw { }));
+}
+
+VisibleInViewportState RenderElementScion::imageVisibleInViewport(const Document& document) const
+{
+    return static_cast<VisibleInViewportState>(RenderElementScion_imageVisibleInViewport(m_handle, &document));
+}
+
+void RenderElementScion::notifyFinished(CachedResource& resource)
+{
+    RenderElementScion_notifyFinished(m_handle, &resource);
+}
+
+void RenderElementScion::scheduleRenderingUpdateForImage()
+{
+    RenderElementScion_scheduleRenderingUpdateForImage(m_handle);
+}
+
+bool RenderElementScion::allowsAnimation() const
+{
+    return RenderElementScion_allowsAnimation(m_handle);
+}
+
+std::optional<LayoutUnit> RenderBlockFlowScion::inlineBlockBaseline(LineDirectionMode lineDirection) const
+{
+    return fromOptionalLayoutUnitRaw(RenderBlockFlowScion_inlineBlockBaseline(m_handle, lineDirection == VerticalLine));
+}
+
+unsigned RenderViewScion::pageCount() const
+{
+    return RenderViewScion_pageCount(m_handle);
+}
+
+void RenderViewScion::registerForVisibleInViewportCallback(RenderElement& renderer)
+{
+    RenderViewScion_registerForVisibleInViewportCallback(m_handle, &renderer);
+}
+
+void RenderViewScion::unregisterForVisibleInViewportCallback(RenderElement& renderer)
+{
+    RenderViewScion_unregisterForVisibleInViewportCallback(m_handle, &renderer);
+}
+
+StringView RenderListItemScion::markerTextWithoutSuffix() const
+{
+    return adoptStringView(RenderListItemScion_markerTextWithoutSuffix(m_handle));
+}
+
+StringView RenderListItemScion::markerTextWithSuffix() const
+{
+    return adoptStringView(RenderListItemScion_markerTextWithSuffix(m_handle));
+}
+
+void RenderTableScion::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    RenderBlockScion_paint(m_handle, &paintInfo, convertLayoutPoint(paintOffset));
+}
+
+bool RenderWidgetScion::requiresAcceleratedCompositing() const
+{
+    return RenderWidgetScion_requiresAcceleratedCompositing(m_handle);
+}
+
+void RenderImageScion::areaElementFocusChanged(HTMLAreaElement* element)
+{
+    RenderImageScion_areaElementFocusChanged(m_handle, element);
+}
+
+LayoutUnit RenderBoxScion::clientLeft() const
+{
+    return LayoutUnit::fromRawValue(RenderBoxScion_clientLeft(m_handle));
+}
+
+LayoutUnit RenderBoxScion::clientTop() const
+{
+    return LayoutUnit::fromRawValue(RenderBoxScion_clientTop(m_handle));
+}
+
+int RenderBoxScion::scrollWidth() const
+{
+    return RenderBoxScion_scrollWidth(m_handle);
+}
+
+int RenderBoxScion::scrollHeight() const
+{
+    return RenderBoxScion_scrollHeight(m_handle);
 }
 
 }

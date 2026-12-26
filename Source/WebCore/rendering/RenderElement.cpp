@@ -235,6 +235,11 @@ extern "C" WEBCORE_EXPORT bool RenderElement_hasContinuationChainNode(const void
     return static_cast<const WebCore::RenderElement*>(p)->hasContinuationChainNode();
 }
 
+extern "C" WEBCORE_EXPORT void RenderElement_setVisibleInViewportState(void* p, uint8_t state)
+{
+    static_cast<WebCore::RenderElement*>(p)->setVisibleInViewportState(static_cast<WebCore::VisibleInViewportState>(state));
+}
+
 extern "C" WEBCORE_EXPORT void RenderElement_setHasContinuationChainNode(void* p, bool b)
 {
     static_cast<WebCore::RenderElement*>(p)->setHasContinuationChainNode(b);
@@ -2109,7 +2114,7 @@ void RenderElement::visibleInViewportStateChanged()
 
 bool RenderElement::isVisibleInViewport() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->isVisibleInViewport(); }
     Ref frameView = view().frameView();
     auto visibleRect = frameView->windowToContents(frameView->windowClipRect());
     return isVisibleInDocumentRect(visibleRect);
@@ -2117,7 +2122,7 @@ bool RenderElement::isVisibleInViewport() const
 
 VisibleInViewportState RenderElement::imageFrameAvailable(CachedImage& image, ImageAnimatingState animatingState, const IntRect* changeRect)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->imageFrameAvailable(image, animatingState, changeRect); }
     bool isVisible = isVisibleInViewport();
 
     if (!isVisible && animatingState == ImageAnimatingState::Yes)
@@ -2136,7 +2141,7 @@ VisibleInViewportState RenderElement::imageFrameAvailable(CachedImage& image, Im
 
 VisibleInViewportState RenderElement::imageVisibleInViewport(const Document& document) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->imageVisibleInViewport(document); }
     if (&this->document() != &document)
         return VisibleInViewportState::No;
 
@@ -2145,13 +2150,16 @@ VisibleInViewportState RenderElement::imageVisibleInViewport(const Document& doc
 
 void RenderElement::notifyFinished(CachedResource& resource, const NetworkLoadMetrics&, LoadWillContinueInAnotherProcess)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->notifyFinished(resource);
+        return;
+    }
     document().protectedCachedResourceLoader()->notifyFinished(resource);
 }
 
 bool RenderElement::allowsAnimation() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->allowsAnimation(); }
     if (auto* imageElement = dynamicDowncast<HTMLImageElement>(element()))
         return imageElement->allowsAnimation();
     return page().imageAnimationEnabled();
@@ -2169,7 +2177,10 @@ void RenderElement::didRemoveCachedImageClient(CachedImage& cachedImage)
 
 void RenderElement::scheduleRenderingUpdateForImage(CachedImage&)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->scheduleRenderingUpdateForImage();
+        return;
+    }
     if (RefPtr page = document().page())
         page->scheduleRenderingUpdate(RenderingUpdateStep::Images);
 }

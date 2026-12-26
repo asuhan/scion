@@ -66,6 +66,11 @@
 #include "LocalDefaultSystemAppearance.h"
 #endif
 
+extern "C" WEBCORE_EXPORT void SVGImage_scheduleStartAnimation(void* p)
+{
+    static_cast<WebCore::SVGImage*>(p)->scheduleStartAnimation();
+}
+
 extern "C" WEBCORE_EXPORT bool SVGImage_isInSVGImage(const void* element)
 {
     return WebCore::isInSVGImage(static_cast<const WebCore::Element*>(element));

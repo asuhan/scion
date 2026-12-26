@@ -317,7 +317,7 @@ void RenderListItem::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 
 StringView RenderListItem::markerTextWithoutSuffix() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->markerTextWithoutSuffix(); }
     if (!m_marker)
         return { };
     return m_marker->textWithoutSuffix();
@@ -325,7 +325,7 @@ StringView RenderListItem::markerTextWithoutSuffix() const
 
 StringView RenderListItem::markerTextWithSuffix() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->markerTextWithSuffix(); }
     if (!m_marker)
         return { };
     return m_marker->textWithSuffix();

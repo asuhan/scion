@@ -373,6 +373,14 @@ class RenderImageWrapper: RenderReplacedWrapper {
     super.notifyFinished(newImage)
   }
 
+  func areaElementFocusChanged(_ element: HTMLAreaElementWrapper) {
+    assert(isNativeImpl())
+    // It would be more efficient to only repaint the focus ring rectangle
+    // for the passed-in area element. That would require adding functions
+    // to the area element class.
+    repaint()
+  }
+
   override func imageChanged(_ newImage: UnsafeRawPointer?, _ rect: IntRect? = nil) {
     assert(isNativeImpl())
     if renderTreeBeingDestroyed() {

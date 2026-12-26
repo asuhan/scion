@@ -52,7 +52,7 @@ inline LayoutRect RenderBox::clientBoxRect() const
 }
 inline LayoutUnit RenderBox::clientLeft() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->clientLeft(); }
     return borderLeft();
 }
 inline LayoutUnit RenderBox::clientLogicalBottom() const
@@ -62,7 +62,7 @@ inline LayoutUnit RenderBox::clientLogicalBottom() const
 }
 inline LayoutUnit RenderBox::clientTop() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->clientTop(); }
     return borderTop();
 }
 inline LayoutUnit RenderBox::contentHeight() const

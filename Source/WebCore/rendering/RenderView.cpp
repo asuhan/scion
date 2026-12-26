@@ -1199,14 +1199,20 @@ void RenderView::didDestroyRenderer()
 
 void RenderView::registerForVisibleInViewportCallback(RenderElement& renderer)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->registerForVisibleInViewportCallback(renderer);
+        return;
+    }
     ASSERT(!m_visibleInViewportRenderers.contains(renderer));
     m_visibleInViewportRenderers.add(renderer);
 }
 
 void RenderView::unregisterForVisibleInViewportCallback(RenderElement& renderer)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->unregisterForVisibleInViewportCallback(renderer);
+        return;
+    }
     ASSERT(m_visibleInViewportRenderers.contains(renderer));
     m_visibleInViewportRenderers.remove(renderer);
 }
@@ -1428,7 +1434,7 @@ unsigned RenderView::pageNumberForBlockProgressionOffset(int offset) const
 
 unsigned RenderView::pageCount() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->pageCount(); }
     const Pagination& pagination = page().pagination();
     if (pagination.mode == Pagination::Mode::Unpaginated)
         return 0;

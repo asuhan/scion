@@ -1596,12 +1596,12 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
 
   // More IE extensions.  clientWidth and clientHeight represent the interior of an object
   // excluding border and scrollbar.
-  private func clientLeft() -> LayoutUnit {
+  func clientLeft() -> LayoutUnit {
     assert(isNativeImpl())
     return borderLeft()
   }
 
-  private func clientTop() -> LayoutUnit {
+  func clientTop() -> LayoutUnit {
     assert(isNativeImpl())
     return borderTop()
   }

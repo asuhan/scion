@@ -117,6 +117,7 @@
 #include "PageDebuggable.h"
 #include "PageGroup.h"
 #include "PageOverlayController.h"
+#include "PaginationRaw.h"
 #include "PaymentCoordinator.h"
 #include "PerformanceLogging.h"
 #include "PerformanceLoggingClient.h"
@@ -233,6 +234,22 @@
 #if PLATFORM(VISION) && ENABLE(GAMEPAD)
 #include "GamepadManager.h"
 #endif
+
+extern "C" WEBCORE_EXPORT bool Page_imageAnimationEnabled(const void* p)
+{
+    return static_cast<const WebCore::Page*>(p)->imageAnimationEnabled();
+}
+
+extern "C" WEBCORE_EXPORT PaginationRaw Page_pagination(const void* p)
+{
+    const auto& pagination = static_cast<const WebCore::Page*>(p)->pagination();
+    return { static_cast<uint8_t>(pagination.mode), pagination.behavesLikeColumns, pagination.pageLength, pagination.gap };
+}
+
+extern "C" WEBCORE_EXPORT void Page_scheduleRenderingUpdate(void* p, uint32_t step)
+{
+    static_cast<WebCore::Page*>(p)->scheduleRenderingUpdate(static_cast<WebCore::RenderingUpdateStep>(step));
+}
 
 extern "C" WEBCORE_EXPORT void Page_didFinishLoadingImageForElement(void* p, void* element)
 {
