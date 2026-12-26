@@ -310,13 +310,13 @@ private func positionWithRTLInlineBoxContainingBlock(
   }
 
   let firstInlineBox = InlineIterator.firstInlineBoxFor(renderInline: renderInline!)
-  if firstInlineBox.bool() {
+  if !firstInlineBox.bool() {
     return nil
   }
 
-  var lastInlineBox = firstInlineBox
+  let lastInlineBox = InlineIterator.InlineBoxIterator(box: firstInlineBox.get())
   while lastInlineBox.get().nextInlineBox().bool() {
-    lastInlineBox = lastInlineBox.traverseNextInlineBox()
+    lastInlineBox.traverseNextInlineBox()
   }
   if firstInlineBox == lastInlineBox {
     return nil
