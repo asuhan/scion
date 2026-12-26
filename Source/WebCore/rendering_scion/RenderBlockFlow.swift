@@ -2334,7 +2334,7 @@ class RenderBlockFlowWrapper: RenderBlockWrapper {
 
       for floatingObject in floatingObjectSet {
         let floatingBox = floatingObject.renderer!
-        if floatToRemove == nil && CPtrToInt(floatingBox.id()) != CPtrToInt(floatToRemove!.id()) {
+        if floatToRemove != nil && CPtrToInt(floatingBox.id()) != CPtrToInt(floatToRemove!.id()) {
           continue
         }
         if nextBlock!.containsFloat(renderer: floatingBox) {
