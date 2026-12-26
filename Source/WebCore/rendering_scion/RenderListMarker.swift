@@ -76,6 +76,23 @@ final class RenderListMarkerWrapper: RenderBoxWrapper {
     return m_listItem!.notInList() || style().listStylePosition() == .Inside
   }
 
+  override func imageChanged(_ o: UnsafeRawPointer?, _ rect: IntRect? = nil) {
+    assert(isNativeImpl())
+    if parent() != nil {
+      if self.image != nil && o == self.image!.data() {
+        let imageSize = self.image!.imageSize(self, style().usedZoom())
+        if width().float() != imageSize.width || height().float() != imageSize.height
+          || self.image!.errorOccurred()
+        {
+          setNeedsLayoutAndPrefWidthsRecalc()
+        } else {
+          repaint()
+        }
+      }
+    }
+    super.imageChanged(o, rect)
+  }
+
   func updateMarginsAndContent() {
     // FIXME: It's messy to use the preferredLogicalWidths dirty bit for this optimization, also unclear if this is premature optimization.
     if preferredLogicalWidthsDirty() {

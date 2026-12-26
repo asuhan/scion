@@ -64,6 +64,8 @@ class StyleImage: Equatable {
     return wk_interop.StyleImage_hasClient(p, wkRenderObject(renderer)!)
   }
 
+  func data() -> UnsafeRawPointer? { return wk_interop.StyleImage_data(p) }
+
   // Size / scale.
   func imageSize(_ renderer: RenderElementWrapper?, _ multiplier: Float32) -> FloatSize {
     var width: Float32 = 0

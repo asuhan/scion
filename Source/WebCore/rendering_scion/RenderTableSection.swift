@@ -1258,6 +1258,15 @@ final class RenderTableSectionWrapper: RenderBoxWrapper {
     }
   }
 
+  override func imageChanged(_ image: UnsafeRawPointer?, _ rect: IntRect? = nil) {
+    assert(isNativeImpl())
+    // FIXME: Examine cells and repaint only the rect the image paints in.
+    if parent() == nil {
+      return
+    }
+    repaint()
+  }
+
   override func paintObject(paintInfo: inout PaintInfoWrapper, paintOffset: LayoutPointWrapper) {
     var localRepaintRect = paintInfo.rect
     localRepaintRect.moveBy(offset: -paintOffset)

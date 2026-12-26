@@ -5217,8 +5217,155 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   override func imageChanged(_ image: UnsafeRawPointer?, _ rect: IntRect? = nil) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    let borderImage = style().borderImage().image()
+    let maskBorderImage = style().maskBorder().image()
+    if (borderImage != nil && borderImage!.data() == image)
+      || (maskBorderImage != nil && maskBorderImage!.data() == image)
+    {
+      if parent() != nil {
+        repaint()
+      }
+      return
+    }
+
+    if !view().frameView().layoutContext().isInRenderTreeLayout() && isFloating(),
+      let shapeOutsideImage = style().shapeOutside()?.image(), shapeOutsideImage.data() == image
+    {
+      ensureShapeOutsideInfo().markShapeAsDirty()
+      markShapeOutsideDependentsForLayout()
+    }
+
+    var didFullRepaint = false
+
+    let repaintForBackgroundAndMask = { (style: RenderStyleWrapper) in
+      if self.parent() == nil {
+        return
+      }
+
+      if !didFullRepaint {
+        didFullRepaint = self.repaintLayerRectsForImage(image, style.backgroundLayers(), true)
+      }
+      if !didFullRepaint {
+        didFullRepaint = self.repaintLayerRectsForImage(image, style.maskLayers(), false)
+      }
+    }
+
+    repaintForBackgroundAndMask(style())
+
+    if let firstLineStyle = style().getCachedPseudoStyle(
+      pseudoElementIdentifier: Style.PseudoElementIdentifier(pseudoId: .FirstLine))
+    {
+      repaintForBackgroundAndMask(firstLineStyle)
+    }
+
+    if !isComposited() {
+      return
+    }
+
+    if layer()!.hasCompositedMask() && findLayerUsedImage(image, style().maskLayers()) != nil {
+      layer()!.contentChanged(.MaskImageChanged)
+    }
+
+    if let styleImage = findLayerUsedImage(image, style().backgroundLayers()) {
+      layer()!.contentChanged(.BackgroundImageChanged)
+      incrementVisuallyNonEmptyPixelCountIfNeeded(
+        flooredIntSize(styleImage.imageSize(self, style().usedZoom())))
+    }
+  }
+
+  private func repaintLayerRectsForImage(
+    _ image: UnsafeRawPointer?, _ layers: FillLayerWrapper, _ drawingBackground: Bool
+  ) -> Bool {
+    assert(isNativeImpl())
+    var rendererRect = LayoutRectWrapper()
+    var layerRenderer: RenderBoxWrapper? = nil
+
+    var nextLayer: FillLayerWrapper? = layers
+    while let layer = nextLayer {
+      nextLayer = layer.next()
+      guard let layerImage = layer.image(), image == layerImage.data(),
+        layerImage.isLoaded(renderer: self)
+          || layerImage.canRender(renderer: self, multiplier: style().usedZoom())
+      else { continue }
+
+      // Now that we know this image is being used, compute the renderer and the rect if we haven't already.
+      let drawingRootBackground =
+        drawingBackground
+        && (isDocumentElementRenderer()
+          || (isBody()
+            && !(document().documentElement()!.renderer()! as! RenderElementWrapper)
+              .hasBackground()))
+      if layerRenderer == nil {
+        if drawingRootBackground {
+          let renderView = view()
+          layerRenderer = renderView
+
+          let rw = LayoutUnit(value: renderView.frameView().contentsWidth())
+          let rh = LayoutUnit(value: renderView.frameView().contentsHeight())
+
+          rendererRect = LayoutRectWrapper(
+            x: -renderView.marginLeft(),
+            y: -renderView.marginTop(),
+            width: max(
+              renderView.width() + renderView.horizontalMarginExtent() + renderView.borderLeft()
+                + renderView.borderRight(), rw),
+            height: max(
+              renderView.height() + renderView.verticalMarginExtent() + renderView.borderTop()
+                + renderView.borderBottom(), rh))
+
+          // If we're drawing the root background, then we want to use the bounds of the view
+          // (since root backgrounds cover the canvas, not just the element). If the root element
+          // is composited though, we need to issue the repaint to that root element.
+          let documentElementRenderer =
+            document().documentElement()!.renderer()! as! RenderBoxWrapper
+          if let rendererLayer = documentElementRenderer.layer(), rendererLayer.isComposited() {
+            layerRenderer = documentElementRenderer
+          }
+        } else {
+          layerRenderer = self
+          rendererRect = borderBoxRect()
+        }
+      }
+      // FIXME: Figure out how to pass absolute position to calculateBackgroundImageGeometry (for pixel snapping)
+      let geometry = BackgroundPainter.calculateBackgroundImageGeometry(
+        renderer: layerRenderer!, paintContainer: nil, fillLayer: layer,
+        paintOffset: LayoutPointWrapper(), borderBoxRect: rendererRect)
+      if geometry.hasNonLocalGeometry {
+        // Rather than incur the costs of computing the paintContainer for renderers with fixed backgrounds
+        // in order to get the right destRect, just repaint the entire renderer.
+        layerRenderer!.repaint()
+        return true
+      }
+
+      var rectToRepaint = geometry.destinationRect
+      var shouldClipToLayer = true
+
+      // If this is the root background layer, we may need to extend the repaintRect if the FrameView has an
+      // extendedBackground. We should only extend the rect if it is already extending the full width or height
+      // of the rendererRect.
+      if drawingRootBackground && view().frameView().hasExtendedBackgroundRectForPainting() {
+        shouldClipToLayer = false
+        let extendedBackgroundRect = view().frameView().extendedBackgroundRectForPainting()
+        if rectToRepaint.width() == rendererRect.width() {
+          rectToRepaint.move(
+            dx: LayoutUnit(value: extendedBackgroundRect.x()), dy: LayoutUnit())
+          rectToRepaint.setWidth(width: LayoutUnit(value: extendedBackgroundRect.width()))
+        }
+        if rectToRepaint.height() == rendererRect.height() {
+          rectToRepaint.move(
+            dx: LayoutUnit(), dy: LayoutUnit(value: extendedBackgroundRect.y()))
+          rectToRepaint.setHeight(height: LayoutUnit(value: extendedBackgroundRect.height()))
+        }
+      }
+
+      layerRenderer!.repaintRectangle(
+        repaintRect: rectToRepaint, shouldClipToLayer: shouldClipToLayer)
+      if geometry.destinationRect == rendererRect {
+        return true
+      }
+    }
+    return false
   }
 
   func incrementVisuallyNonEmptyPixelCountIfNeeded(_ size: IntSize) {
@@ -8443,4 +8590,17 @@ private func baselineType(parentStyle: RenderStyleWrapper) -> FontBaseline {
   }
 
   fatalError("Not implemented yet")
+}
+
+private func findLayerUsedImage(_ image: UnsafeRawPointer?, _ layers: FillLayerWrapper)
+  -> StyleImage?
+{
+  var layer: FillLayerWrapper? = layers
+  while layer != nil {
+    if let layerImage = layer!.image(), image == layerImage.data() {
+      return layerImage
+    }
+    layer = layer!.next()
+  }
+  return nil
 }

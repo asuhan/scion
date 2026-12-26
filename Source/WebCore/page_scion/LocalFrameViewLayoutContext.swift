@@ -66,6 +66,10 @@ class LocalFrameViewLayoutContextWrapper {
 
   func isInLayout() -> Bool { return wk_interop.LocalFrameViewLayoutContext_isInLayout(p) }
 
+  func isInRenderTreeLayout() -> Bool {
+    return wk_interop.LocalFrameViewLayoutContext_isInRenderTreeLayout(p)
+  }
+
   func needsSkippedContentLayout() -> Bool {
     return wk_interop.LocalFrameViewLayoutContext_needsSkippedContentLayout(p)
   }

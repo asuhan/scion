@@ -42,6 +42,11 @@ extern "C" WEBCORE_EXPORT bool StyleImage_hasClient(const void* p, void* rendere
     return static_cast<const WebCore::StyleImage*>(p)->hasClient(*static_cast<WebCore::RenderElement*>(renderer_raw));
 }
 
+extern "C" WEBCORE_EXPORT const void* StyleImage_data(const void* p)
+{
+    return static_cast<const WebCore::StyleImage*>(p)->data();
+}
+
 extern "C" WEBCORE_EXPORT bool StyleImage_isLoaded(const void* p, const void* renderer_raw)
 {
     return static_cast<const WebCore::StyleImage*>(p)->isLoaded(static_cast<const WebCore::RenderElement*>(renderer_raw));

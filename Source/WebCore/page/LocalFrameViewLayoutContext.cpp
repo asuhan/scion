@@ -73,6 +73,11 @@ extern "C" WEBCORE_EXPORT bool LocalFrameViewLayoutContext_isInLayout(const void
     return static_cast<const WebCore::LocalFrameViewLayoutContext*>(p)->isInLayout();
 }
 
+extern "C" WEBCORE_EXPORT bool LocalFrameViewLayoutContext_isInRenderTreeLayout(const void* p)
+{
+    return static_cast<const WebCore::LocalFrameViewLayoutContext*>(p)->isInRenderTreeLayout();
+}
+
 extern "C" WEBCORE_EXPORT bool LocalFrameViewLayoutContext_needsSkippedContentLayout(const void* p)
 {
     return static_cast<const WebCore::LocalFrameViewLayoutContext*>(p)->needsSkippedContentLayout();

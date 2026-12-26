@@ -53,6 +53,15 @@ final class RenderTableRowWrapper: RenderBoxWrapper {
   // TODO(asuhan): remove
   func setWk(_ wk: UnsafeMutableRawPointer) { self.wk = wk }
 
+  override func imageChanged(_ image: UnsafeRawPointer?, _ rect: IntRect? = nil) {
+    assert(isNativeImpl())
+    // FIXME: Examine cells and repaint only the rect the image paints in.
+    if parent() == nil {
+      return
+    }
+    repaint()
+  }
+
   override func getWk() -> UnsafeMutableRawPointer { return wk! }
 
   private var wk: UnsafeMutableRawPointer? = nil

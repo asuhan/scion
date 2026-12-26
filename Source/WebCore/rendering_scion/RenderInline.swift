@@ -133,6 +133,15 @@ class RenderInlineWrapper: RenderBoxModelObjectWrapper {
     assert(isRenderInline())
   }
 
+  override func imageChanged(_ image: UnsafeRawPointer?, _ rect: IntRect? = nil) {
+    assert(isNativeImpl())
+    // FIXME: We can do better.
+    if parent() == nil {
+      return
+    }
+    repaint()
+  }
+
   override func marginLeft() -> LayoutUnit {
     return computeMargin(self, style().marginLeft())
   }

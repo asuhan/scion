@@ -3303,7 +3303,9 @@ class RenderLayerWrapper {
   }
 
   func hasCompositedMask() -> Bool {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      return wk_interop.RenderLayer_hasCompositedMask(layerId())
+    }
     return m_backing?.hasMaskLayer() ?? false
   }
 
