@@ -1632,7 +1632,10 @@ class RenderLayerWrapper {
   }
 
   func setHasVisibleContent() {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      wk_interop.RenderLayer_setHasVisibleContent(pInterop!)
+      return
+    }
     if hasVisibleContent && !visibleContentStatusDirty {
       assert(
         parent() == nil || parent()!.visibleDescendantStatusDirty

@@ -353,6 +353,11 @@ extern "C" WEBCORE_EXPORT void RenderLayer_updateTransform(void* p)
     static_cast<WebCore::RenderLayer*>(p)->updateTransform();
 }
 
+extern "C" WEBCORE_EXPORT void RenderLayer_setHasVisibleContent(void* p)
+{
+    static_cast<WebCore::RenderLayer*>(p)->setHasVisibleContent();
+}
+
 extern "C" WEBCORE_EXPORT void RenderLayer_dirtyVisibleContentStatus(void* p)
 {
     static_cast<WebCore::RenderLayer*>(p)->dirtyVisibleContentStatus();
