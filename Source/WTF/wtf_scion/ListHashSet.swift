@@ -34,11 +34,13 @@ final class ListHashSetIterator<T: Equatable & Hashable>: IteratorProtocol, Equa
     m_position = position
   }
 
+  // Like upstream's loops, advances after the body ran: it can add elements to the set.
   func next() -> T? {
-    let value = *self
-    assert(m_position != nil)
-    m_position = m_position!.m_next
-    return value
+    if m_isIterating {
+      m_position = m_position?.m_next
+    }
+    m_isIterating = true
+    return m_position?.m_value
   }
 
   static prefix func * (it: ListHashSetIterator<T>) -> T { return it.m_position!.m_value }
@@ -74,6 +76,7 @@ final class ListHashSetIterator<T: Equatable & Hashable>: IteratorProtocol, Equa
 
   private let m_set: ListHashSetType
   private var m_position: Node?
+  private var m_isIterating = false
 }
 
 final class ListHashSet<T: Equatable & Hashable>: Sequence {

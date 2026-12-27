@@ -37,15 +37,13 @@ final class WeakListHashSet<T: AnyObject>: Sequence {
       skipEmptyBuckets()
     }
 
+    // Like upstream's loops, advances after the body ran: it can add elements to the set.
     func next() -> T? {
-      if m_position == m_endPosition {
-        return nil
+      if m_isIterating && m_position != m_endPosition {
+        ++self
       }
-      let value = *self
-      ++m_position
-      skipEmptyBuckets()
-      m_set.increaseOperationCountSinceLastCleanup()
-      return value
+      m_isIterating = true
+      return m_position != m_endPosition ? *self : nil
     }
 
     static prefix func * (it: WeakListHashSetIterator) -> T { return *(*it.m_position) }
@@ -84,6 +82,7 @@ final class WeakListHashSet<T: AnyObject>: Sequence {
     let m_position: WeakPtrImplSet.iterator
     private let m_beginPosition: WeakPtrImplSet.iterator
     private let m_endPosition: WeakPtrImplSet.iterator
+    private var m_isIterating = false
   }
 
   func makeIterator() -> WeakListHashSetIterator {
