@@ -162,16 +162,15 @@ private func positionForRun(
       flow.nonPseudoElement(), UInt32(start ? flow.caretMinOffset() : flow.caretMaxOffset()))
   }
 
-  let textBox = box as? InlineIterator.TextBoxIterator
-  if textBox == nil {
+  if !box.get().isText() {
     return makeDeprecatedLegacyPosition(
       box.get().renderer().nonPseudoNode(),
       UInt32(start ? box.get().renderer().caretMinOffset() : box.get().renderer().caretMaxOffset()))
   }
 
+  let textBox = InlineIterator.TextBoxIterator(textBox: box.get())
   return makeDeprecatedLegacyPosition(
-    textBox!.get().renderer().nonPseudoNode(), start ? textBox!.get().start() : textBox!.get().end()
-  )
+    textBox.get().renderer().nonPseudoNode(), start ? textBox.get().start() : textBox.get().end())
 }
 
 private func hasSimpleStaticPositionForInlineLevelOutOfFlowChildrenByStyle(

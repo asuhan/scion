@@ -126,6 +126,17 @@ extension InlineIterator {
 
     override init(_ box: Box) { super.init(box) }
 
+    // Upstream downcasts leaf iterators to text ones, here only the box knows that it is text.
+    convenience init(textBox: Box) {
+      assert(textBox.isText())
+      switch textBox.m_pathVariant {
+      case .modern(let path):
+        self.init(pathVariant: path.deepCopy())
+      case .legacy(let path):
+        self.init(pathVariant: path.deepCopy())
+      }
+    }
+
     init(pathVariant: BoxPath) {
       if let modernPath = pathVariant as? BoxModernPath {
         super.init(.modern(modernPath), kind: .Text)
