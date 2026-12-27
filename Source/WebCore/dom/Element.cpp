@@ -189,6 +189,16 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/text/TextStream.h>
 
+extern "C" WEBCORE_EXPORT void Element_setScrollLeft(void* p, int32_t newLeft)
+{
+    static_cast<WebCore::Element*>(p)->setScrollLeft(newLeft);
+}
+
+extern "C" WEBCORE_EXPORT void Element_setScrollTop(void* p, int32_t newTop)
+{
+    static_cast<WebCore::Element*>(p)->setScrollTop(newTop);
+}
+
 extern "C" WEBCORE_EXPORT bool Element_hasNowrapAttr(const void* p)
 {
     return static_cast<const WebCore::Element*>(p)->hasAttributeWithoutSynchronization(WebCore::HTMLNames::nowrapAttr);

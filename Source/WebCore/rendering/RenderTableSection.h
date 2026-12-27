@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "RenderObjectsScion.h"
 #include "RenderTable.h"
 #include <wtf/Vector.h>
 
@@ -340,7 +341,7 @@ inline CellSpan RenderTableSection::fullTableRowSpan() const
 
 inline RenderPtr<RenderBox> RenderTableSection::createAnonymousBoxWithSameTypeAs(const RenderBox& renderer) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->createAnonymousBoxWithSameTypeAs(renderer); }
     return RenderTableSection::createTableSectionWithStyle(renderer.document(), renderer.style());
 }
 

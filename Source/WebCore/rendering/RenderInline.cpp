@@ -862,7 +862,10 @@ const RenderObject* RenderInline::pushMappingToContainer(const RenderLayerModelO
 
 void RenderInline::updateHitTestResult(HitTestResult& result, const LayoutPoint& point)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->updateHitTestResult(result, point);
+        return;
+    }
     if (result.innerNode())
         return;
 

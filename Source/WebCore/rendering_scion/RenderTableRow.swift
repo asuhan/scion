@@ -24,6 +24,7 @@
  */
 
 import Foundation
+import wk_interop
 
 private let unsetRowIndex: UInt32 = 0x7FFF_FFFF
 private let maxRowIndex: UInt32 = 0x7FFF_FFFE
@@ -107,13 +108,16 @@ final class RenderTableRowWrapper: RenderBoxWrapper {
   static func createAnonymousWithParentRenderer(parent: RenderTableSectionWrapper)
     -> RenderTableRowWrapper
   {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return createRenderObjectWrapperOrNative(
+      wk_interop.RenderTableRow_createAnonymousWithParentRenderer(wkRenderObject(parent))!)
+      as! RenderTableRowWrapper
   }
 
   override func createAnonymousBoxWithSameTypeAs(renderer: RenderBoxWrapper) -> RenderBoxWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    // Split table parts always get their parent here.
+    return RenderTableRowWrapper.createAnonymousWithParentRenderer(
+      parent: renderer as! RenderTableSectionWrapper)
   }
 
   func setRowIndex(rowIndex: UInt32) {

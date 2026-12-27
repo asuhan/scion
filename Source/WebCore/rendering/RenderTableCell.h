@@ -353,7 +353,7 @@ inline void RenderTableCell::invalidateHasEmptyCollapsedBorders()
 
 inline RenderPtr<RenderBox> RenderTableCell::createAnonymousBoxWithSameTypeAs(const RenderBox& renderer) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->createAnonymousBoxWithSameTypeAs(renderer); }
     return RenderTableCell::createTableCellWithStyle(renderer.document(), renderer.style());
 }
 

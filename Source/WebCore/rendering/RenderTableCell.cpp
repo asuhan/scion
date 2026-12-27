@@ -1663,6 +1663,12 @@ RenderPtr<RenderTableCell> RenderTableCell::createAnonymousWithParentRenderer(co
     return RenderTableCell::createTableCellWithStyle(parent.document(), parent.style());
 }
 
+// The caller owns the renderer.
+extern "C" WEBCORE_EXPORT void* RenderTableCell_createAnonymousWithParentRenderer(const void* parent)
+{
+    return RenderTableCell::createAnonymousWithParentRenderer(*static_cast<const RenderTableRow*>(parent)).release();
+}
+
 bool RenderTableCell::hasLineIfEmpty() const
 {
     if (m_scion) { ASSERT_NOT_REACHED(); }

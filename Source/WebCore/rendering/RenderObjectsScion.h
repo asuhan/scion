@@ -1368,6 +1368,8 @@ public:
 
     void setWk(void*);
 
+    void updateHitTestResult(HitTestResult&, const LayoutPoint&);
+
 private:
     void* m_handle;
 };
@@ -1758,6 +1760,8 @@ public:
 
     void paint(PaintInfo&, const LayoutPoint&);
 
+    RenderPtr<RenderBox> createAnonymousBoxWithSameTypeAs(const RenderBox&) const;
+
 private:
     void* m_handle;
 };
@@ -1778,6 +1782,8 @@ public:
     RenderTableRow* firstRow() const;
 
     RenderTableRow* lastRow() const;
+
+    RenderPtr<RenderBox> createAnonymousBoxWithSameTypeAs(const RenderBox&) const;
 
 private:
     void* m_handle;
@@ -1805,6 +1811,8 @@ public:
     RenderTableRow* previousRow() const;
 
     RenderTableSection* section() const;
+
+    RenderPtr<RenderBox> createAnonymousBoxWithSameTypeAs(const RenderBox&) const;
 
 private:
     void* m_handle;
@@ -1893,6 +1901,8 @@ public:
     RenderTableCell* previousCell() const;
 
     void paint(PaintInfo&, const LayoutPoint&);
+
+    RenderPtr<RenderBox> createAnonymousBoxWithSameTypeAs(const RenderBox&) const;
 
 private:
     void* m_handle;
@@ -2055,6 +2065,8 @@ public:
 
     RenderMultiColumnSet* nextSiblingMultiColumnSet() const;
 
+    void updateHitTestResult(HitTestResult&, const LayoutPoint&);
+
 private:
     void* m_handle;
 };
@@ -2091,6 +2103,13 @@ public:
         : m_handle(handle)
     {
     }
+
+    int scrollWidth() const;
+    int scrollHeight() const;
+    int scrollLeft() const;
+    int scrollTop() const;
+    void setScrollLeft(int, const void* options);
+    void setScrollTop(int, const void* options);
 
 private:
     void* m_handle;

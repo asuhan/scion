@@ -6360,4 +6360,81 @@ bool RenderElementScion::hasPausedImageAnimations() const
     return RenderElementScion_hasPausedImageAnimations(m_handle);
 }
 
+extern "C" void* RenderBoxScion_createAnonymousBoxWithSameTypeAs(const void*, const void*);
+extern "C" void RenderObjectScion_updateHitTestResult(void*, HitTestResultRaw*, LayoutPointRaw);
+
+static RenderPtr<RenderBox> createAnonymousBoxWithSameTypeAsScion(const void* handle, const RenderBox& renderer)
+{
+    return RenderPtr<RenderBox>(static_cast<RenderBox*>(RenderBoxScion_createAnonymousBoxWithSameTypeAs(handle, &renderer)));
+}
+
+static void updateHitTestResultScion(void* handle, HitTestResult& result, const LayoutPoint& point)
+{
+    HitTestResultRaw resultRaw { convertHitTestLocation(result.hitTestLocation()), result.innerNode(), result.innerNonSharedNode(), convertLayoutPoint(result.localPoint()) };
+    RenderObjectScion_updateHitTestResult(handle, &resultRaw, convertLayoutPoint(point));
+    result.setInnerNode(static_cast<Node*>(resultRaw.innerNode));
+    result.setInnerNonSharedNode(static_cast<Node*>(resultRaw.innerNonSharedNode));
+    result.setLocalPoint(convertLayoutPoint(resultRaw.localPoint));
+}
+
+RenderPtr<RenderBox> RenderTableScion::createAnonymousBoxWithSameTypeAs(const RenderBox& renderer) const
+{
+    return createAnonymousBoxWithSameTypeAsScion(m_handle, renderer);
+}
+
+RenderPtr<RenderBox> RenderTableSectionScion::createAnonymousBoxWithSameTypeAs(const RenderBox& renderer) const
+{
+    return createAnonymousBoxWithSameTypeAsScion(m_handle, renderer);
+}
+
+RenderPtr<RenderBox> RenderTableRowScion::createAnonymousBoxWithSameTypeAs(const RenderBox& renderer) const
+{
+    return createAnonymousBoxWithSameTypeAsScion(m_handle, renderer);
+}
+
+RenderPtr<RenderBox> RenderTableCellScion::createAnonymousBoxWithSameTypeAs(const RenderBox& renderer) const
+{
+    return createAnonymousBoxWithSameTypeAsScion(m_handle, renderer);
+}
+
+void RenderInlineScion::updateHitTestResult(HitTestResult& result, const LayoutPoint& point)
+{
+    updateHitTestResultScion(m_handle, result, point);
+}
+
+void RenderMultiColumnSetScion::updateHitTestResult(HitTestResult& result, const LayoutPoint& point)
+{
+    updateHitTestResultScion(m_handle, result, point);
+}
+
+int RenderTextControlSingleLineScion::scrollWidth() const
+{
+    return RenderBoxScion_scrollWidth(m_handle);
+}
+
+int RenderTextControlSingleLineScion::scrollHeight() const
+{
+    return RenderBoxScion_scrollHeight(m_handle);
+}
+
+int RenderTextControlSingleLineScion::scrollLeft() const
+{
+    return RenderBoxScion_scrollLeft(m_handle);
+}
+
+int RenderTextControlSingleLineScion::scrollTop() const
+{
+    return RenderBoxScion_scrollTop(m_handle);
+}
+
+void RenderTextControlSingleLineScion::setScrollLeft(int position, const void* options)
+{
+    RenderBoxScion_setScrollLeft(m_handle, position, options);
+}
+
+void RenderTextControlSingleLineScion::setScrollTop(int position, const void* options)
+{
+    RenderBoxScion_setScrollTop(m_handle, position, options);
+}
+
 }

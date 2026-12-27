@@ -27,6 +27,7 @@
 #include "CSSPropertyNames.h"
 #include "CollapsedBorderValue.h"
 #include "RenderBlock.h"
+#include "RenderObjectsScion.h"
 #include <memory>
 #include <wtf/HashMap.h>
 #include <wtf/Vector.h>
@@ -405,7 +406,7 @@ private:
 
 inline RenderPtr<RenderBox> RenderTable::createAnonymousBoxWithSameTypeAs(const RenderBox& renderer) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->createAnonymousBoxWithSameTypeAs(renderer); }
     return RenderTable::createTableWithStyle(renderer.document(), renderer.style());
 }
 

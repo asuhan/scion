@@ -23,6 +23,8 @@
  * Boston, MA 02110-1301, USA.
  */
 
+import wk_interop
+
 // Helper class for paintObject.
 private struct CellSpan {
   var start: UInt32
@@ -1069,13 +1071,16 @@ final class RenderTableSectionWrapper: RenderBoxWrapper {
   static func createAnonymousWithParentRenderer(parent: RenderTableWrapper)
     -> RenderTableSectionWrapper
   {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return createRenderObjectWrapperOrNative(
+      wk_interop.RenderTableSection_createAnonymousWithParentRenderer(wkRenderObject(parent))!)
+      as! RenderTableSectionWrapper
   }
 
   override func createAnonymousBoxWithSameTypeAs(renderer: RenderBoxWrapper) -> RenderBoxWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    // Split table parts always get their parent here.
+    return RenderTableSectionWrapper.createAnonymousWithParentRenderer(
+      parent: renderer as! RenderTableWrapper)
   }
 
   override func paint(paintInfo: inout PaintInfoWrapper, paintOffset: LayoutPointWrapper) {

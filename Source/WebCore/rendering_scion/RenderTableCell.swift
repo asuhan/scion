@@ -22,6 +22,8 @@
  * Boston, MA 02110-1301, USA.
  */
 
+import wk_interop
+
 // TODO(asuhan): does this make sense, since we're not packing the fields yet?
 private let unsetColumnIndex: UInt32 = 0x1FFFFFF
 // 33554430
@@ -894,13 +896,16 @@ final class RenderTableCellWrapper: RenderBlockFlowWrapper {
   static func createAnonymousWithParentRenderer(parent: RenderTableRowWrapper)
     -> RenderTableCellWrapper
   {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return createRenderObjectWrapperOrNative(
+      wk_interop.RenderTableCell_createAnonymousWithParentRenderer(wkRenderObject(parent))!)
+      as! RenderTableCellWrapper
   }
 
   override func createAnonymousBoxWithSameTypeAs(renderer: RenderBoxWrapper) -> RenderBoxWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    // Split table parts always get their parent here.
+    return RenderTableCellWrapper.createAnonymousWithParentRenderer(
+      parent: renderer as! RenderTableRowWrapper)
   }
 
   // This function is used to unify which table part's style we use for computing direction and

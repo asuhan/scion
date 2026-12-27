@@ -8673,3 +8673,25 @@ func RenderElementScion_hasPausedImageAnimations(
   let renderer = Unmanaged<RenderElementWrapper>.fromOpaque(raw).takeUnretainedValue()
   return renderer.hasPausedImageAnimations()
 }
+
+@_cdecl("RenderObjectScion_updateHitTestResult")
+func RenderObjectScion_updateHitTestResult(
+  _ viewRaw: UnsafeMutableRawPointer, _ resultRaw: UnsafeMutablePointer<HitTestResultRaw>,
+  _ pointRaw: LayoutPointRaw
+) {
+  let view = Unmanaged<RenderObjectWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
+  var result = convertHitTestResult(resultRaw.pointee)
+  view.updateHitTestResult(result: &result, point: convertLayoutPointRaw(pointRaw))
+  resultRaw.pointee.innerNode = result.innerNode()?.p
+  resultRaw.pointee.innerNonSharedNode = result.innerNonSharedNode()?.p
+  resultRaw.pointee.localPoint = convertLayoutPoint(result.localPoint)
+}
+
+@_cdecl("RenderBoxScion_createAnonymousBoxWithSameTypeAs")
+func RenderBoxScion_createAnonymousBoxWithSameTypeAs(
+  _ boxRaw: UnsafeRawPointer, _ rendererRaw: UnsafeMutableRawPointer
+) -> UnsafeMutableRawPointer? {
+  let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  let renderer = createRenderObjectWrapperOrNative(rendererRaw) as! RenderBoxWrapper
+  return wkRenderObject(box.createAnonymousBoxWithSameTypeAs(renderer: renderer))
+}

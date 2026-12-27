@@ -129,6 +129,16 @@ class RenderLineBreakWrapper: RenderBoxModelObjectWrapper {
         id(), baselineType.rawValue, firstLine, direction.rawValue, linePositionMode.rawValue))
   }
 
+  override func marginTop() -> LayoutUnit {
+    assert(isNativeImpl())
+    return LayoutUnit(value: 0)
+  }
+
+  override func marginRight() -> LayoutUnit {
+    assert(isNativeImpl())
+    return LayoutUnit(value: 0)
+  }
+
   override func marginBottom() -> LayoutUnit {
     assert(isNativeImpl())
     return LayoutUnit(value: 0)

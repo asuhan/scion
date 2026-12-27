@@ -1654,6 +1654,12 @@ RenderPtr<RenderTableSection> RenderTableSection::createAnonymousWithParentRende
     return RenderTableSection::createTableSectionWithStyle(parent.document(), parent.style());
 }
 
+// The caller owns the renderer.
+extern "C" WEBCORE_EXPORT void* RenderTableSection_createAnonymousWithParentRenderer(const void* parent)
+{
+    return RenderTableSection::createAnonymousWithParentRenderer(*static_cast<const RenderTable*>(parent)).release();
+}
+
 void RenderTableSection::setLogicalPositionForCell(RenderTableCell* cell, unsigned effectiveColumn) const
 {
     if (m_scion) { ASSERT_NOT_REACHED(); }

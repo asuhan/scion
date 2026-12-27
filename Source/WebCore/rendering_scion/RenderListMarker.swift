@@ -337,6 +337,12 @@ final class RenderListMarkerWrapper: RenderBoxWrapper {
     )
   }
 
+  override func willBeDestroyed() {
+    assert(isNativeImpl())
+    image?.removeClient(self)
+    super.willBeDestroyed()
+  }
+
   override func styleDidChange(diff: StyleDifference, oldStyle: RenderStyleWrapper?) {
     var diff = diff
     if oldStyle != nil {

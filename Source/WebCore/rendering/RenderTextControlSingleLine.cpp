@@ -436,7 +436,7 @@ void RenderTextControlSingleLine::autoscroll(const IntPoint& position)
 
 int RenderTextControlSingleLine::scrollWidth() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->scrollWidth(); }
     if (auto* innerTextRenderer = innerTextElement() ? innerTextElement()->renderer() : nullptr) {
         // Adjust scrollWidth to inculde input element horizontal paddings and decoration width.
         auto adjustment = clientWidth() - innerTextRenderer->clientWidth();
@@ -447,7 +447,7 @@ int RenderTextControlSingleLine::scrollWidth() const
 
 int RenderTextControlSingleLine::scrollHeight() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->scrollHeight(); }
     if (auto* innerTextRenderer = innerTextElement() ? innerTextElement()->renderer() : nullptr) {
         // Adjust scrollHeight to inculde input element vertical paddings and decoration height.
         auto adjustment = clientHeight() - innerTextRenderer->clientHeight();
@@ -458,7 +458,7 @@ int RenderTextControlSingleLine::scrollHeight() const
 
 int RenderTextControlSingleLine::scrollLeft() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->scrollLeft(); }
     if (auto innerTextElement = this->innerTextElement(); innerTextElement && innerTextElement->renderer())
         return innerTextElement->renderer()->scrollLeft();
     return RenderBlockFlow::scrollLeft();
@@ -466,22 +466,28 @@ int RenderTextControlSingleLine::scrollLeft() const
 
 int RenderTextControlSingleLine::scrollTop() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->scrollTop(); }
     if (auto innerTextElement = this->innerTextElement(); innerTextElement && innerTextElement->renderer())
         return innerTextElement->renderer()->scrollTop();
     return RenderBlockFlow::scrollTop();
 }
 
-void RenderTextControlSingleLine::setScrollLeft(int newLeft, const ScrollPositionChangeOptions&)
+void RenderTextControlSingleLine::setScrollLeft(int newLeft, const ScrollPositionChangeOptions& options)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->setScrollLeft(newLeft, &options);
+        return;
+    }
     if (innerTextElement())
         innerTextElement()->setScrollLeft(newLeft);
 }
 
-void RenderTextControlSingleLine::setScrollTop(int newTop, const ScrollPositionChangeOptions&)
+void RenderTextControlSingleLine::setScrollTop(int newTop, const ScrollPositionChangeOptions& options)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->setScrollTop(newTop, &options);
+        return;
+    }
     if (innerTextElement())
         innerTextElement()->setScrollTop(newTop);
 }

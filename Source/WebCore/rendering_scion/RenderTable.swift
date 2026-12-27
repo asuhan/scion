@@ -925,13 +925,15 @@ class RenderTableWrapper: RenderBlockWrapper {
 
   static func createAnonymousWithParentRenderer(parent: RenderElementWrapper) -> RenderTableWrapper
   {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return createRenderObjectWrapperOrNative(
+      wk_interop.RenderTable_createAnonymousWithParentRenderer(wkRenderObject(parent))!)
+      as! RenderTableWrapper
   }
 
   override func createAnonymousBoxWithSameTypeAs(renderer: RenderBoxWrapper) -> RenderBoxWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return RenderTableWrapper.createAnonymousWithParentRenderer(
+      parent: renderer)
   }
 
   func addCaption(_ caption: RenderTableCaptionWrapper) {

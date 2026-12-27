@@ -1140,6 +1140,12 @@ struct LayoutRectRaw RenderObject_absoluteClippedOverflowRectForRepaint(const vo
 struct LayoutRectRaw RenderObject_clippedOverflowRect(const void*, const void* repaintContainer, struct VisibleRectContextRaw);
 void GlyphDisplayListCacheInlineDisplay_remove(const void*);
 void RenderBox_scrollLayerToYPosition(void*, int32_t, const void*);
+void Element_setScrollLeft(void*, int32_t);
+void Element_setScrollTop(void*, int32_t);
+void* RenderTable_createAnonymousWithParentRenderer(const void* parent);
+void* RenderTableSection_createAnonymousWithParentRenderer(const void* parent);
+void* RenderTableRow_createAnonymousWithParentRenderer(const void* parent);
+void* RenderTableCell_createAnonymousWithParentRenderer(const void* parent);
 void RenderBox_scrollLayerToXPosition(void*, int32_t, const void*);
 void RenderBox_setLayerScrollPosition(void*, int32_t x, int32_t y, const void*);
 bool RenderBox_hasRelativeLogicalWidth(const void*);

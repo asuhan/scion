@@ -146,6 +146,14 @@ class RenderInlineWrapper: RenderBoxModelObjectWrapper {
     return computeMargin(self, style().marginLeft())
   }
 
+  override func marginRight() -> LayoutUnit {
+    return computeMargin(self, style().marginRight())
+  }
+
+  override func marginTop() -> LayoutUnit {
+    return computeMargin(self, style().marginTop())
+  }
+
   override func marginBottom() -> LayoutUnit {
     return computeMargin(self, style().marginBottom())
   }
@@ -935,6 +943,31 @@ class RenderInlineWrapper: RenderBoxModelObjectWrapper {
   override func frameRectForStickyPositioning() -> LayoutRectWrapper {
     assert(isNativeImpl())
     return LayoutRectWrapper(rect: linesBoundingBox())
+  }
+
+  override final func updateHitTestResult(
+    result: inout HitTestResultWrapper, point: LayoutPointWrapper
+  ) {
+    assert(isNativeImpl())
+    if result.innerNode() != nil {
+      return
+    }
+
+    var localPoint = point
+    if let node = nodeForHitTest() {
+      if isContinuation() {
+        // We're in the continuation of a split inline. Adjust our local point to be in the coordinate space
+        // of the principal renderer's containing block. This will end up being the innerNonSharedNode.
+        let firstBlock = node.renderer()!.containingBlock()!
+        localPoint.moveBy(offset: containingBlock()!.location() - firstBlock.locationOffset())
+      }
+
+      result.setInnerNode(node)
+      if result.innerNonSharedNode() == nil {
+        result.setInnerNonSharedNode(node)
+      }
+      result.setLocalPoint(localPoint)
+    }
   }
 
   override final func dirtyLineFromChangedChild() {

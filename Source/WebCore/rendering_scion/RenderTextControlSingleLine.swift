@@ -21,6 +21,8 @@
  *
  */
 
+import wk_interop
+
 private func resetOverriddenHeight(_ box: RenderBoxWrapper?, _ ancestor: RenderObjectWrapper?) {
   assert(CPtrToInt(box?.id()) != CPtrToInt(ancestor?.id()))
   if box == nil || box!.style().logicalHeight().isAuto() {
@@ -353,6 +355,20 @@ class RenderTextControlSingleLineWrapper: RenderTextControlWrapper {
       return (innerTextRenderer.scrollHeight() + adjustment).int()
     }
     return super.scrollHeight()
+  }
+
+  override final func setScrollLeft(_ newLeft: Int32, _ options: UnsafeRawPointer) {
+    assert(isNativeImpl())
+    if let innerTextElement = innerTextElement() {
+      wk_interop.Element_setScrollLeft(innerTextElement.p, newLeft)
+    }
+  }
+
+  override final func setScrollTop(_ newTop: Int32, _ options: UnsafeRawPointer) {
+    assert(isNativeImpl())
+    if let innerTextElement = innerTextElement() {
+      wk_interop.Element_setScrollTop(innerTextElement.p, newTop)
+    }
   }
 
   override final func scrollLeft() -> Int32 {

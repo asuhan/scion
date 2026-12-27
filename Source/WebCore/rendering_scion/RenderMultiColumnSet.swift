@@ -699,6 +699,27 @@ final class RenderMultiColumnSetWrapper: RenderFragmentContainerSetWrapper {
     }
   }
 
+  override final func updateHitTestResult(
+    result: inout HitTestResultWrapper, point: LayoutPointWrapper
+  ) {
+    assert(isNativeImpl())
+    if result.innerNode() != nil || !parent()!.isRenderView() {
+      return
+    }
+
+    // Note this does not work with column spans, but once we implement RenderPageSet, we can move this code
+    // over there instead (and spans of course won't be allowed on pages).
+    if let node = nodeForHitTest() {
+      result.setInnerNode(node)
+      if result.innerNonSharedNode() == nil {
+        result.setInnerNonSharedNode(node)
+      }
+      var adjustedPoint = translateFragmentPointToFragmentedFlow(point)
+      view().offsetForContents(&adjustedPoint)
+      result.setLocalPoint(adjustedPoint)
+    }
+  }
+
   override final func nodeForHitTest() -> NodeWrapper? {
     assert(isNativeImpl())
     return document().documentElement()

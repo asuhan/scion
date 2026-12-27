@@ -1808,6 +1808,12 @@ RenderPtr<RenderTable> RenderTable::createAnonymousWithParentRenderer(const Rend
     return RenderTable::createTableWithStyle(parent.document(), parent.style());
 }
 
+// The caller owns the renderer.
+extern "C" WEBCORE_EXPORT void* RenderTable_createAnonymousWithParentRenderer(const void* parent)
+{
+    return RenderTable::createAnonymousWithParentRenderer(*static_cast<const RenderElement*>(parent)).release();
+}
+
 void RenderTable::markForPaginationRelayoutIfNeeded()
 {
     if (m_scion) { ASSERT_NOT_REACHED(); }

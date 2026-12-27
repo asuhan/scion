@@ -303,6 +303,12 @@ RenderPtr<RenderTableRow> RenderTableRow::createAnonymousWithParentRenderer(cons
     return RenderTableRow::createTableRowWithStyle(parent.document(), parent.style());
 }
 
+// The caller owns the renderer.
+extern "C" WEBCORE_EXPORT void* RenderTableRow_createAnonymousWithParentRenderer(const void* parent)
+{
+    return RenderTableRow::createAnonymousWithParentRenderer(*static_cast<const RenderTableSection*>(parent)).release();
+}
+
 bool RenderTableRow::requiresLayer() const
 {
     if (m_scion) { ASSERT_NOT_REACHED(); }
@@ -311,7 +317,7 @@ bool RenderTableRow::requiresLayer() const
 
 RenderPtr<RenderBox> RenderTableRow::createAnonymousBoxWithSameTypeAs(const RenderBox& renderer) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->createAnonymousBoxWithSameTypeAs(renderer); }
     return RenderTableRow::createTableRowWithStyle(renderer.document(), renderer.style());
 }
 
