@@ -443,6 +443,7 @@ struct HitTestResultRaw {
     void* innerNode;
     void* innerNonSharedNode;
     LayoutPointRaw localPoint;
+    void* scrollbar { nullptr };
 };
 
 extern "C" bool RenderObjectScion_hitTest(void*, HitTestRequestRaw, HitTestResultRaw*, HitTestLocationRaw, LayoutPointRaw, uint8_t);
@@ -2223,6 +2224,8 @@ bool RenderObjectScion::hitTest(const HitTestRequest& request, HitTestResult& re
     result.setInnerNode(static_cast<Node*>(resultRaw.innerNode));
     result.setInnerNonSharedNode(static_cast<Node*>(resultRaw.innerNonSharedNode));
     result.setLocalPoint(convertLayoutPoint(resultRaw.localPoint));
+    if (resultRaw.scrollbar)
+        result.setScrollbar(static_cast<Scrollbar*>(resultRaw.scrollbar));
     return testResult;
 }
 

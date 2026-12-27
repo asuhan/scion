@@ -483,6 +483,7 @@ struct HitTestResultRaw {
     void* innerNode;
     void* innerNonSharedNode;
     struct LayoutPointRaw localPoint;
+    void* scrollbar;
 };
 
 struct LayoutBoxExtentRaw {
@@ -1864,6 +1865,7 @@ bool RenderBlock_isSelfCollapsingBlock(const void*);
 void RenderBlock_paint(void*, void*, struct LayoutPointRaw);
 bool RenderBlock_shouldPaintSelectionGaps(const void*);
 void RenderBlock_insertPositionedObject(void*, void*);
+bool RenderLayerScrollableArea_hitTestOverflowControls(void*, int32_t x, int32_t y, void** scrollbar);
 void* RenderLayerScrollableArea_scrollAnchoringController(void*);
 void* LocalFrameView_scrollAnchoringController(void*);
 bool ScrollAnchoringController_hasAnchorElement(const void*);

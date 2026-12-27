@@ -81,10 +81,9 @@ struct HitTestResultWrapper {
     return StringWrapper()
   }
 
-  func setScrollbar(_ scrollbar: Scrollbar) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func scrollbar() -> Scrollbar? { return m_scrollbar }
+
+  mutating func setScrollbar(_ scrollbar: Scrollbar) { m_scrollbar = scrollbar }
 
   func setIsOverWidget(_ isOverWidget: Bool) {
     // TODO(asuhan): implement this
@@ -144,6 +143,7 @@ struct HitTestResultWrapper {
 
   private var m_innerNode: NodeWrapper?
   private var m_innerNonSharedNode: NodeWrapper?
+  private var m_scrollbar: Scrollbar? = nil
   // A point in the local coordinate space of m_innerNonSharedNode's renderer. Allows us to efficiently
   // determine where inside the renderer we hit on subsequent operations.
   var localPoint: LayoutPointWrapper

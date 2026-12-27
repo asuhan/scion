@@ -81,6 +81,14 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 
+extern "C" WEBCORE_EXPORT bool RenderLayerScrollableArea_hitTestOverflowControls(void* p, int32_t x, int32_t y, void** scrollbar)
+{
+    WebCore::HitTestResult result;
+    bool hit = static_cast<WebCore::RenderLayerScrollableArea*>(p)->hitTestOverflowControls(result, { x, y });
+    *scrollbar = result.scrollbar();
+    return hit;
+}
+
 extern "C" WEBCORE_EXPORT void* RenderLayerScrollableArea_scrollAnchoringController(void* p)
 {
     return static_cast<WebCore::RenderLayerScrollableArea*>(p)->scrollAnchoringController();

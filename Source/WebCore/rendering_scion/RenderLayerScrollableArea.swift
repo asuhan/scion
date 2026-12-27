@@ -84,6 +84,17 @@ final class RenderLayerScrollableArea: ScrollableAreaWrapper {
     super.init(p)
   }
 
+  func hitTestOverflowControls(_ result: inout HitTestResultWrapper, localPoint: IntPoint) -> Bool {
+    assert(pInterop != nil)
+    var scrollbar: UnsafeMutableRawPointer? = nil
+    let hit = wk_interop.RenderLayerScrollableArea_hitTestOverflowControls(
+      pInterop!, localPoint.x, localPoint.y, &scrollbar)
+    if scrollbar != nil {
+      result.setScrollbar(Scrollbar(p: scrollbar!))
+    }
+    return hit
+  }
+
   func clear() {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

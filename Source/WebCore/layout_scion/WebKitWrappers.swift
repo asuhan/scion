@@ -2469,6 +2469,7 @@ func RenderObjectScion_hitTest(
   resultRaw.pointee.hitTestLocation = convertHitTestLocation(result.hitTestLocation)
   resultRaw.pointee.innerNode = result.innerNode()?.p
   resultRaw.pointee.innerNonSharedNode = result.innerNonSharedNode()?.p
+  resultRaw.pointee.scrollbar = result.scrollbar()?.p
   resultRaw.pointee.localPoint = convertLayoutPoint(result.localPoint)
   return testResult
 }

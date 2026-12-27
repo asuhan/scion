@@ -3039,9 +3039,11 @@ class RenderBlockWrapper: RenderBoxWrapper {
     if !scrollsOverflow() {
       return false
     }
-    if layer()?.scrollableArea() != nil {
-      // TODO(asuhan): implement this
-      fatalError("Not implemented")
+    if let scrollableArea = layer()?.scrollableArea() {
+      return scrollableArea.hitTestOverflowControls(
+        &result,
+        localPoint: roundedIntPoint(
+          point: locationInContainer - toLayoutSize(point: accumulatedOffset)))
     }
     return false
   }
