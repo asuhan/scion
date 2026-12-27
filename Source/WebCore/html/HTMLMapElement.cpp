@@ -34,6 +34,16 @@
 #include "TypedElementDescendantIteratorInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
+extern "C" WEBCORE_EXPORT bool HTMLMapElement_mapMouseEvent(void* p, int32_t x, int32_t y, int32_t width, int32_t height, void** innerNode)
+{
+    WebCore::HitTestResult result;
+    const WebCore::LayoutPoint location(WebCore::LayoutUnit::fromRawValue(x), WebCore::LayoutUnit::fromRawValue(y));
+    const WebCore::LayoutSize size(WebCore::LayoutUnit::fromRawValue(width), WebCore::LayoutUnit::fromRawValue(height));
+    bool hit = static_cast<WebCore::HTMLMapElement*>(p)->mapMouseEvent(location, size, result);
+    *innerNode = result.innerNode();
+    return hit;
+}
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_OR_ISO_ALLOCATED_IMPL(HTMLMapElement);

@@ -22,22 +22,21 @@
  *
  */
 
+import wk_interop
+
 class StyleReflection {
   init(_ p: UnsafeMutableRawPointer) { self.p = p }
 
   func direction() -> ReflectionDirection {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return ReflectionDirection(rawValue: wk_interop.StyleReflection_direction(p))!
   }
 
   func offset() -> Length {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return Length(p: wk_interop.StyleReflection_offset(p)!)
   }
 
   func mask() -> NinePieceImage {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return NinePieceImage(wk_interop.StyleReflection_mask(p)!)
   }
 
   private let p: UnsafeMutableRawPointer

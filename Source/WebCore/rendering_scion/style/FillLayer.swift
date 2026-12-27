@@ -102,8 +102,7 @@ class FillLayerWrapper {
   func isEmpty() -> Bool { return wk_interop.FillLayer_isEmpty(p) }
 
   func imagesAreLoaded(renderer: RenderElementWrapper?) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.FillLayer_imagesAreLoaded(p, wkRenderObject(renderer))
   }
 
   func hasImage() -> Bool { return wk_interop.FillLayer_hasImage(p) }

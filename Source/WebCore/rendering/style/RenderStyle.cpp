@@ -635,6 +635,27 @@ extern "C" WEBCORE_EXPORT void* PathUtilities_pathWithShrinkWrappedRectsForOutli
     return new WebCore::Path(WebCore::PathUtilities::pathWithShrinkWrappedRectsForOutline(rects, style.border(), outlineOffset, static_cast<WebCore::TextDirection>(direction), static_cast<WebCore::WritingMode>(writingMode), deviceScaleFactor));
 }
 
+extern "C" WEBCORE_EXPORT LayoutBoxExtentRaw RenderStyle_imageOutsets(const void* p, const void* image)
+{
+    const auto outsets = static_cast<const WebCore::RenderStyle*>(p)->imageOutsets(*static_cast<const WebCore::NinePieceImage*>(image));
+    return { outsets.top().rawValue(), outsets.right().rawValue(), outsets.bottom().rawValue(), outsets.left().rawValue() };
+}
+
+extern "C" WEBCORE_EXPORT uint8_t StyleReflection_direction(const void* p)
+{
+    return static_cast<uint8_t>(static_cast<const WebCore::StyleReflection*>(p)->direction());
+}
+
+extern "C" WEBCORE_EXPORT const void* StyleReflection_offset(const void* p)
+{
+    return &static_cast<const WebCore::StyleReflection*>(p)->offset();
+}
+
+extern "C" WEBCORE_EXPORT const void* StyleReflection_mask(const void* p)
+{
+    return &static_cast<const WebCore::StyleReflection*>(p)->mask();
+}
+
 extern "C" WEBCORE_EXPORT void RenderStyle_setUsedZIndex(const void* p, int32_t index)
 {
     static_cast<WebCore::RenderStyle*>(const_cast<void*>(p))->setUsedZIndex(index);

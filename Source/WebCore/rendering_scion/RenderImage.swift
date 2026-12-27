@@ -124,8 +124,10 @@ class RenderImageWrapper: RenderReplacedWrapper {
   }
 
   private func imageMap() -> HTMLMapElementWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    guard let imageElement = element() as? HTMLImageElementWrapper,
+      let map = wk_interop.HTMLImageElement_associatedMapElement(imageElement.p)
+    else { return nil }
+    return HTMLMapElementWrapper(p: map)
   }
 
   func setIsGeneratedContent(_ generated: Bool = true) {

@@ -1141,6 +1141,15 @@ struct LayoutRectRaw RenderObject_absoluteClippedOverflowRectForRepaint(const vo
 struct LayoutRectRaw RenderObject_clippedOverflowRect(const void*, const void* repaintContainer, struct VisibleRectContextRaw);
 void GlyphDisplayListCacheInlineDisplay_remove(const void*);
 void RenderBox_scrollLayerToYPosition(void*, int32_t, const void*);
+struct LayoutBoxExtentRaw RenderStyle_imageOutsets(const void*, const void* image);
+uint8_t StyleReflection_direction(const void*);
+const void* StyleReflection_offset(const void*);
+const void* StyleReflection_mask(const void*);
+bool FillLayer_imagesAreLoaded(const void*, const void* renderer);
+void* HTMLImageElement_associatedMapElement(const void*);
+bool HTMLMapElement_mapMouseEvent(void*, int32_t x, int32_t y, int32_t width, int32_t height, void** innerNode);
+void* HTMLAreaElement_computePathForFocusRing(const void*, int32_t width, int32_t height);
+void* HTMLAreaElement_imageElement(const void*);
 void Element_setScrollLeft(void*, int32_t);
 void Element_setScrollTop(void*, int32_t);
 void* RenderTable_createAnonymousWithParentRenderer(const void* parent);

@@ -26,6 +26,11 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
 
+extern "C" WEBCORE_EXPORT bool FillLayer_imagesAreLoaded(const void* p, const void* renderer)
+{
+    return static_cast<const WebCore::FillLayer*>(p)->imagesAreLoaded(static_cast<const WebCore::RenderElement*>(renderer));
+}
+
 extern "C" WEBCORE_EXPORT void* FillLayer_image(const void* p)
 {
     return static_cast<const WebCore::FillLayer*>(p)->image();

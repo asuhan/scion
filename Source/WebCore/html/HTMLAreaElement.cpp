@@ -35,6 +35,18 @@
 #include "RenderView.h"
 #include <wtf/TZoneMallocInlines.h>
 
+// The caller owns the path.
+extern "C" WEBCORE_EXPORT void* HTMLAreaElement_computePathForFocusRing(const void* p, int32_t width, int32_t height)
+{
+    const WebCore::LayoutSize size(WebCore::LayoutUnit::fromRawValue(width), WebCore::LayoutUnit::fromRawValue(height));
+    return new WebCore::Path(static_cast<const WebCore::HTMLAreaElement*>(p)->computePathForFocusRing(size));
+}
+
+extern "C" WEBCORE_EXPORT void* HTMLAreaElement_imageElement(const void* p)
+{
+    return static_cast<const WebCore::HTMLAreaElement*>(p)->imageElement().get();
+}
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_OR_ISO_ALLOCATED_IMPL(HTMLAreaElement);

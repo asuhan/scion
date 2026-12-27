@@ -19,15 +19,18 @@
  * Boston, MA 02110-1301, USA.
  */
 
+import wk_interop
+
 final class HTMLAreaElementWrapper: HTMLAnchorElementWrapper {
   func computePathForFocusRing(_ elementSize: LayoutSizeWrapper) -> PathWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return PathWrapper(
+      owned: wk_interop.HTMLAreaElement_computePathForFocusRing(
+        p, elementSize.width().rawValue(), elementSize.height().rawValue())!)
   }
 
   // The parent map's image.
   func imageElement() -> HTMLImageElementWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    guard let raw = wk_interop.HTMLAreaElement_imageElement(p) else { return nil }
+    return HTMLImageElementWrapper(p: raw)
   }
 }

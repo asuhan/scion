@@ -19,11 +19,19 @@
  * Boston, MA 02110-1301, USA.
  */
 
+import wk_interop
+
 final class HTMLMapElementWrapper: HTMLElementWrapper {
   func mapMouseEvent(
     _ location: LayoutPointWrapper, _ size: LayoutSizeWrapper, _ result: inout HitTestResultWrapper
   ) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    var innerNode: UnsafeMutableRawPointer? = nil
+    let hit = wk_interop.HTMLMapElement_mapMouseEvent(
+      p, location.x.rawValue(), location.y.rawValue(), size.width().rawValue(),
+      size.height().rawValue(), &innerNode)
+    // Upstream also sets the URL element here. It does not cross back to C++, where
+    // RenderLayer::hitTest() finds it again from the inner node.
+    if innerNode != nil { result.setInnerNode(createNodeWrapper(innerNode!)) }
+    return hit
   }
 }

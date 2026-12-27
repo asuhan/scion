@@ -71,6 +71,11 @@
 #include "ImageControlsMac.h"
 #endif
 
+extern "C" WEBCORE_EXPORT void* HTMLImageElement_associatedMapElement(const void* p)
+{
+    return static_cast<const WebCore::HTMLImageElement*>(p)->associatedMapElement().get();
+}
+
 extern "C" WEBCORE_EXPORT bool HTMLImageElement_allowsAnimation(const void* p)
 {
     return static_cast<const WebCore::HTMLImageElement*>(p)->allowsAnimation();

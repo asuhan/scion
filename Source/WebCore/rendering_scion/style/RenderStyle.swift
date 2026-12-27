@@ -1222,8 +1222,12 @@ class RenderStyleWrapper: Equatable {
   func hasBackground() -> Bool { return wk_interop.RenderStyle_hasBackground(p!) }
 
   func imageOutsets(image: NinePieceImage) -> LayoutBoxExtent {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    let raw = wk_interop.RenderStyle_imageOutsets(p!, image.p)
+    return LayoutBoxExtent(
+      top: LayoutUnit.fromRawValue(value: raw.top),
+      right: LayoutUnit.fromRawValue(value: raw.right),
+      bottom: LayoutUnit.fromRawValue(value: raw.bottom),
+      left: LayoutUnit.fromRawValue(value: raw.left))
   }
 
   func hasBorderImageOutsets() -> Bool { return wk_interop.RenderStyle_hasBorderImageOutsets(p!) }
