@@ -1539,8 +1539,7 @@ class RenderStyleWrapper: Equatable {
   }
 
   func gridTrackSizes(_ direction: GridTrackSizingDirection) -> ArraySlice<GridTrackSize> {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return direction == .ForColumns ? gridColumnTrackSizes() : gridRowTrackSizes()
   }
 
   func gridAutoRepeatColumns() -> ArraySlice<GridTrackSize> {

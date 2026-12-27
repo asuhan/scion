@@ -1031,7 +1031,7 @@ final class RenderGridWrapper: RenderBlockWrapper {
     fatalError("Not implemented")
   }
 
-  private func shouldCheckExplicitIntrinsicInnerLogicalSize(direction: GridTrackSizingDirection)
+  func shouldCheckExplicitIntrinsicInnerLogicalSize(direction: GridTrackSizingDirection)
     -> Bool
   {
     return direction == .ForColumns
@@ -1653,7 +1653,8 @@ final class RenderGridWrapper: RenderBlockWrapper {
       let iterator = GridIterator(
         grid: currentGrid(), direction: autoPlacementMajorAxisDirection(),
         fixedTrackIndex: majorAxisPositions.startLine(),
-        varyingTrackIndex: isGridAutoFlowDense ? 0 : minorAxisCursors[majorAxisInitialPosition]!)
+        varyingTrackIndex: isGridAutoFlowDense
+          ? 0 : minorAxisCursors[majorAxisInitialPosition] ?? 0)
       var emptyGridArea = iterator.nextEmptyGridArea(
         fixedTrackSpan: majorAxisPositions.integerSpan(), varyingTrackSpan: minorAxisSpanSize)
       if emptyGridArea == nil {

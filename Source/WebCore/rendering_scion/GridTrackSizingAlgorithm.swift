@@ -415,6 +415,11 @@ private func computeGridSpanSize(
     + (gridSpan.integerSpan() - 1) * (gridItemOffset ?? LayoutUnit(value: UInt64(0)))
 }
 
+private func normalizedFlexFraction(_ track: GridTrack) -> Float64 {
+  let flexFactor = track.cachedTrackSize().maxTrackBreadth.flex()
+  return Float64(track.baseSize().float()) / max(1, flexFactor)
+}
+
 private final class IndefiniteSizeStrategy: GridTrackSizingAlgorithmStrategy {
   override init(algorithm: GridTrackSizingAlgorithm) { super.init(algorithm: algorithm) }
 
@@ -446,6 +451,122 @@ private final class IndefiniteSizeStrategy: GridTrackSizingAlgorithmStrategy {
     return minSize - algorithm.computeTrackBasedSize()
   }
 
+  override func layoutGridItemForMinSizeComputation(
+    _ gridItem: RenderBoxWrapper, _ overrideSizeHasChanged: Bool
+  ) {
+    if overrideSizeHasChanged && direction() != .ForColumns {
+      gridItem.setNeedsLayout(markParents: .MarkOnlyThis)
+    }
+    gridItem.layoutIfNeeded()
+  }
+
+  private func accumulateFlexFraction(
+    _ flexFraction: inout Float64, _ iterator: GridIterator,
+    _ outermostDirection: GridTrackSizingDirection, _ itemsSet: inout Set<UInt>,
+    _ gridLayoutState: inout GridLayoutState
+  ) {
+    while let gridItem = iterator.nextGridItem() {
+      if let inner = gridItem as? RenderGridWrapper,
+        inner.isSubgridInParentDirection(parentDirection: iterator.direction)
+      {
+        let span = (inner.parent() as! RenderGridWrapper).gridSpanForGridItem(
+          gridItem: inner, direction: iterator.direction)
+        let subgridIterator = GridIterator.createForSubgrid(inner, iterator, span)
+        accumulateFlexFraction(
+          &flexFraction, subgridIterator, outermostDirection, &itemsSet, &gridLayoutState)
+        continue
+      }
+      // Do not include already processed items.
+      if !itemsSet.insert(CPtrToInt(gridItem.id())).inserted {
+        continue
+      }
+
+      let span = renderGrid()!.gridSpanForGridItem(
+        gridItem: gridItem, direction: outermostDirection)
+
+      // Removing gutters from the max-content contribution of the item, so they are not taken into account in FindFrUnitSize().
+      let leftOverSpace =
+        maxContentContributionForGridItem(gridItem, &gridLayoutState)
+        - renderGrid()!.guttersSize(
+          direction: outermostDirection, startLine: span.startLine(), span: span.integerSpan(),
+          availableSize: availableSpace())
+      flexFraction = max(flexFraction, algorithm.findFrUnitSize(span, leftOverSpace))
+    }
+  }
+
+  override func findUsedFlexFraction(
+    flexibleSizedTracksIndex: ArraySlice<UInt32>, direction: GridTrackSizingDirection,
+    freeSpace: LayoutUnit?, gridLayoutState: inout GridLayoutState
+  ) -> Float64 {
+    let allTracks = algorithm.tracks(direction: direction).a
+
+    var flexFraction: Float64 = 0
+    for trackIndex in flexibleSizedTracksIndex {
+      // FIXME: we pass TrackSizing to gridTrackSize() because it does not really matter
+      // as we know the track is a flex sized track. It'd be nice not to have to do that.
+      flexFraction = max(flexFraction, normalizedFlexFraction(allTracks[Int(trackIndex)]))
+    }
+
+    let grid = algorithm.grid
+    // If we are computing the flex fraction of the grid while under the "Sizing as if empty," phase,
+    // then we should use the flex fraction computed up to this point since we do not want to avoid
+    // taking into consideration the grid items.
+    if !grid.hasGridItems()
+      || (renderGrid()!.shouldCheckExplicitIntrinsicInnerLogicalSize(direction: direction)
+        && renderGrid()!.explicitIntrinsicInnerLogicalSize(direction: direction) == nil)
+    {
+      return flexFraction
+    }
+
+    // Keyed by the address of the items, see CPtrToInt().
+    var itemsSet = Set<UInt>()
+    for trackIndex in flexibleSizedTracksIndex {
+      let iterator = GridIterator(grid: grid, direction: direction, fixedTrackIndex: trackIndex)
+      accumulateFlexFraction(&flexFraction, iterator, direction, &itemsSet, &gridLayoutState)
+    }
+
+    return flexFraction
+  }
+
+  override func recomputeUsedFlexFractionIfNeeded(
+    flexFraction: inout Float64, totalGrowth: inout LayoutUnit
+  ) -> Bool {
+    if direction() == .ForColumns {
+      return false
+    }
+
+    let renderGrid = renderGrid()!
+
+    let minSize = renderGrid.computeContentLogicalHeight(
+      heightType: .MinSize, height: renderGrid.style().logicalMinHeight(),
+      intrinsicContentHeight: nil)
+    let maxSize = renderGrid.computeContentLogicalHeight(
+      heightType: .MaxSize, height: renderGrid.style().logicalMaxHeight(),
+      intrinsicContentHeight: nil)
+
+    // Redo the flex fraction computation using min|max-height as definite available space in case
+    // the total height is smaller than min-height or larger than max-height.
+    let rowsSize = totalGrowth + algorithm.computeTrackBasedSize()
+    let checkMinSize = minSize != nil && rowsSize < minSize!
+    let checkMaxSize = maxSize != nil && rowsSize > maxSize!
+    if !checkMinSize && !checkMaxSize {
+      return false
+    }
+
+    var freeSpace = checkMaxSize ? maxSize! : LayoutUnit(value: -1)
+    let grid = algorithm.grid
+    freeSpace =
+      max(freeSpace, minSize ?? LayoutUnit(value: 0))
+      - renderGrid.guttersSize(
+        direction: .ForRows, startLine: 0, span: grid.numTracks(direction: .ForRows),
+        availableSize: availableSpace())
+
+    let numberOfTracks = UInt32(algorithm.tracks(direction: .ForRows).a.count)
+    flexFraction = algorithm.findFrUnitSize(
+      GridSpan.translatedDefiniteGridSpan(startLine: 0, endLine: numberOfTracks), freeSpace)
+    return true
+  }
+
   override func maximizeTracks(tracks: ArraySlice<GridTrack>, freeSpace: inout LayoutUnit?) {
     for track in tracks {
       track.setBaseSize(track.growthLimit())
@@ -464,6 +585,78 @@ private final class DefiniteSizeStrategy: GridTrackSizingAlgorithmStrategy {
 
   override func freeSpaceForStretchAutoTracksStep() -> LayoutUnit {
     return algorithm.freeSpace(direction: direction())!
+  }
+
+  override func layoutGridItemForMinSizeComputation(
+    _ gridItem: RenderBoxWrapper, _ overrideSizeHasChanged: Bool
+  ) {
+    if overrideSizeHasChanged {
+      gridItem.setNeedsLayout(markParents: .MarkOnlyThis)
+    }
+    gridItem.layoutIfNeeded()
+  }
+
+  override func findUsedFlexFraction(
+    flexibleSizedTracksIndex: ArraySlice<UInt32>, direction: GridTrackSizingDirection,
+    freeSpace: LayoutUnit?, gridLayoutState: inout GridLayoutState
+  ) -> Float64 {
+    let allTracksSpan = GridSpan.translatedDefiniteGridSpan(
+      startLine: 0, endLine: UInt32(algorithm.tracks(direction: direction).a.count))
+    assert(freeSpace != nil)
+    return algorithm.findFrUnitSize(allTracksSpan, freeSpace!)
+  }
+
+  override func recomputeUsedFlexFractionIfNeeded(
+    flexFraction: inout Float64, totalGrowth: inout LayoutUnit
+  ) -> Bool {
+    return false
+  }
+
+  override func minContentContributionForGridItem(
+    _ gridItem: RenderBoxWrapper, _ gridLayoutState: inout GridLayoutState
+  ) -> LayoutUnit {
+    let gridItemInlineDirection = GridLayoutFunctions.flowAwareDirectionForGridItem(
+      grid: renderGrid()!, gridItem: gridItem, direction: .ForColumns)
+
+    let shouldClearOverridingContainingBlockContentSize = { [self] () in
+      let direction = direction()
+
+      if !GridLayoutFunctions.isOrthogonalGridItem(grid: renderGrid()!, gridItem: gridItem)
+        && direction == .ForColumns
+        && algorithm.isIntrinsicSizedGridArea(gridItem: gridItem, axis: .GridRowAxis)
+        && (gridItem.style().logicalWidth().isPercentOrCalculated()
+          || hasRelativeMarginOrPaddingForGridItem(gridItem, direction))
+      {
+        return true
+      }
+      return direction == gridItemInlineDirection && gridItem.needsLayout()
+        && shouldClearOverridingContainingBlockContentSizeForGridItem(gridItem, .ForColumns)
+    }()
+
+    if shouldClearOverridingContainingBlockContentSize {
+      setOverridingContainingBlockContentSizeForGridItem(
+        renderGrid()!, gridItem, gridItemInlineDirection, LayoutUnit())
+    }
+    return super.minContentContributionForGridItem(gridItem, &gridLayoutState)
+  }
+
+  override func minLogicalSizeForGridItem(
+    _ gridItem: RenderBoxWrapper, _ gridItemMinSize: Length, _ availableSize: LayoutUnit?
+  ) -> LayoutUnit {
+    let gridItemInlineDirection = GridLayoutFunctions.flowAwareDirectionForGridItem(
+      grid: renderGrid()!, gridItem: gridItem, direction: .ForColumns)
+    let flowAwareDirection = GridLayoutFunctions.flowAwareDirectionForGridItem(
+      grid: renderGrid()!, gridItem: gridItem, direction: direction())
+    if hasRelativeMarginOrPaddingForGridItem(gridItem, flowAwareDirection)
+      || (direction() != gridItemInlineDirection
+        && hasRelativeOrIntrinsicSizeForGridItem(gridItem, flowAwareDirection))
+    {
+      let indefiniteSize: LayoutUnit? =
+        direction() == gridItemInlineDirection ? LayoutUnit(value: 0) : nil
+      setOverridingContainingBlockContentSizeForGridItem(
+        renderGrid()!, gridItem, direction(), indefiniteSize)
+    }
+    return super.minLogicalSizeForGridItem(gridItem, gridItemMinSize, availableSize)
   }
 
   override func maximizeTracks(tracks: ArraySlice<GridTrack>, freeSpace: inout LayoutUnit?) {
@@ -830,6 +1023,67 @@ final class GridTrackSizingAlgorithm {
     } else {
       availableSpaceRows = availableSpace
     }
+  }
+
+  // Returns the size of one "flex factor unit".
+  private func computeFlexFactorUnitSize(
+    _ tracks: [GridTrack], _ flexFactorSum: Float64, _ leftOverSpace: LayoutUnit,
+    _ flexibleTracksIndexes: [UInt32], _ tracksToTreatAsInflexible: Set<UInt32> = []
+  ) -> Float64 {
+    var flexFactorSum = flexFactorSum
+    var leftOverSpace = leftOverSpace
+    var tracksToTreatAsInflexible = tracksToTreatAsInflexible
+    // We want to avoid the effect of flex factors sum below 1 making the factor unit size to grow exponentially.
+    let hypotheticalFactorUnitSize = Float64(leftOverSpace.float()) / max(1, flexFactorSum)
+
+    // product of the hypothetical "flex factor unit" and any flexible track's "flex factor" must be grater than such track's "base size".
+    var validFlexFactorUnit = true
+    for index in flexibleTracksIndexes {
+      if tracksToTreatAsInflexible.contains(index) {
+        continue
+      }
+      let baseSize = tracks[Int(index)].baseSize()
+      let flexFactor = tracks[Int(index)].cachedTrackSize().maxTrackBreadth.flex()
+      // treating all such tracks as inflexible.
+      if Float64(baseSize.float()) > hypotheticalFactorUnitSize * flexFactor {
+        leftOverSpace -= baseSize
+        flexFactorSum -= flexFactor
+        tracksToTreatAsInflexible.insert(index)
+        validFlexFactorUnit = false
+      }
+    }
+    if !validFlexFactorUnit {
+      return computeFlexFactorUnitSize(
+        tracks, flexFactorSum, leftOverSpace, flexibleTracksIndexes, tracksToTreatAsInflexible)
+    }
+    return hypotheticalFactorUnitSize
+  }
+
+  fileprivate func findFrUnitSize(_ tracksSpan: GridSpan, _ leftOverSpace: LayoutUnit) -> Float64 {
+    if leftOverSpace <= LayoutUnit(value: 0) {
+      return 0
+    }
+
+    var leftOverSpace = leftOverSpace
+    let allTracks = tracks(direction: direction).a
+    var flexFactorSum: Float64 = 0
+    var flexibleTracksIndexes: [UInt32] = []
+    for trackIndex in tracksSpan {
+      let trackSize = allTracks[Int(trackIndex)].cachedTrackSize()
+      if !trackSize.maxTrackBreadth.isFlex() {
+        leftOverSpace -= allTracks[Int(trackIndex)].baseSize()
+      } else {
+        flexibleTracksIndexes.append(trackIndex)
+        flexFactorSum += trackSize.maxTrackBreadth.flex()
+      }
+    }
+    // We don't remove the gutters from left_over_space here, because that was already done before.
+
+    // The function is not called if we don't have <flex> grid tracks.
+    assert(!flexibleTracksIndexes.isEmpty)
+
+    return computeFlexFactorUnitSize(
+      allTracks, flexFactorSum, leftOverSpace, flexibleTracksIndexes)
   }
 
   func computeTrackBasedSize() -> LayoutUnit {
@@ -1638,7 +1892,7 @@ final class GridTrackSizingAlgorithm {
       ? columnBaselineItemsMap.contains(gridItem) : rowBaselineItemsMap.contains(gridItem)
   }
 
-  private func isIntrinsicSizedGridArea(gridItem: RenderBoxWrapper, axis: GridAxis) -> Bool {
+  fileprivate func isIntrinsicSizedGridArea(gridItem: RenderBoxWrapper, axis: GridAxis) -> Bool {
     assert(wasSetup())
     let direction = gridDirectionForAxis(axis: axis)
     let span = renderGrid!.gridSpanForGridItem(gridItem: gridItem, direction: direction)
@@ -2496,7 +2750,7 @@ private class GridTrackSizingAlgorithmStrategy {
 
   init(algorithm: GridTrackSizingAlgorithm) { self.algorithm = algorithm }
 
-  private func minLogicalSizeForGridItem(
+  fileprivate func minLogicalSizeForGridItem(
     _ gridItem: RenderBoxWrapper, _ gridItemMinSize: Length, _ availableSize: LayoutUnit?
   ) -> LayoutUnit {
     let gridItemInlineDirection = GridLayoutFunctions.flowAwareDirectionForGridItem(
@@ -2525,7 +2779,7 @@ private class GridTrackSizingAlgorithmStrategy {
         grid: renderGrid()!, direction: gridItemBlockDirection, gridItem: gridItem)
   }
 
-  private func layoutGridItemForMinSizeComputation(
+  fileprivate func layoutGridItemForMinSizeComputation(
     _ gridItem: RenderBoxWrapper, _ overrideSizeHasChanged: Bool
   ) { fatalError("Not reached") }
 
@@ -2640,7 +2894,7 @@ private class GridTrackSizingAlgorithmStrategy {
 
   fileprivate func renderGrid() -> RenderGridWrapper? { return algorithm.renderGrid }
 
-  private func availableSpace() -> LayoutUnit? { return algorithm.availableSpace() }
+  fileprivate func availableSpace() -> LayoutUnit? { return algorithm.availableSpace() }
 
   fileprivate let algorithm: GridTrackSizingAlgorithm
 }
