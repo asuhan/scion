@@ -103,6 +103,9 @@ final class WeakHashSet<KeyType: AnyObject>: Sequence {
 }
 
 func copyToVector<T>(collection: WeakHashSet<T>) -> [WeakRef<T>] {
-  // TODO(asuhan): implement this
-  fatalError("Not implemented")
+  var result: [WeakRef<T>] = []
+  for value in collection {
+    result.append(WeakRef(value))
+  }
+  return result
 }

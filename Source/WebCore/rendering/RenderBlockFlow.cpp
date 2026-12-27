@@ -3295,7 +3295,10 @@ void RenderBlockFlow::markAllDescendantsWithFloatsForLayout(RenderBox* floatToRe
 
 void RenderBlockFlow::markSiblingsWithFloatsForLayout(RenderBox* floatToRemove)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->markSiblingsWithFloatsForLayout(floatToRemove);
+        return;
+    }
     if (!m_floatingObjects)
         return;
 

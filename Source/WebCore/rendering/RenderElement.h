@@ -254,11 +254,7 @@ public:
 
     bool allowsAnimation() const final;
     bool repaintForPausedImageAnimationsIfNeeded(const IntRect& visibleRect, CachedImage&);
-    bool hasPausedImageAnimations() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return m_hasPausedImageAnimations;
-    }
+    WEBCORE_EXPORT bool hasPausedImageAnimations() const;
     void setHasPausedImageAnimations(bool b)
     {
         if (m_scion) { ASSERT_NOT_REACHED(); }

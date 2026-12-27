@@ -2691,9 +2691,11 @@ func RenderObjectScion_clippedOverflowRectForRepaint(
   _ objectRaw: UnsafeRawPointer, _ repaintContainerRaw: UnsafeMutableRawPointer?
 ) -> LayoutRectRaw {
   let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
-  return convertLayoutRect(
-    object.clippedOverflowRectForRepaint(
-      createRenderObjectWrapperOrNative(repaintContainerRaw!) as! RenderLayerModelObjectWrapper?))
+  let repaintContainer =
+    repaintContainerRaw != nil
+    ? createRenderObjectWrapperOrNative(repaintContainerRaw!) as! RenderLayerModelObjectWrapper?
+    : nil
+  return convertLayoutRect(object.clippedOverflowRectForRepaint(repaintContainer))
 }
 
 @_cdecl("RenderObjectScion_absoluteClippedOverflowRectForRepaint")
@@ -8595,4 +8597,79 @@ func RenderBoxScion_scrollWidth(_ raw: UnsafeRawPointer) -> Int32 {
 func RenderBoxScion_scrollHeight(_ raw: UnsafeRawPointer) -> Int32 {
   let renderer = Unmanaged<RenderBoxWrapper>.fromOpaque(raw).takeUnretainedValue()
   return renderer.scrollHeight()
+}
+
+@_cdecl("RenderBoxScion_clipRect")
+func RenderBoxScion_clipRect(
+  _ raw: UnsafeRawPointer, _ location: LayoutPointRaw,
+  _ fragmentRaw: UnsafeMutableRawPointer?
+) -> LayoutRectRaw {
+  let renderer = Unmanaged<RenderBoxWrapper>.fromOpaque(raw).takeUnretainedValue()
+  let fragment =
+    fragmentRaw != nil
+    ? createRenderObjectWrapperOrNative(fragmentRaw!) as! RenderFragmentContainerWrapper? : nil
+  return convertLayoutRect(
+    renderer.clipRect(location: convertLayoutPointRaw(location), fragment: fragment))
+}
+
+@_cdecl("RenderBoxScion_maskClipRect")
+func RenderBoxScion_maskClipRect(
+  _ raw: UnsafeRawPointer, _ paintOffset: LayoutPointRaw
+) -> LayoutRectRaw {
+  let renderer = Unmanaged<RenderBoxWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return convertLayoutRect(
+    renderer.maskClipRect(paintOffset: convertLayoutPointRaw(paintOffset)))
+}
+
+@_cdecl("RenderBoxScion_availableLogicalHeight")
+func RenderBoxScion_availableLogicalHeight(
+  _ raw: UnsafeRawPointer, _ includeMarginBorderPadding: Bool
+) -> Int32 {
+  let renderer = Unmanaged<RenderBoxWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.availableLogicalHeight(
+    heightType: includeMarginBorderPadding
+      ? .IncludeMarginBorderPadding : .ExcludeMarginBorderPadding
+  ).rawValue()
+}
+
+@_cdecl("RenderBlockFlowScion_markSiblingsWithFloatsForLayout")
+func RenderBlockFlowScion_markSiblingsWithFloatsForLayout(
+  _ raw: UnsafeMutableRawPointer, _ floatRaw: UnsafeMutableRawPointer?
+) {
+  let renderer = Unmanaged<RenderBlockFlowWrapper>.fromOpaque(raw).takeUnretainedValue()
+  let floatToRemove =
+    floatRaw != nil ? createRenderObjectWrapperOrNative(floatRaw!) as! RenderBoxWrapper? : nil
+  renderer.markSiblingsWithFloatsForLayout(floatToRemove: floatToRemove)
+}
+
+@_cdecl("RenderImageScion_setImageDevicePixelRatio")
+func RenderImageScion_setImageDevicePixelRatio(
+  _ raw: UnsafeMutableRawPointer, _ factor: Float32
+) {
+  let renderer = Unmanaged<RenderImageWrapper>.fromOpaque(raw).takeUnretainedValue()
+  renderer.setImageDevicePixelRatio(factor)
+}
+
+@_cdecl("RenderTableRowScion_section")
+func RenderTableRowScion_section(
+  _ raw: UnsafeRawPointer
+) -> UnsafeMutableRawPointer? {
+  let renderer = Unmanaged<RenderTableRowWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return wkRenderObject(renderer.section())
+}
+
+@_cdecl("RenderGridScion_autoRepeatCountForDirection")
+func RenderGridScion_autoRepeatCountForDirection(
+  _ raw: UnsafeRawPointer, _ isForColumns: Bool
+) -> UInt32 {
+  let renderer = Unmanaged<RenderGridWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.autoRepeatCountForDirection(direction: isForColumns ? .ForColumns : .ForRows)
+}
+
+@_cdecl("RenderElementScion_hasPausedImageAnimations")
+func RenderElementScion_hasPausedImageAnimations(
+  _ raw: UnsafeRawPointer
+) -> Bool {
+  let renderer = Unmanaged<RenderElementWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.hasPausedImageAnimations()
 }

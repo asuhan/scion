@@ -147,6 +147,16 @@ class RenderImageWrapper: RenderReplacedWrapper {
     }
   }
 
+  func setImageDevicePixelRatio(_ factor: Float32) {
+    assert(isNativeImpl())
+    if m_imageDevicePixelRatio == factor {
+      return
+    }
+
+    m_imageDevicePixelRatio = factor
+    intrinsicSizeChanged()
+  }
+
   func imageDevicePixelRatio() -> Float32 {
     assert(isNativeImpl())
     return m_imageDevicePixelRatio

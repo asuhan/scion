@@ -501,7 +501,10 @@ void RenderImage::notifyFinished(CachedResource& newImage, const NetworkLoadMetr
 
 void RenderImage::setImageDevicePixelRatio(float factor)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->setImageDevicePixelRatio(factor);
+        return;
+    }
     if (m_imageDevicePixelRatio == factor)
         return;
 

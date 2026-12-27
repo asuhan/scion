@@ -831,6 +831,8 @@ public:
     void scheduleRenderingUpdateForImage();
     bool allowsAnimation() const;
 
+    bool hasPausedImageAnimations() const;
+
 private:
     void* m_handle;
 };
@@ -1320,6 +1322,10 @@ public:
     int scrollWidth() const;
     int scrollHeight() const;
 
+    LayoutRect clipRect(const LayoutPoint&, RenderFragmentContainer*) const;
+    LayoutRect maskClipRect(const LayoutPoint&) const;
+    LayoutUnit availableLogicalHeight(AvailableLogicalHeightType) const;
+
 private:
     void* m_handle;
 };
@@ -1551,6 +1557,8 @@ public:
     void* handle() const { return m_handle; }
 
     std::optional<LayoutUnit> inlineBlockBaseline(LineDirectionMode) const;
+
+    void markSiblingsWithFloatsForLayout(RenderBox*);
 
 private:
     void* m_handle;
@@ -1796,6 +1804,8 @@ public:
 
     RenderTableRow* previousRow() const;
 
+    RenderTableSection* section() const;
+
 private:
     void* m_handle;
 };
@@ -1881,6 +1891,8 @@ public:
     RenderTableCell* nextCell() const;
 
     RenderTableCell* previousCell() const;
+
+    void paint(PaintInfo&, const LayoutPoint&);
 
 private:
     void* m_handle;
@@ -2173,6 +2185,8 @@ public:
 
     void areaElementFocusChanged(HTMLAreaElement*);
 
+    void setImageDevicePixelRatio(float);
+
 private:
     void* m_handle;
 };
@@ -2196,6 +2210,8 @@ public:
 
     StringView markerTextWithoutSuffix() const;
     StringView markerTextWithSuffix() const;
+
+    void paint(PaintInfo&, const LayoutPoint&);
 
 private:
     void* m_handle;
@@ -2281,6 +2297,8 @@ public:
 
     void setWk(void*);
     void dirtyGrid(bool subgridChanged);
+
+    unsigned autoRepeatCountForDirection(GridTrackSizingDirection) const;
 
 private:
     void* m_handle;

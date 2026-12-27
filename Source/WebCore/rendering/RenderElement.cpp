@@ -2088,6 +2088,12 @@ void RenderElement::registerForVisibleInViewportCallback()
     checkedView()->registerForVisibleInViewportCallback(*this);
 }
 
+bool RenderElement::hasPausedImageAnimations() const
+{
+    if (m_scion) { return m_scion->hasPausedImageAnimations(); }
+    return m_hasPausedImageAnimations;
+}
+
 void RenderElement::unregisterForVisibleInViewportCallback()
 {
     if (m_scion) { ASSERT_NOT_REACHED(); }

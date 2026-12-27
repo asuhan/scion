@@ -31,6 +31,7 @@
 #include "GridMasonryLayout.h"
 #include "GridTrackSizingAlgorithm.h"
 #include "RenderBlock.h"
+#include "RenderObjectsScion.h"
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
@@ -81,7 +82,7 @@ public:
 
     unsigned autoRepeatCountForDirection(GridTrackSizingDirection direction) const
     {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
+        if (m_scion) { return m_scion->autoRepeatCountForDirection(direction); }
         return currentGrid().autoRepeatTracks(direction);
     }
     unsigned explicitGridStartForDirection(GridTrackSizingDirection direction) const

@@ -74,7 +74,7 @@ public:
 
     RenderTableSection* section() const
     {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
+        if (m_scion) { return m_scion->section(); }
         return downcast<RenderTableSection>(parent());
     }
 

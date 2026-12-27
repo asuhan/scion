@@ -6301,4 +6301,63 @@ int RenderBoxScion::scrollHeight() const
     return RenderBoxScion_scrollHeight(m_handle);
 }
 
+extern "C" LayoutRectRaw RenderBoxScion_clipRect(const void*, LayoutPointRaw, void* fragment);
+extern "C" LayoutRectRaw RenderBoxScion_maskClipRect(const void*, LayoutPointRaw);
+extern "C" int32_t RenderBoxScion_availableLogicalHeight(const void*, bool includeMarginBorderPadding);
+extern "C" void RenderBlockFlowScion_markSiblingsWithFloatsForLayout(void*, void*);
+extern "C" void RenderImageScion_setImageDevicePixelRatio(void*, float);
+extern "C" void* RenderTableRowScion_section(const void*);
+extern "C" uint32_t RenderGridScion_autoRepeatCountForDirection(const void*, bool isForColumns);
+extern "C" bool RenderElementScion_hasPausedImageAnimations(const void*);
+
+void RenderTableCellScion::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    RenderBlockScion_paint(m_handle, &paintInfo, convertLayoutPoint(paintOffset));
+}
+
+void RenderListItemScion::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    RenderBlockScion_paint(m_handle, &paintInfo, convertLayoutPoint(paintOffset));
+}
+
+LayoutRect RenderBoxScion::clipRect(const LayoutPoint& location, RenderFragmentContainer* fragment) const
+{
+    return convertLayoutRectRaw(RenderBoxScion_clipRect(m_handle, convertLayoutPoint(location), fragment));
+}
+
+LayoutRect RenderBoxScion::maskClipRect(const LayoutPoint& paintOffset) const
+{
+    return convertLayoutRectRaw(RenderBoxScion_maskClipRect(m_handle, convertLayoutPoint(paintOffset)));
+}
+
+LayoutUnit RenderBoxScion::availableLogicalHeight(AvailableLogicalHeightType heightType) const
+{
+    return LayoutUnit::fromRawValue(RenderBoxScion_availableLogicalHeight(m_handle, heightType == IncludeMarginBorderPadding));
+}
+
+void RenderBlockFlowScion::markSiblingsWithFloatsForLayout(RenderBox* floatToRemove)
+{
+    RenderBlockFlowScion_markSiblingsWithFloatsForLayout(m_handle, floatToRemove);
+}
+
+void RenderImageScion::setImageDevicePixelRatio(float factor)
+{
+    RenderImageScion_setImageDevicePixelRatio(m_handle, factor);
+}
+
+RenderTableSection* RenderTableRowScion::section() const
+{
+    return static_cast<RenderTableSection*>(RenderTableRowScion_section(m_handle));
+}
+
+unsigned RenderGridScion::autoRepeatCountForDirection(GridTrackSizingDirection direction) const
+{
+    return RenderGridScion_autoRepeatCountForDirection(m_handle, direction == GridTrackSizingDirection::ForColumns);
+}
+
+bool RenderElementScion::hasPausedImageAnimations() const
+{
+    return RenderElementScion_hasPausedImageAnimations(m_handle);
+}
+
 }
