@@ -84,6 +84,8 @@ final class RenderEmbeddedObjectWrapper: RenderWidgetWrapper {
     case PluginTooSmall
   }
 
+  override func renderName() -> String { return "RenderEmbeddedObject" }
+
   func usesAsyncScrolling() -> Bool {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

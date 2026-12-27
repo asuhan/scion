@@ -64,6 +64,8 @@ private func apostropheString() -> StringWrapper {
 }
 
 final class RenderQuoteWrapper: RenderInlineWrapper {
+  override func renderName() -> String { return "RenderQuote" }
+
   init(document: Document, style: RenderStyleWrapper, quote: QuoteType) {
     super.init(type: .Quote, document: document, style: style)
     type = quote

@@ -119,6 +119,24 @@ private class AbsoluteQuadsGeneratorContext: LineBoxRectsGeneratorContext {
 }
 
 class RenderInlineWrapper: RenderBoxModelObjectWrapper {
+  override func renderName() -> String {
+    assert(isNativeImpl())
+    if isRelativelyPositioned() {
+      return "RenderInline (relative positioned)"
+    }
+    if isStickilyPositioned() {
+      return "RenderInline (sticky positioned)"
+    }
+    // FIXME: Temporary hack while the new generated content system is being implemented.
+    if isPseudoElement() {
+      return "RenderInline (generated)"
+    }
+    if isAnonymous() {
+      return "RenderInline (generated)"
+    }
+    return "RenderInline"
+  }
+
   override init(p: UnsafeMutableRawPointer) { super.init(p: p) }
 
   init(type: `Type`, element: ElementWrapper, style: RenderStyleWrapper) {

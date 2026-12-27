@@ -29,6 +29,8 @@
  */
 
 class RenderFragmentContainerWrapper: RenderBlockFlowWrapper {
+  override func renderName() -> String { return "RenderFragmentContainer" }
+
   override func canHaveGeneratedChildren() -> Bool {
     // NB(asuhan): this returns a literal, we can skip the native check
     return true

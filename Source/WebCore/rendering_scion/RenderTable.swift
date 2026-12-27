@@ -50,6 +50,8 @@ private func resetSectionPointerIfNotBefore(
 }
 
 class RenderTableWrapper: RenderBlockWrapper {
+  override func renderName() -> String { return "RenderTable" }
+
   init(type: `Type`, element: ElementWrapper, style: RenderStyleWrapper) {
     super.init(type, element, style, [])
     columnPos = [LayoutUnit()]

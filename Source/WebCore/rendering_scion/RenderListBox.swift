@@ -76,6 +76,8 @@ private func itemOffsetForAlignment(
 // TODO(asuhan): also inherit from ScrollableArea
 final class RenderListBoxWrapper: RenderBlockFlowWrapper {
   // TODO(asuhan): move to ScrollableArea
+  override func renderName() -> String { return "RenderListBox" }
+
   private func scrollToOffsetWithoutAnimation(orientation: ScrollbarOrientation, offset: Float32) {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

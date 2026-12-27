@@ -22,6 +22,11 @@
 import wk_interop
 
 class RenderLineBreakWrapper: RenderBoxModelObjectWrapper {
+  override func renderName() -> String {
+    assert(isNativeImpl())
+    return isWBR() ? "RenderWordBreak" : "RenderBR"
+  }
+
   init(_ element: HTMLElementWrapper, _ style: RenderStyleWrapper) {
     super.init(
       .LineBreak, element, style, RenderObjectWrapper.TypeFlag(),

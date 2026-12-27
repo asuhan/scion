@@ -22,6 +22,8 @@
 private let textCombineMargin: Float32 = 1.15
 
 final class RenderCombineTextWrapper: RenderTextWrapper {
+  override func renderName() -> String { return "RenderCombineText" }
+
   init(_ textNode: TextWrapper, _ string: StringWrapper) {
     super.init(.CombineText, textNode, string)
     assert(isRenderCombineText())

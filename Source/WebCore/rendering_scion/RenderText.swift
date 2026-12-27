@@ -518,6 +518,8 @@ private func collectAbsoluteQuads(
 }
 
 class RenderTextWrapper: RenderObjectWrapper {
+  override func renderName() -> String { return "RenderText" }
+
   convenience init(type: `Type`, textNode: TextWrapper, text: StringWrapper) {
     self.init(type, textNode, text)
   }

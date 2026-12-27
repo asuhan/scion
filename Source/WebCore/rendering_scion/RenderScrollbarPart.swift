@@ -31,6 +31,8 @@ private func calcScrollbarThicknessUsing(
 }
 
 final class RenderScrollbarPartWrapper: RenderBlockWrapper {
+  override func renderName() -> String { return "RenderScrollbarPart" }
+
   override func requiresLayer() -> Bool {
     assert(isNativeImpl())
     return false

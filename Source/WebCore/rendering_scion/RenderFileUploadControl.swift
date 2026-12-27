@@ -39,6 +39,8 @@ private func nodeLogicalWidth(_ node: NodeWrapper?) -> Int32 {
 }
 
 final class RenderFileUploadControlWrapper: RenderBlockFlowWrapper {
+  override func renderName() -> String { return "RenderFileUploadControl" }
+
   init(_ input: HTMLInputElementWrapper, _ style: RenderStyleWrapper) {
     m_canReceiveDroppedFiles = input.canReceiveDroppedFiles()
     super.init(type: .FileUploadControl, element: input, style: style)

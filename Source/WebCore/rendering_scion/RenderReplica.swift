@@ -27,6 +27,8 @@
  */
 
 final class RenderReplicaWrapper: RenderBoxWrapper {
+  override func renderName() -> String { return "RenderReplica" }
+
   init(document: Document, style: RenderStyleWrapper) {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

@@ -83,6 +83,8 @@ private func resolveHeightForRatio(
 }
 
 class RenderReplacedWrapper: RenderBoxWrapper {
+  override func renderName() -> String { return "RenderReplaced" }
+
   init(
     _ type: RenderObjectWrapper.`Type`, _ element: ElementWrapper, _ style: RenderStyleWrapper,
     _ flags: RenderObjectWrapper.ReplacedFlag = []

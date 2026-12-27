@@ -224,6 +224,11 @@ private enum IncludeBorderColorOrNot {
 }
 
 final class RenderTableCellWrapper: RenderBlockFlowWrapper {
+  override func renderName() -> String {
+    assert(isNativeImpl())
+    return (isAnonymous() || isPseudoElement()) ? "RenderTableCell (anonymous)" : "RenderTableCell"
+  }
+
   init(element: ElementWrapper, style: RenderStyleWrapper) {
     super.init(type: .TableCell, element: element, style: style)
     // We only update the flags when notified of DOM changes in colSpanOrRowSpanChanged()

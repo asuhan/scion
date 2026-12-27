@@ -19,6 +19,8 @@
  */
 
 final class RenderMeterWrapper: RenderBlockFlowWrapper {
+  override func renderName() -> String { return "RenderMeter" }
+
   override func updateLogicalWidth() {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

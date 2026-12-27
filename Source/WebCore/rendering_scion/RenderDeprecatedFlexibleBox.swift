@@ -265,6 +265,27 @@ private func lineCountFor(_ blockFlow: RenderBlockFlowWrapper) -> UInt64 {
 }
 
 final class RenderDeprecatedFlexibleBoxWrapper: RenderBlockWrapper {
+  override func renderName() -> String {
+    assert(isNativeImpl())
+    if isFloating() {
+      return "RenderDeprecatedFlexibleBox (floating)"
+    }
+    if isOutOfFlowPositioned() {
+      return "RenderDeprecatedFlexibleBox (positioned)"
+    }
+    // FIXME: Temporary hack while the new generated content system is being implemented.
+    if isPseudoElement() {
+      return "RenderDeprecatedFlexibleBox (generated)"
+    }
+    if isAnonymous() {
+      return "RenderDeprecatedFlexibleBox (generated)"
+    }
+    if isRelativelyPositioned() {
+      return "RenderDeprecatedFlexibleBox (relative positioned)"
+    }
+    return "RenderDeprecatedFlexibleBox"
+  }
+
   init(element: ElementWrapper, style: RenderStyleWrapper) {
     super.init(.DeprecatedFlexibleBox, element, style, [])
     setChildrenInline(b: false)  // All of our children must be block-level

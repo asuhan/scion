@@ -22,6 +22,8 @@
 import wk_interop
 
 class RenderTextControlWrapper: RenderBlockFlowWrapper {
+  override func renderName() -> String { return "RenderTextControl" }
+
   init(type: `Type`, element: HTMLTextFormControlElementWrapper, style: RenderStyleWrapper) {
     super.init(type: type, element: element, style: style, flags: .IsTextControl)
     assert(isRenderTextControl())

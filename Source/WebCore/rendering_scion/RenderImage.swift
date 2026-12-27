@@ -47,6 +47,8 @@ private func isDeferredImage(_ element: ElementWrapper?) -> Bool {
 }
 
 class RenderImageWrapper: RenderReplacedWrapper {
+  override func renderName() -> String { return "RenderImage" }
+
   init(
     _ type: RenderObjectWrapper.`Type`, _ element: ElementWrapper, _ style: RenderStyleWrapper,
     _ imageDevicePixelRatio: Float32 = 1

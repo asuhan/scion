@@ -30,6 +30,8 @@
 import wk_interop
 
 final class RenderMultiColumnSpannerPlaceholderWrapper: RenderBoxWrapper {
+  override func renderName() -> String { return "RenderMultiColumnSpannerPlaceholder" }
+
   init(
     fragmentedFlow: RenderMultiColumnFlowWrapper, spanner: RenderBoxWrapper,
     style: RenderStyleWrapper

@@ -22,6 +22,8 @@
  */
 
 final class RenderFrameWrapper: RenderFrameBaseWrapper {
+  override func renderName() -> String { return "RenderFrame" }
+
   func edgeInfo() -> FrameEdgeInfo {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

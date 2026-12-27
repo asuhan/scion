@@ -24,6 +24,8 @@
  */
 
 final class RenderTableColWrapper: RenderBoxWrapper {
+  override func renderName() -> String { return "RenderTableCol" }
+
   init(element: ElementWrapper, style: RenderStyleWrapper) {
     super.init(.TableCol, element, style)
     // init RenderObject attributes

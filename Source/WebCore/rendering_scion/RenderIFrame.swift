@@ -24,6 +24,8 @@
  */
 
 final class RenderIFrameWrapper: RenderFrameBaseWrapper {
+  override func renderName() -> String { return "RenderIFrame" }
+
   init(_ element: HTMLIFrameElementWrapper, _ style: RenderStyleWrapper) {
     super.init(.IFrame, element, style)
     assert(isRenderIFrame())

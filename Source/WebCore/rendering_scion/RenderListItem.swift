@@ -23,6 +23,8 @@
 import wk_interop
 
 final class RenderListItemWrapper: RenderBlockFlowWrapper {
+  override func renderName() -> String { return "RenderListItem" }
+
   init(_ element: ElementWrapper, _ style: RenderStyleWrapper) {
     super.init(type: .ListItem, element: element, style: style)
     assert(isRenderListItem())

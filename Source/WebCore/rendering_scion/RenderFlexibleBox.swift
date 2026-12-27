@@ -364,6 +364,8 @@ private func alignContentSpaceBetweenFlexItems(
 func clamp<T: Comparable>(val: T, lo: T, hi: T) -> T { return min(max(val, lo), hi) }
 
 class RenderFlexibleBoxWrapper: RenderBlockWrapper {
+  override func renderName() -> String { return "RenderFlexibleBox" }
+
   init(type: `Type`, element: ElementWrapper, style: RenderStyleWrapper) {
     super.init(type, element, style, .IsFlexibleBox)
     assert(isRenderFlexibleBox())

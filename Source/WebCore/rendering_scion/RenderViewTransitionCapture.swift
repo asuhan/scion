@@ -24,6 +24,8 @@
  */
 
 final class RenderViewTransitionCaptureWrapper: RenderReplacedWrapper {
+  override func renderName() -> String { return "RenderViewTransitionCapture" }
+
   convenience init(type: RenderObjectWrapper.`Type`, document: Document, style: RenderStyleWrapper)
   {
     // TODO(asuhan): implement this

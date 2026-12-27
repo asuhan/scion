@@ -24,6 +24,8 @@
  */
 
 class RenderMediaWrapper: RenderImageWrapper {
+  override func renderName() -> String { return "RenderMedia" }
+
   override final func shouldDisplayBrokenImageIcon() -> Bool { return false }
 
   override func layout() {

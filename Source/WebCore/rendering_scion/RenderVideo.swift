@@ -24,6 +24,8 @@
  */
 
 final class RenderVideoWrapper: RenderMediaWrapper {
+  override func renderName() -> String { return "RenderVideo" }
+
   func hasDefaultObjectSize() -> Bool {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

@@ -19,6 +19,8 @@
  */
 
 final class RenderProgressWrapper: RenderBlockFlowWrapper {
+  override func renderName() -> String { return "RenderProgress" }
+
   override func computeLogicalHeight(logicalHeight: LayoutUnit, logicalTop: LayoutUnit)
     -> LogicalExtentComputedValues
   {

@@ -493,7 +493,6 @@ class RenderObjectWrapper: CachedImageClientWrapper {
     return RenderTheme.singleton()
   }
 
-  // TODO(asuhan): override in all subclasses
   func renderName() -> String { fatalError("Not reached") }
 
   func parent() -> RenderElementWrapper? {

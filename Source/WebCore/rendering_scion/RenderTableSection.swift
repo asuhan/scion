@@ -145,6 +145,12 @@ private func physicalBorderForDirection(
 }
 
 final class RenderTableSectionWrapper: RenderBoxWrapper {
+  override func renderName() -> String {
+    assert(isNativeImpl())
+    return (isAnonymous() || isPseudoElement())
+      ? "RenderTableSection (anonymous)" : "RenderTableSection"
+  }
+
   init(element: ElementWrapper, style: RenderStyleWrapper) {
     super.init(.TableSection, element, style)
     setInline(false)

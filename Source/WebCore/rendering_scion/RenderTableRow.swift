@@ -39,6 +39,11 @@ private func borderWidthChanged(_ oldStyle: RenderStyleWrapper, _ newStyle: Rend
 }
 
 final class RenderTableRowWrapper: RenderBoxWrapper {
+  override func renderName() -> String {
+    assert(isNativeImpl())
+    return (isAnonymous() || isPseudoElement()) ? "RenderTableRow (anonymous)" : "RenderTableRow"
+  }
+
   init(element: ElementWrapper, style: RenderStyleWrapper) {
     super.init(.TableRow, element, style)
     setInline(false)

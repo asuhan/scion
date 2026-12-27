@@ -200,6 +200,23 @@ private func resolveContentDistributionFallback(distribution: ContentDistributio
 }
 
 final class RenderGridWrapper: RenderBlockWrapper {
+  override func renderName() -> String {
+    assert(isNativeImpl())
+    if isFloating() {
+      return "RenderGrid (floating)"
+    }
+    if isOutOfFlowPositioned() {
+      return "RenderGrid (positioned)"
+    }
+    if isAnonymous() {
+      return "RenderGrid (generated)"
+    }
+    if isRelativelyPositioned() {
+      return "RenderGrid (relative positioned)"
+    }
+    return "RenderGrid"
+  }
+
   init(element: ElementWrapper, style: RenderStyleWrapper) {
     super.init(.Grid, element, style, [])
     grid = GridWrapper(renderGrid: self)

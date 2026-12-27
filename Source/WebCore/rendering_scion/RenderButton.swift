@@ -30,6 +30,8 @@ private func synthesizedBaselineFromContentBox(box: RenderBoxWrapper, direction:
 }
 
 final class RenderButtonWrapper: RenderFlexibleBoxWrapper {
+  override func renderName() -> String { return "RenderButton" }
+
   init(_ element: HTMLFormControlElementWrapper, _ style: RenderStyleWrapper) {
     super.init(type: .Button, element: element, style: style)
     assert(isRenderButton())

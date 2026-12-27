@@ -49,6 +49,8 @@ private func reversed(_ string: StringWrapperView) -> StringWrapper {
 }
 
 final class RenderListMarkerWrapper: RenderBoxWrapper {
+  override func renderName() -> String { return "RenderListMarker" }
+
   init(listItem: RenderListItemWrapper, style: RenderStyleWrapper) {
     m_listItem = listItem
     super.init(.ListMarker, listItem.document(), style)

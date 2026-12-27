@@ -70,6 +70,8 @@ private func resetFrameRendererAndDescendants(
 }
 
 final class RenderFrameSetWrapper: RenderBoxWrapper {
+  override func renderName() -> String { return "RenderFrameSet" }
+
   func frameSetElement() -> HTMLFrameSetElementWrapper {
     // TODO(asuhan): implement this
     fatalError("Not implemented")

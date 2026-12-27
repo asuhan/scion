@@ -27,6 +27,8 @@
 import wk_interop
 
 class RenderMultiColumnFlowWrapper: RenderFragmentedFlowWrapper {
+  override func renderName() -> String { return "RenderMultiColumnFlowThread" }
+
   init(document: Document, style: RenderStyleWrapper) {
     super.init(.MultiColumnFlow, document, style)
     setFragmentedFlowState(.InsideFlow)

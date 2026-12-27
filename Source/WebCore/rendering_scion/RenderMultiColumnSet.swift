@@ -50,6 +50,8 @@ private func precedesRenderer(renderer: RenderObjectWrapper?, boundary: RenderOb
 // Column spans result in the creation of new column sets as well, since a spanning fragment has to be placed in between the column sets that
 // come before and after the span.
 final class RenderMultiColumnSetWrapper: RenderFragmentContainerSetWrapper {
+  override func renderName() -> String { return "RenderMultiColumnSet" }
+
   init(fragmentedFlow: RenderFragmentedFlowWrapper, style: RenderStyleWrapper) {
     super.init(.MultiColumnSet, fragmentedFlow.document(), style, fragmentedFlow)
     maxColumnHeight = RenderFragmentedFlowWrapper.maxLogicalHeight()

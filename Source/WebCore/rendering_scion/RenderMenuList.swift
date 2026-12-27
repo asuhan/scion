@@ -27,6 +27,8 @@ import wk_interop
 
 // TODO(asuhan): inherit from PopupMenuClient as well
 final class RenderMenuListWrapper: RenderFlexibleBoxWrapper {
+  override func renderName() -> String { return "RenderMenuList" }
+
   private func selectElement() -> HTMLSelectElementWrapper {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
