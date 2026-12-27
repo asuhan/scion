@@ -287,6 +287,11 @@ extern "C" WEBCORE_EXPORT void GraphicsContext_drawFocusRingRects(void* p, const
     static_cast<WebCore::GraphicsContext*>(p)->drawFocusRing(rects, outlineOffset, outlineWidth, toColor(srgba));
 }
 
+extern "C" WEBCORE_EXPORT void GraphicsContext_drawFocusRingPath(void* p, const void* path, float outlineWidth, ColorRaw srgba)
+{
+    static_cast<WebCore::GraphicsContext*>(p)->drawFocusRing(*static_cast<const WebCore::Path*>(path), outlineWidth, toColor(srgba));
+}
+
 extern "C" WEBCORE_EXPORT void GraphicsContext_fillRectComposite(void* p, FloatRectRaw rect_raw, ColorRaw srgba, uint8_t op, uint8_t blendMode)
 {
     static_cast<WebCore::GraphicsContext*>(p)->fillRect({ rect_raw.x, rect_raw.y, rect_raw.width, rect_raw.height }, toColor(srgba), static_cast<WebCore::CompositeOperator>(op), static_cast<WebCore::BlendMode>(blendMode));

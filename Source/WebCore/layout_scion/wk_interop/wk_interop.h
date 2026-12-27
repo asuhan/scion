@@ -2363,6 +2363,8 @@ void GraphicsContext_fillEllipse(void*, struct FloatRectRaw);
 void GraphicsContext_strokeEllipse(void*, struct FloatRectRaw);
 void GraphicsContext_fillRectWithClipping(void*, struct FloatRectRaw, bool);
 void GraphicsContext_fillRect(void* p, struct FloatRectRaw, struct ColorRaw);
+void GraphicsContext_drawFocusRingPath(void*, const void* path, float outlineWidth, struct ColorRaw);
+void* PathUtilities_pathWithShrinkWrappedRectsForOutline(const float* rects, uint64_t count, struct BorderDataRadiiRaw, float outlineOffset, uint8_t direction, uint8_t writingMode, float deviceScaleFactor);
 void GraphicsContext_drawFocusRingRects(void*, const struct FloatRectRaw*, uint64_t, float outlineOffset, float outlineWidth, struct ColorRaw);
 void GraphicsContext_fillRectComposite(void* p, struct FloatRectRaw, struct ColorRaw, uint8_t, uint8_t);
 struct ImagePaintingOptionsRaw {

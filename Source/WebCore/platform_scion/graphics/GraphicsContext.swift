@@ -486,8 +486,7 @@ class GraphicsContextWrapper {
   // Focus Rings
 
   func drawFocusRing(_ path: PathWrapper, _ outlineWidth: Float32, _ color: ColorWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    wk_interop.GraphicsContext_drawFocusRingPath(p!, path.interop(), outlineWidth, color.raw())
   }
 
   func drawFocusRing(

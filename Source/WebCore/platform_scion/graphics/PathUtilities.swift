@@ -23,12 +23,17 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+import wk_interop
+
 class PathUtilities {
   static func pathWithShrinkWrappedRectsForOutline(
     rects: [FloatRectWrapper], borderData: BorderData, outlineOffset: Float32,
     direction: TextDirection, writingMode: WritingMode, deviceScaleFactor: Float32
   ) -> PathWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    let rectsRaw = rects.flatMap { [$0.x(), $0.y(), $0.width(), $0.height()] }
+    return PathWrapper(
+      owned: wk_interop.PathUtilities_pathWithShrinkWrappedRectsForOutline(
+        rectsRaw, UInt64(rects.count), borderData.radii.raw(), outlineOffset, direction.rawValue,
+        writingMode.rawValue, deviceScaleFactor)!)
   }
 }

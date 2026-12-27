@@ -54,6 +54,9 @@ private func convertRoundedRectRadii(_ radii: RoundedRectRadii) -> RoundedRectRa
 class PathWrapper {
   init() { p = wk_interop.Path_create() }
 
+  // Takes over the C++ path at |owned|.
+  init(owned: UnsafeMutableRawPointer) { p = owned }
+
   init(points: [FloatPoint]) { p = createFromPoints(points) }
 
   deinit { wk_interop.Path_destroy(p) }

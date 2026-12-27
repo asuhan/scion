@@ -42,6 +42,7 @@
 #include "MotionPath.h"
 #include "Pagination.h"
 #include "PathTraversalState.h"
+#include "PathUtilities.h"
 #include "QuotesData.h"
 #include "RenderBlock.h"
 #include "RenderObject.h"
@@ -616,6 +617,22 @@ extern "C" WEBCORE_EXPORT RoundedRectRaw RenderStyle_getRoundedInnerBorderFor(
         { rounded_rect.radii().bottomRight().width().rawValue(), rounded_rect.radii().bottomRight().height().rawValue() },
     };
     return { convertLayoutRect(rounded_rect.rect()), rounded_radii };
+}
+
+// Lives here for the radii conversions. The caller owns the path.
+extern "C" WEBCORE_EXPORT void* PathUtilities_pathWithShrinkWrappedRectsForOutline(const float* rects_raw, uint64_t count, BorderDataRadiiRaw radii, float outlineOffset, uint8_t direction, uint8_t writingMode, float deviceScaleFactor)
+{
+    // Four floats per rectangle: x, y, width and height.
+    Vector<WebCore::FloatRect> rects(count, [&](size_t i) {
+        return WebCore::FloatRect { rects_raw[4 * i], rects_raw[4 * i + 1], rects_raw[4 * i + 2], rects_raw[4 * i + 3] };
+    });
+    // Only a style can set the radii of its border, and the path only depends on those.
+    auto style = WebCore::RenderStyle::create();
+    style.setBorderTopLeftRadius(lengthSize(radii.topLeft));
+    style.setBorderTopRightRadius(lengthSize(radii.topRight));
+    style.setBorderBottomLeftRadius(lengthSize(radii.bottomLeft));
+    style.setBorderBottomRightRadius(lengthSize(radii.bottomRight));
+    return new WebCore::Path(WebCore::PathUtilities::pathWithShrinkWrappedRectsForOutline(rects, style.border(), outlineOffset, static_cast<WebCore::TextDirection>(direction), static_cast<WebCore::WritingMode>(writingMode), deviceScaleFactor));
 }
 
 extern "C" WEBCORE_EXPORT void RenderStyle_setUsedZIndex(const void* p, int32_t index)
