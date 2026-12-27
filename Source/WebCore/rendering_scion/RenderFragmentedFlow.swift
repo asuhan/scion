@@ -280,12 +280,38 @@ class RenderFragmentedFlowWrapper: RenderBlockFlowWrapper {
   func absoluteQuadsForBox(
     _ quads: inout [FloatQuad], _ wasFixed: inout Bool?, _ box: RenderBoxWrapper
   ) -> Bool {
+    assert(isNativeImpl())
     if !hasValidFragmentInfo() {
       return false
     }
 
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    let boxRect = FloatRectWrapper(
+      x: 0, y: 0, width: box.width().toFloat(), height: box.height().toFloat())
+    let boxRectInFlowCoordinates = LayoutRectWrapper(
+      r: box.localToContainerQuad(localQuad: FloatQuad(inRect: boxRect), container: self)
+        .boundingBox())
+
+    guard let (startFragment, endFragment) = computedFragmentRangeForBox(box: box) else {
+      return false
+    }
+
+    let it = fragmentList.find(value: startFragment)
+    let end = fragmentList.end()
+    while it != end {
+      let fragment = *it
+      for rect in fragment.fragmentRectsForFlowContentRect(boxRectInFlowCoordinates) {
+        quads.append(
+          fragment.localToAbsoluteQuad(
+            FloatQuad(inRect: rect.FloatRect()), .UseTransforms, &wasFixed))
+      }
+
+      if fragment === endFragment {
+        break
+      }
+      ++it
+    }
+
+    return true
   }
 
   func fragmentedFlowDescendantBoxLaidOut(descendant: RenderBoxWrapper) {}

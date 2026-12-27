@@ -466,6 +466,52 @@ class RenderFragmentContainerWrapper: RenderBlockFlowWrapper {
     return clipRect
   }
 
+  final func fragmentedFlowContentRectangle(
+    _ rect: LayoutRectWrapper, _ fragmentedFlowPortionRect: LayoutRectWrapper,
+    _ fragmentLocation: LayoutPointWrapper,
+    _ fragmentedFlowPortionClipRect: LayoutRectWrapper? = nil
+  ) -> LayoutRectWrapper {
+    assert(isNativeImpl())
+    var clippedRect = rect
+
+    if fragmentedFlowPortionClipRect != nil {
+      var flippedFragmentedFlowPortionClipRect = fragmentedFlowPortionClipRect!
+      fragmentedFlow()!.flipForWritingMode(rect: &flippedFragmentedFlowPortionClipRect)
+      _ = clippedRect.edgeInclusiveIntersect(flippedFragmentedFlowPortionClipRect)  // edgeInclusiveIntersect to avoid rects with zero height or width becoming zero-sized.
+    }
+
+    var flippedFragmentedFlowPortionRect = fragmentedFlowPortionRect
+    fragmentedFlow()!.flipForWritingMode(rect: &flippedFragmentedFlowPortionRect)
+
+    // Put the fragment rect into the fragment's physical coordinate space.
+    clippedRect.setLocation(
+      location: fragmentLocation
+        + (clippedRect.location() - flippedFragmentedFlowPortionRect.location()))
+
+    // Now switch to the fragment's writing mode coordinate space and let it repaint itself.
+    flipForWritingMode(rect: &clippedRect)
+
+    return clippedRect
+  }
+
+  func fragmentRectsForFlowContentRect(_ contentRect: LayoutRectWrapper) -> [LayoutRectWrapper] {
+    assert(isNativeImpl())
+    let portionRect = fragmentedFlowPortionRect()
+    let fragmentLocation = contentBoxRect().location()
+
+    var fragmentRect = contentRect
+
+    var flippedFragmentedFlowPortionRect = portionRect
+    fragmentedFlow()!.flipForWritingMode(rect: &flippedFragmentedFlowPortionRect)
+    fragmentRect.setLocation(
+      location: fragmentLocation
+        + (fragmentRect.location() - flippedFragmentedFlowPortionRect.location()))
+
+    flipForWritingMode(rect: &fragmentRect)
+
+    return [fragmentRect]
+  }
+
   func repaintFragmentedFlowContentRectangle(
     _ repaintRect: LayoutRectWrapper, _ fragmentedFlowPortionRect: LayoutRectWrapper,
     _ fragmentLocation: LayoutPointWrapper,

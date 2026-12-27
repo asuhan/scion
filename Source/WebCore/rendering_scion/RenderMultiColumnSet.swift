@@ -992,6 +992,79 @@ final class RenderMultiColumnSetWrapper: RenderFragmentContainerSetWrapper {
     return colLogicalTop
   }
 
+  override final func fragmentRectsForFlowContentRect(_ rect: LayoutRectWrapper)
+    -> [LayoutRectWrapper]
+  {
+    assert(isNativeImpl())
+    var fragmentedFlowRect = rect
+    fragmentedFlow()!.flipForWritingMode(rect: &fragmentedFlowRect)
+
+    let logicalTop = isHorizontalWritingMode() ? fragmentedFlowRect.y() : fragmentedFlowRect.x()
+    let logicalBottom =
+      isHorizontalWritingMode() ? fragmentedFlowRect.maxY() : fragmentedFlowRect.maxX()
+
+    let (firstColumn, lastColumn) = firstAndLastColumnsFromOffsets(logicalTop, logicalBottom)
+
+    var perColumnRects: [LayoutRectWrapper] = []
+
+    let colGap = columnGap()
+    let colCount = columnCount()
+    var i = firstColumn
+    while i <= lastColumn {
+      var colRect = columnRectAt(i)
+      flipForWritingMode(rect: &colRect)
+
+      let fragmentedFlowPortion = fragmentedFlowPortionRectAt(i)
+      let fragmentedFlowOverflowPortion = fragmentedFlowPortionOverflowRect(
+        fragmentedFlowPortion, i, colCount, colGap)
+
+      var rectInColumn = fragmentedFlowContentRectangle(
+        rect, fragmentedFlowPortion, colRect.location(), fragmentedFlowOverflowPortion)
+      flipForWritingMode(rect: &rectInColumn)
+      perColumnRects.append(rectInColumn)
+      i += 1
+    }
+
+    return perColumnRects
+  }
+
+  private func firstAndLastColumnsFromOffsets(_ topOffset: LayoutUnit, _ bottomOffset: LayoutUnit)
+    -> (UInt32, UInt32)
+  {
+    let portionRect = fragmentedFlowPortionRect()
+
+    // Handle the offset being out of range.
+    let fragmentedFlowLogicalTop = isHorizontalWritingMode() ? portionRect.y() : portionRect.x()
+    let fragmentedFlowLogicalBottom =
+      isHorizontalWritingMode() ? portionRect.maxY() : portionRect.maxX()
+
+    let computeColumnIndex = { [self] (_ offset: LayoutUnit, _ isBottom: Bool) -> UInt32 in
+      if offset < fragmentedFlowLogicalTop {
+        return 0
+      }
+
+      if offset >= fragmentedFlowLogicalBottom {
+        return columnCount() - 1
+      }
+
+      // Sometimes computedColumnHeight() is 0 here: see https://bugs.webkit.org/show_bug.cgi?id=132884
+      if !computedColumnHeight.bool() {
+        return 0
+      }
+
+      var columnIndex = (offset - fragmentedFlowLogicalTop).float() / computedColumnHeight.float()
+      if isBottom && columnIndex == columnIndex.rounded(.towardZero) && bottomOffset > topOffset
+        && columnIndex > 0
+      {
+        columnIndex -= 1
+      }
+
+      return UInt32(columnIndex)
+    }
+
+    return (computeColumnIndex(topOffset, false), computeColumnIndex(bottomOffset, true))
+  }
+
   private func fragmentedFlowPortionRectAt(_ index: UInt32) -> LayoutRectWrapper {
     var portionRect = fragmentedFlowPortionRect()
     if isHorizontalWritingMode() {
