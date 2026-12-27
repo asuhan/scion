@@ -8696,3 +8696,11 @@ func RenderBoxScion_createAnonymousBoxWithSameTypeAs(
   let renderer = createRenderObjectWrapperOrNative(rendererRaw) as! RenderBoxWrapper
   return wkRenderObject(box.createAnonymousBoxWithSameTypeAs(renderer: renderer))
 }
+
+@_cdecl("RenderGridScion_explicitGridStartForDirection")
+func RenderGridScion_explicitGridStartForDirection(
+  _ raw: UnsafeRawPointer, _ isForColumns: Bool
+) -> UInt32 {
+  let grid = Unmanaged<RenderGridWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return grid.currentGrid().explicitGridStart(direction: isForColumns ? .ForColumns : .ForRows)
+}

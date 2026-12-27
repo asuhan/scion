@@ -6216,7 +6216,7 @@ bool RenderElementScion::isVisibleInViewport() const
 
 VisibleInViewportState RenderElementScion::imageFrameAvailable(CachedImage& image, ImageAnimatingState animatingState, const IntRect* changeRect)
 {
-    return static_cast<VisibleInViewportState>(RenderElementScion_imageFrameAvailable(m_handle, &image, static_cast<uint8_t>(animatingState), changeRect, changeRect ? IntRectRaw { { changeRect->x(), changeRect->y() }, { changeRect->width(), changeRect->height() } } : IntRectRaw { }));
+    return static_cast<VisibleInViewportState>(RenderElementScion_imageFrameAvailable(m_handle, &image, static_cast<uint8_t>(animatingState), changeRect, changeRect ? IntRectRaw { { changeRect->x(), changeRect->y() }, { changeRect->width(), changeRect->height() } } : IntRectRaw {}));
 }
 
 VisibleInViewportState RenderElementScion::imageVisibleInViewport(const Document& document) const
@@ -6438,6 +6438,23 @@ void RenderTextControlSingleLineScion::setScrollLeft(int position, const void* o
 void RenderTextControlSingleLineScion::setScrollTop(int position, const void* options)
 {
     RenderBoxScion_setScrollTop(m_handle, position, options);
+}
+
+extern "C" uint32_t RenderGridScion_explicitGridStartForDirection(const void*, bool isForColumns);
+
+std::optional<RenderObject::RepaintRects> RenderInlineScion::computeVisibleRectsInContainer(const RenderObject::RepaintRects& rects, const RenderLayerModelObject* container, RenderObject::VisibleRectContext context) const
+{
+    return RenderObjectScion(m_handle).computeVisibleRectsInContainer(rects, container, context);
+}
+
+void RenderInlineScion::mapLocalToContainer(const RenderLayerModelObject* ancestorContainer, TransformState& transformState, OptionSet<MapCoordinatesMode> mode, bool* wasFixed) const
+{
+    RenderObjectScion_mapLocalToContainer(m_handle, const_cast<RenderLayerModelObject*>(ancestorContainer), &transformState, mode.toRaw(), wasFixed);
+}
+
+unsigned RenderGridScion::explicitGridStartForDirection(GridTrackSizingDirection direction) const
+{
+    return RenderGridScion_explicitGridStartForDirection(m_handle, direction == GridTrackSizingDirection::ForColumns);
 }
 
 }

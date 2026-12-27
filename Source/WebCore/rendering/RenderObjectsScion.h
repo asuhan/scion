@@ -1370,6 +1370,9 @@ public:
 
     void updateHitTestResult(HitTestResult&, const LayoutPoint&);
 
+    std::optional<RenderObject::RepaintRects> computeVisibleRectsInContainer(const RenderObject::RepaintRects&, const RenderLayerModelObject* container, RenderObject::VisibleRectContext) const;
+    void mapLocalToContainer(const RenderLayerModelObject*, TransformState&, OptionSet<MapCoordinatesMode>, bool* wasFixed) const;
+
 private:
     void* m_handle;
 };
@@ -2318,6 +2321,8 @@ public:
     void dirtyGrid(bool subgridChanged);
 
     unsigned autoRepeatCountForDirection(GridTrackSizingDirection) const;
+
+    unsigned explicitGridStartForDirection(GridTrackSizingDirection) const;
 
 private:
     void* m_handle;
