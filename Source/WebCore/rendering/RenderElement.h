@@ -319,11 +319,7 @@ public:
         if (m_scion) { ASSERT_NOT_REACHED(); }
         return !isInline() && !isFloatingOrOutOfFlowPositioned() && parent() && parent()->isRenderDeprecatedFlexibleBox();
     }
-    bool isFlexItemIncludingDeprecated() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return !isInline() && !isFloatingOrOutOfFlowPositioned() && parent() && parent()->isFlexibleBoxIncludingDeprecated();
-    }
+    bool isFlexItemIncludingDeprecated() const;
 
     virtual LayoutRect paintRectToClipOutFromBorder(const LayoutRect&) { return { }; }
     void paintFocusRing(const PaintInfo&, const RenderStyle&, const Vector<LayoutRect>& focusRingRects) const;

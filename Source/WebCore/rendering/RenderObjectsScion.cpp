@@ -6457,4 +6457,30 @@ unsigned RenderGridScion::explicitGridStartForDirection(GridTrackSizingDirection
     return RenderGridScion_explicitGridStartForDirection(m_handle, direction == GridTrackSizingDirection::ForColumns);
 }
 
+extern "C" bool RenderElementScion_isFlexItemIncludingDeprecated(const void*);
+extern "C" VisiblePositionRaw RenderBlockScion_positionForPoint(void*, LayoutPointRaw, bool, void*);
+extern "C" void RenderDeprecatedFlexibleBoxScion_layoutBlock(void*, bool);
+extern "C" bool LegacyRenderSVGRootScion_isEmbeddedThroughFrameContainingSVGDocument(const void*);
+
+bool RenderElementScion::isFlexItemIncludingDeprecated() const
+{
+    return RenderElementScion_isFlexItemIncludingDeprecated(m_handle);
+}
+
+VisiblePosition RenderBlockScion::positionForPoint(const LayoutPoint& point, HitTestSource source, const RenderFragmentContainer* fragment)
+{
+    auto raw = RenderBlockScion_positionForPoint(m_handle, { point.x().rawValue(), point.y().rawValue() }, static_cast<bool>(source), fragment ? fragment->scion() : nullptr);
+    return { positionFromRaw(raw.deepPosition), static_cast<Affinity>(raw.affinity) };
+}
+
+void RenderDeprecatedFlexibleBoxScion::layoutBlock(bool relayoutChildren)
+{
+    RenderDeprecatedFlexibleBoxScion_layoutBlock(m_handle, relayoutChildren);
+}
+
+bool LegacyRenderSVGRootScion::isEmbeddedThroughFrameContainingSVGDocument() const
+{
+    return LegacyRenderSVGRootScion_isEmbeddedThroughFrameContainingSVGDocument(m_handle);
+}
+
 }

@@ -833,6 +833,8 @@ public:
 
     bool hasPausedImageAnimations() const;
 
+    bool isFlexItemIncludingDeprecated() const;
+
 private:
     void* m_handle;
 };
@@ -1476,6 +1478,8 @@ public:
     const RenderStyle& outlineStyleForRepaint() const;
 
     LayoutUnit intrinsicBorderForFieldset() const;
+
+    VisiblePosition positionForPoint(const LayoutPoint&, HitTestSource, const RenderFragmentContainer*);
 
 private:
     void* m_handle;
@@ -2177,6 +2181,8 @@ public:
 
     std::optional<FloatRect> computeFloatVisibleRectInContainer(const FloatRect&, const RenderLayerModelObject* container, RenderObject::VisibleRectContext) const;
 
+    bool isEmbeddedThroughFrameContainingSVGDocument() const;
+
 private:
     void* m_handle;
 };
@@ -2337,6 +2343,8 @@ public:
 
     void setWk(void*);
     bool isStretchingChildren() const;
+
+    void layoutBlock(bool relayoutChildren);
 
 private:
     void* m_handle;

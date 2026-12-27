@@ -8704,3 +8704,42 @@ func RenderGridScion_explicitGridStartForDirection(
   let grid = Unmanaged<RenderGridWrapper>.fromOpaque(raw).takeUnretainedValue()
   return grid.currentGrid().explicitGridStart(direction: isForColumns ? .ForColumns : .ForRows)
 }
+
+@_cdecl("RenderElementScion_isFlexItemIncludingDeprecated")
+func RenderElementScion_isFlexItemIncludingDeprecated(_ raw: UnsafeRawPointer) -> Bool {
+  let element = Unmanaged<RenderElementWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return element.isFlexItemIncludingDeprecated()
+}
+
+@_cdecl("RenderBlockScion_positionForPoint")
+func RenderBlockScion_positionForPoint(
+  _ blockRaw: UnsafeMutableRawPointer, _ pointRaw: LayoutPointRaw, _ sourceRaw: Bool,
+  _ fragmentRaw: UnsafeMutableRawPointer?
+) -> VisiblePositionRaw {
+  let block = Unmanaged<RenderBlockWrapper>.fromOpaque(blockRaw).takeUnretainedValue()
+  var fragment: RenderFragmentContainerWrapper? = nil
+  if let fragmentRaw {
+    fragment = Unmanaged<RenderFragmentContainerWrapper>.fromOpaque(fragmentRaw)
+      .takeUnretainedValue()
+  }
+  return block.positionForPoint(
+    convertLayoutPointRaw(pointRaw), sourceRaw ? .User : .Script, fragment
+  ).raw()
+}
+
+@_cdecl("RenderDeprecatedFlexibleBoxScion_layoutBlock")
+func RenderDeprecatedFlexibleBoxScion_layoutBlock(
+  _ raw: UnsafeMutableRawPointer, _ relayoutChildren: Bool
+) {
+  let flexibleBox = Unmanaged<RenderDeprecatedFlexibleBoxWrapper>.fromOpaque(raw)
+    .takeUnretainedValue()
+  flexibleBox.layoutBlock(relayoutChildren: relayoutChildren)
+}
+
+@_cdecl("LegacyRenderSVGRootScion_isEmbeddedThroughFrameContainingSVGDocument")
+func LegacyRenderSVGRootScion_isEmbeddedThroughFrameContainingSVGDocument(
+  _ raw: UnsafeRawPointer
+) -> Bool {
+  let object = Unmanaged<LegacyRenderSVGRootWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return object.isEmbeddedThroughFrameContainingSVGDocument()
+}

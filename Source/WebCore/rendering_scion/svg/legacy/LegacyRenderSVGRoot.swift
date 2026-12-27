@@ -90,11 +90,11 @@ final class LegacyRenderSVGRootWrapper: RenderReplacedWrapper {
     return rectsInContainer.clippedOverflowRect.FloatRect()
   }
 
-  private func isEmbeddedThroughFrameContainingSVGDocument() -> Bool {
+  func isEmbeddedThroughFrameContainingSVGDocument() -> Bool {
     assert(isNativeImpl())
     // If our frame has an owner renderer, we're embedded through eg. object/embed/iframe,
     // but we only negotiate if we're in an SVG document inside object/embed, not iframe.
-    if frame().ownerRenderer() == nil || frame().ownerRenderer()!.isRenderEmbeddedObject()
+    if frame().ownerRenderer() == nil || !frame().ownerRenderer()!.isRenderEmbeddedObject()
       || !isDocumentElementRenderer()
     {
       return false

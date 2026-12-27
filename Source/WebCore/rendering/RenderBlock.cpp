@@ -2361,7 +2361,7 @@ static inline bool isChildHitTestCandidate(const RenderBox& box, const RenderFra
 
 VisiblePosition RenderBlock::positionForPoint(const LayoutPoint& point, HitTestSource source, const RenderFragmentContainer* fragment)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->positionForPoint(point, source, fragment); }
     if (isRenderTable())
         return RenderBox::positionForPoint(point, source, fragment);
 

@@ -3180,6 +3180,12 @@ bool RenderElement::createsNewFormattingContext() const
         || style().specifiesColumns() || style().columnSpan() == ColumnSpan::All || style().display() == DisplayType::FlowRoot || establishesIndependentFormattingContext();
 }
 
+bool RenderElement::isFlexItemIncludingDeprecated() const
+{
+    if (m_scion) { return m_scion->isFlexItemIncludingDeprecated(); }
+    return !isInline() && !isFloatingOrOutOfFlowPositioned() && parent() && parent()->isFlexibleBoxIncludingDeprecated();
+}
+
 bool RenderElement::establishesIndependentFormattingContext() const
 {
     if (m_scion) { ASSERT_NOT_REACHED(); }

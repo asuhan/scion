@@ -322,7 +322,7 @@ static void repaintChildrenDuringLayoutIfMoved(RenderDeprecatedFlexibleBox* box,
 
 void RenderDeprecatedFlexibleBox::layoutBlock(bool relayoutChildren, LayoutUnit)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->layoutBlock(relayoutChildren); }
     ASSERT(needsLayout());
 
     if (!relayoutChildren && simplifiedLayout())
