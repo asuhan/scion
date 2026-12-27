@@ -407,6 +407,11 @@ extern "C" WEBCORE_EXPORT void GraphicsContext_strokeRect(void* p, FloatRectRaw 
     static_cast<WebCore::GraphicsContext*>(p)->strokeRect({ rect_raw.x, rect_raw.y, rect_raw.width, rect_raw.height }, lineWidth);
 }
 
+extern "C" WEBCORE_EXPORT void GraphicsContext_setLineDash(void* p, const double* dashes, uint64_t dashesCount, float dashOffset)
+{
+    static_cast<WebCore::GraphicsContext*>(p)->setLineDash(WebCore::DashArray(std::span { dashes, static_cast<size_t>(dashesCount) }), dashOffset);
+}
+
 extern "C" WEBCORE_EXPORT void GraphicsContext_setLineCap(void* p, uint8_t lineCap)
 {
     static_cast<WebCore::GraphicsContext*>(p)->setLineCap(static_cast<WebCore::LineCap>(lineCap));

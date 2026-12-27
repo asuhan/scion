@@ -296,8 +296,9 @@ class GraphicsContextWrapper {
   func setLineCap(lineCap: LineCap) { wk_interop.GraphicsContext_setLineCap(p!, lineCap.rawValue) }
 
   func setLineDash(dashArray: DashArray, dashOffset: Float32) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    dashArray.withUnsafeBufferPointer {
+      wk_interop.GraphicsContext_setLineDash(p!, $0.baseAddress, UInt64($0.count), dashOffset)
+    }
   }
 
   func setLineJoin(lineJoin: LineJoin) {

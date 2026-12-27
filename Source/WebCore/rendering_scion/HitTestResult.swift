@@ -29,8 +29,10 @@ enum HitTestProgress {
 
 struct HitTestResultWrapper {
   init(_ other: HitTestLocationWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    hitTestLocation = other
+    m_innerNode = nil
+    m_innerNonSharedNode = nil
+    localPoint = LayoutPointWrapper()
   }
 
   mutating func setInnerNode(_ node: NodeWrapper) { m_innerNode = node }

@@ -194,7 +194,11 @@ class PaintInfoWrapper {
   }
 
   func deepCopy() -> PaintInfoWrapper {
-    if n == nil { return PaintInfoWrapper(p: wk_interop.PaintInfo_deepCopy(p!)!, owner: true) }
+    if n == nil {
+      let copy = PaintInfoWrapper(p: wk_interop.PaintInfo_deepCopy(p!)!, owner: true)
+      copy.interopOutlineObjects = interopOutlineObjects
+      return copy
+    }
     return PaintInfoWrapper(n: n!)
   }
 
@@ -252,16 +256,12 @@ class PaintInfoWrapper {
   // used to list outlines that should be painted by a block with inline children
   var outlineObjects: WeakListHashSet<RenderInlineWrapper>? {
     get {
-      if n == nil {
-        // TODO(asuhan): implement this
-        fatalError("Not implemented")
-      }
+      if n == nil { return interopOutlineObjects }
       return n!.outlineObjects
     }
     set {
       if n == nil {
-        // TODO(asuhan): implement this correctly
-        assert(newValue?.isEmptyIgnoringNullReferences() ?? true)
+        interopOutlineObjects = newValue
         return
       }
       n!.outlineObjects = newValue
@@ -334,6 +334,9 @@ class PaintInfoWrapper {
   }
 
   func interop() -> UnsafeMutableRawPointer { return p! }
+
+  // The native painters both fill and paint these, the C++ paint info does not know them.
+  private var interopOutlineObjects: WeakListHashSet<RenderInlineWrapper>? = nil
 
   private struct native {
     var rect: LayoutRectWrapper

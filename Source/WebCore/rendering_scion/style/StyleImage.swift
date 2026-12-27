@@ -80,8 +80,15 @@ class StyleImage: Equatable {
     renderer: RenderElementWrapper?, intrinsicWidth: inout Length,
     intrinsicHeight: inout Length, intrinsicRatio: inout FloatSize
   ) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    var width: UnsafeRawPointer? = nil
+    var height: UnsafeRawPointer? = nil
+    var ratioWidth: Float32 = 0
+    var ratioHeight: Float32 = 0
+    wk_interop.StyleImage_computeIntrinsicDimensions(
+      p, wkRenderObject(renderer), &width, &height, &ratioWidth, &ratioHeight)
+    intrinsicWidth = Length(adopting: width!)
+    intrinsicHeight = Length(adopting: height!)
+    intrinsicRatio = FloatSize(width: ratioWidth, height: ratioHeight)
   }
 
   func imageScaleFactor() -> Float32 {

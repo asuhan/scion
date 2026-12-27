@@ -74,6 +74,19 @@ extern "C" WEBCORE_EXPORT void StyleImage_imageSize(const void* p, const void* r
     *height = size.height();
 }
 
+// The caller owns the lengths.
+extern "C" WEBCORE_EXPORT void StyleImage_computeIntrinsicDimensions(const void* p, const void* renderer_raw, const void** intrinsicWidth, const void** intrinsicHeight, float* ratioWidth, float* ratioHeight)
+{
+    WebCore::Length width;
+    WebCore::Length height;
+    WebCore::FloatSize ratio;
+    const_cast<WebCore::StyleImage*>(static_cast<const WebCore::StyleImage*>(p))->computeIntrinsicDimensions(static_cast<const WebCore::RenderElement*>(renderer_raw), width, height, ratio);
+    *intrinsicWidth = new WebCore::Length(WTFMove(width));
+    *intrinsicHeight = new WebCore::Length(WTFMove(height));
+    *ratioWidth = ratio.width();
+    *ratioHeight = ratio.height();
+}
+
 extern "C" WEBCORE_EXPORT float StyleImage_imageScaleFactor(const void* p)
 {
     return static_cast<const WebCore::StyleImage*>(p)->imageScaleFactor();

@@ -1880,6 +1880,7 @@ bool StyleImage_usesDataProtocol(const void*);
 bool StyleImage_hasImage(const void*);
 void StyleImage_imageSize(const void*, const void*, float, float*, float*);
 float StyleImage_imageScaleFactor(const void*);
+void StyleImage_computeIntrinsicDimensions(const void*, const void* renderer, const void** intrinsicWidth, const void** intrinsicHeight, float* ratioWidth, float* ratioHeight);
 bool StyleImage_imageHasNaturalDimensions(const void*);
 bool StyleImage_canRender(const void*, const void*, float);
 void* StyleImage_cachedImage(const void*);
@@ -2372,6 +2373,7 @@ void GraphicsContext_fillRectWithRoundedHole(void*, struct FloatRectRaw, struct 
 void GraphicsContext_clearRect(void*, struct FloatRectRaw);
 void GraphicsContext_strokeRect(void*, struct FloatRectRaw, float);
 void GraphicsContext_setLineCap(void*, uint8_t);
+void GraphicsContext_setLineDash(void*, const double* dashes, uint64_t dashesCount, float dashOffset);
 void GraphicsContext_setLineJoin(void*, uint8_t);
 void GraphicsContext_setMiterLimit(void*, float);
 void GraphicsContext_clip(void*, struct FloatRectRaw);
