@@ -71,11 +71,7 @@ public:
 
     void setScionHandle(void* handle);
 
-    HTMLFrameOwnerElement& frameOwnerElement() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return downcast<HTMLFrameOwnerElement>(nodeForNonAnonymous());
-    }
+    WEBCORE_EXPORT HTMLFrameOwnerElement& frameOwnerElement() const;
 
     Widget* widget() const;
     RefPtr<Widget> protectedWidget() const;

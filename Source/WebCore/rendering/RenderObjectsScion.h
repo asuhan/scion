@@ -835,6 +835,8 @@ public:
 
     bool isFlexItemIncludingDeprecated() const;
 
+    void resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(RenderFragmentedFlow*);
+
 private:
     void* m_handle;
 };
@@ -952,6 +954,11 @@ public:
     bool shouldPlaceVerticalScrollbarOnLeft() const;
 
     void* handle() const { return m_handle; }
+
+    bool startAnimation(double timeOffset, const Animation&, const BlendingKeyframes&);
+    void animationPaused(double timeOffset, const String& name);
+    void animationFinished(const String& name);
+    void transformRelatedPropertyDidChange();
 
 private:
     void* m_handle;
@@ -1328,6 +1335,8 @@ public:
     LayoutRect maskClipRect(const LayoutPoint&) const;
     LayoutUnit availableLogicalHeight(AvailableLogicalHeightType) const;
 
+    void removeFloatingAndInvalidateForLayout();
+
 private:
     void* m_handle;
 };
@@ -1480,6 +1489,8 @@ public:
     LayoutUnit intrinsicBorderForFieldset() const;
 
     VisiblePosition positionForPoint(const LayoutPoint&, HitTestSource, const RenderFragmentContainer*);
+
+    void resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(RenderFragmentedFlow*);
 
 private:
     void* m_handle;
@@ -2241,6 +2252,8 @@ public:
 
     void paint(PaintInfo&, const LayoutPoint&);
 
+    Element& element() const;
+
 private:
     void* m_handle;
 };
@@ -2433,6 +2446,10 @@ public:
     uint8_t updateWidgetPosition();
 
     bool requiresAcceleratedCompositing() const;
+
+    void paint(PaintInfo&, const LayoutPoint&);
+
+    HTMLFrameOwnerElement& frameOwnerElement() const;
 
 private:
     void* m_handle;

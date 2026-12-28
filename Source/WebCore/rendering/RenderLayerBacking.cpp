@@ -109,6 +109,26 @@
 #include <wtf/WeakListHashSet.h>
 #endif
 
+extern "C" WEBCORE_EXPORT bool RenderLayerBacking_startAnimation(void* p, double timeOffset, const void* animation, const void* keyframes)
+{
+    return static_cast<WebCore::RenderLayerBacking*>(p)->startAnimation(timeOffset, *static_cast<const WebCore::Animation*>(animation), *static_cast<const WebCore::BlendingKeyframes*>(keyframes));
+}
+
+extern "C" WEBCORE_EXPORT void RenderLayerBacking_animationPaused(void* p, double timeOffset, const void* name)
+{
+    static_cast<WebCore::RenderLayerBacking*>(p)->animationPaused(timeOffset, *static_cast<const String*>(name));
+}
+
+extern "C" WEBCORE_EXPORT void RenderLayerBacking_animationFinished(void* p, const void* name)
+{
+    static_cast<WebCore::RenderLayerBacking*>(p)->animationFinished(*static_cast<const String*>(name));
+}
+
+extern "C" WEBCORE_EXPORT void RenderLayerBacking_transformRelatedPropertyDidChange(void* p)
+{
+    static_cast<WebCore::RenderLayerBacking*>(p)->transformRelatedPropertyDidChange();
+}
+
 extern "C" WEBCORE_EXPORT bool RenderLayerBacking_paintsIntoWindow(const void* p)
 {
     return static_cast<const WebCore::RenderLayerBacking*>(p)->paintsIntoWindow();

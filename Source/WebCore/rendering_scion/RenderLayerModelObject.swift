@@ -68,6 +68,28 @@ class RenderLayerModelObjectWrapper: RenderElementWrapper {
     return m_layer
   }
 
+  func startAnimation(
+    _ timeOffset: Float64, _ animation: UnsafeRawPointer, _ keyframes: UnsafeRawPointer
+  ) -> Bool {
+    assert(isNativeImpl())
+    return layer()?.backing()?.startAnimation(timeOffset, animation, keyframes) ?? false
+  }
+
+  func animationPaused(_ timeOffset: Float64, _ name: StringWrapper) {
+    assert(isNativeImpl())
+    layer()?.backing()?.animationPaused(timeOffset, name)
+  }
+
+  func animationFinished(_ name: StringWrapper) {
+    assert(isNativeImpl())
+    layer()?.backing()?.animationFinished(name)
+  }
+
+  func transformRelatedPropertyDidChange() {
+    assert(isNativeImpl())
+    layer()?.backing()?.transformRelatedPropertyDidChange()
+  }
+
   func checkedLayer() -> RenderLayerWrapper? {
     if !isNativeImpl() {
       return layer()

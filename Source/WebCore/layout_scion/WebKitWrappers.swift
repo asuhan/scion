@@ -8743,3 +8743,64 @@ func LegacyRenderSVGRootScion_isEmbeddedThroughFrameContainingSVGDocument(
   let object = Unmanaged<LegacyRenderSVGRootWrapper>.fromOpaque(raw).takeUnretainedValue()
   return object.isEmbeddedThroughFrameContainingSVGDocument()
 }
+
+@_cdecl("RenderWidgetScion_paint")
+func RenderWidgetScion_paint(
+  _ widgetRaw: UnsafeMutableRawPointer, _ paintInfoRaw: UnsafeMutableRawPointer,
+  _ paintOffset: LayoutPointRaw
+) {
+  var paintInfo = PaintInfoWrapper(p: paintInfoRaw)
+  let widget = Unmanaged<RenderWidgetWrapper>.fromOpaque(widgetRaw).takeUnretainedValue()
+  widget.paint(paintInfo: &paintInfo, paintOffset: convertLayoutPointRaw(paintOffset))
+}
+
+@_cdecl("RenderBoxScion_removeFloatingAndInvalidateForLayout")
+func RenderBoxScion_removeFloatingAndInvalidateForLayout(_ boxRaw: UnsafeMutableRawPointer) {
+  let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  box.removeFloatingAndInvalidateForLayout()
+}
+
+@_cdecl("RenderElementScion_resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants")
+func RenderElementScion_resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(
+  _ elementRaw: UnsafeMutableRawPointer, _ fragmentedFlowRaw: UnsafeMutableRawPointer?
+) {
+  let element = Unmanaged<RenderElementWrapper>.fromOpaque(elementRaw).takeUnretainedValue()
+  var fragmentedFlow: RenderFragmentedFlowWrapper? = nil
+  if let fragmentedFlowRaw {
+    fragmentedFlow = Unmanaged<RenderFragmentedFlowWrapper>.fromOpaque(fragmentedFlowRaw)
+      .takeUnretainedValue()
+  }
+  element.resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(
+    fragmentedFlow: fragmentedFlow)
+}
+
+@_cdecl("RenderLayerModelObjectScion_startAnimation")
+func RenderLayerModelObjectScion_startAnimation(
+  _ raw: UnsafeMutableRawPointer, _ timeOffset: Float64, _ animation: UnsafeRawPointer,
+  _ keyframes: UnsafeRawPointer
+) -> Bool {
+  let renderer = Unmanaged<RenderLayerModelObjectWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return renderer.startAnimation(timeOffset, animation, keyframes)
+}
+
+@_cdecl("RenderLayerModelObjectScion_animationPaused")
+func RenderLayerModelObjectScion_animationPaused(
+  _ raw: UnsafeMutableRawPointer, _ timeOffset: Float64, _ name: UnsafeRawPointer
+) {
+  let renderer = Unmanaged<RenderLayerModelObjectWrapper>.fromOpaque(raw).takeUnretainedValue()
+  renderer.animationPaused(timeOffset, StringWrapper(p: name, owner: false))
+}
+
+@_cdecl("RenderLayerModelObjectScion_animationFinished")
+func RenderLayerModelObjectScion_animationFinished(
+  _ raw: UnsafeMutableRawPointer, _ name: UnsafeRawPointer
+) {
+  let renderer = Unmanaged<RenderLayerModelObjectWrapper>.fromOpaque(raw).takeUnretainedValue()
+  renderer.animationFinished(StringWrapper(p: name, owner: false))
+}
+
+@_cdecl("RenderLayerModelObjectScion_transformRelatedPropertyDidChange")
+func RenderLayerModelObjectScion_transformRelatedPropertyDidChange(_ raw: UnsafeMutableRawPointer) {
+  let renderer = Unmanaged<RenderLayerModelObjectWrapper>.fromOpaque(raw).takeUnretainedValue()
+  renderer.transformRelatedPropertyDidChange()
+}

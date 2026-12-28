@@ -68,6 +68,12 @@ RenderListItem::~RenderListItem()
     ASSERT(!m_marker);
 }
 
+Element& RenderListItem::element() const
+{
+    if (m_scion) { return m_scion->element(); }
+    return downcast<Element>(nodeForNonAnonymous());
+}
+
 void RenderListItem::setScionHandle(void* handle)
 {
     RenderBlockFlow::setScionHandle(handle);

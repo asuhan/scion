@@ -39,11 +39,7 @@ public:
 
     void setScionHandle(void* handle);
 
-    Element& element() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return downcast<Element>(nodeForNonAnonymous());
-    }
+    Element& element() const;
 
     int value() const;
     void updateValue();

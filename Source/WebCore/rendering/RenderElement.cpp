@@ -2894,7 +2894,7 @@ void RenderElement::removeFromRenderFragmentedFlowIncludingDescendants(bool shou
 
 void RenderElement::resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(RenderFragmentedFlow* fragmentedFlow)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(fragmentedFlow); return; }
     if (fragmentedFlow)
         fragmentedFlow->removeFlowChildInfo(*this);
 

@@ -52,6 +52,11 @@ extern "C" WEBCORE_EXPORT bool StyleImage_isLoaded(const void* p, const void* re
     return static_cast<const WebCore::StyleImage*>(p)->isLoaded(static_cast<const WebCore::RenderElement*>(renderer_raw));
 }
 
+extern "C" WEBCORE_EXPORT bool StyleImage_equals(const void* a, const void* b)
+{
+    return *static_cast<const WebCore::StyleImage*>(a) == *static_cast<const WebCore::StyleImage*>(b);
+}
+
 extern "C" WEBCORE_EXPORT bool StyleImage_errorOccurred(const void* p)
 {
     return static_cast<const WebCore::StyleImage*>(p)->errorOccurred();

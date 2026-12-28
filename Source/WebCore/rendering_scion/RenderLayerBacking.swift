@@ -3505,6 +3505,25 @@ final class RenderLayerBacking: GraphicsLayerClientWrapper {
   private var hasSubpixelRounding = false
   private var m_shouldPaintUsingCompositeCopy = false
 
+  // Animations and keyframes only pass through, they stay in C++.
+  func startAnimation(
+    _ timeOffset: Float64, _ animation: UnsafeRawPointer, _ keyframes: UnsafeRawPointer
+  ) -> Bool {
+    return wk_interop.RenderLayerBacking_startAnimation(p!, timeOffset, animation, keyframes)
+  }
+
+  func animationPaused(_ timeOffset: Float64, _ name: StringWrapper) {
+    wk_interop.RenderLayerBacking_animationPaused(p!, timeOffset, name.p)
+  }
+
+  func animationFinished(_ name: StringWrapper) {
+    wk_interop.RenderLayerBacking_animationFinished(p!, name.p)
+  }
+
+  func transformRelatedPropertyDidChange() {
+    wk_interop.RenderLayerBacking_transformRelatedPropertyDidChange(p!)
+  }
+
   private let p: UnsafeMutableRawPointer?
 }
 

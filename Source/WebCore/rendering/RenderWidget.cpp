@@ -340,9 +340,15 @@ void RenderWidget::paintContents(PaintInfo& paintInfo, const LayoutPoint& paintO
     }
 }
 
+HTMLFrameOwnerElement& RenderWidget::frameOwnerElement() const
+{
+    if (m_scion) { return m_scion->frameOwnerElement(); }
+    return downcast<HTMLFrameOwnerElement>(nodeForNonAnonymous());
+}
+
 void RenderWidget::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->paint(paintInfo, paintOffset); return; }
     if (!shouldPaint(paintInfo, paintOffset))
         return;
 

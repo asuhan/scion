@@ -2922,7 +2922,7 @@ RenderFragmentedFlow* RenderBlock::locateEnclosingFragmentedFlow() const
 
 void RenderBlock::resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(RenderFragmentedFlow* fragmentedFlow)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(fragmentedFlow); return; }
     if (fragmentedFlowState() == FragmentedFlowState::NotInsideFlow)
         return;
 

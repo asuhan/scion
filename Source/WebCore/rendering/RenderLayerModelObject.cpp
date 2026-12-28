@@ -272,7 +272,7 @@ std::optional<LayoutRect> RenderLayerModelObject::cachedLayerClippedOverflowRect
 
 bool RenderLayerModelObject::startAnimation(double timeOffset, const Animation& animation, const BlendingKeyframes& keyframes)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->startAnimation(timeOffset, animation, keyframes); }
     if (!layer() || !layer()->backing())
         return false;
     return layer()->backing()->startAnimation(timeOffset, animation, keyframes);
@@ -280,7 +280,7 @@ bool RenderLayerModelObject::startAnimation(double timeOffset, const Animation& 
 
 void RenderLayerModelObject::animationPaused(double timeOffset, const String& name)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->animationPaused(timeOffset, name); return; }
     if (!layer() || !layer()->backing())
         return;
     layer()->backing()->animationPaused(timeOffset, name);
@@ -288,7 +288,7 @@ void RenderLayerModelObject::animationPaused(double timeOffset, const String& na
 
 void RenderLayerModelObject::animationFinished(const String& name)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->animationFinished(name); return; }
     if (!layer() || !layer()->backing())
         return;
     layer()->backing()->animationFinished(name);
@@ -296,7 +296,7 @@ void RenderLayerModelObject::animationFinished(const String& name)
 
 void RenderLayerModelObject::transformRelatedPropertyDidChange()
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->transformRelatedPropertyDidChange(); return; }
     if (!layer() || !layer()->backing())
         return;
     layer()->backing()->transformRelatedPropertyDidChange();

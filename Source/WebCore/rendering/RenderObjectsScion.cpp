@@ -6483,4 +6483,63 @@ bool LegacyRenderSVGRootScion::isEmbeddedThroughFrameContainingSVGDocument() con
     return LegacyRenderSVGRootScion_isEmbeddedThroughFrameContainingSVGDocument(m_handle);
 }
 
+extern "C" void RenderWidgetScion_paint(void*, void*, LayoutPointRaw);
+extern "C" void RenderBoxScion_removeFloatingAndInvalidateForLayout(void*);
+extern "C" void RenderElementScion_resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(void*, void*);
+
+void RenderWidgetScion::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    RenderWidgetScion_paint(m_handle, &paintInfo, convertLayoutPoint(paintOffset));
+}
+
+void RenderBoxScion::removeFloatingAndInvalidateForLayout()
+{
+    RenderBoxScion_removeFloatingAndInvalidateForLayout(m_handle);
+}
+
+void RenderElementScion::resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(RenderFragmentedFlow* fragmentedFlow)
+{
+    RenderElementScion_resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(m_handle, fragmentedFlow ? fragmentedFlow->scion() : nullptr);
+}
+
+void RenderBlockScion::resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(RenderFragmentedFlow* fragmentedFlow)
+{
+    RenderElementScion_resetEnclosingFragmentedFlowAndChildInfoIncludingDescendants(m_handle, fragmentedFlow ? fragmentedFlow->scion() : nullptr);
+}
+
+extern "C" bool RenderLayerModelObjectScion_startAnimation(void*, double, const void*, const void*);
+extern "C" void RenderLayerModelObjectScion_animationPaused(void*, double, const void*);
+extern "C" void RenderLayerModelObjectScion_animationFinished(void*, const void*);
+extern "C" void RenderLayerModelObjectScion_transformRelatedPropertyDidChange(void*);
+
+bool RenderLayerModelObjectScion::startAnimation(double timeOffset, const Animation& animation, const BlendingKeyframes& keyframes)
+{
+    return RenderLayerModelObjectScion_startAnimation(m_handle, timeOffset, &animation, &keyframes);
+}
+
+void RenderLayerModelObjectScion::animationPaused(double timeOffset, const String& name)
+{
+    RenderLayerModelObjectScion_animationPaused(m_handle, timeOffset, &name);
+}
+
+void RenderLayerModelObjectScion::animationFinished(const String& name)
+{
+    RenderLayerModelObjectScion_animationFinished(m_handle, &name);
+}
+
+void RenderLayerModelObjectScion::transformRelatedPropertyDidChange()
+{
+    RenderLayerModelObjectScion_transformRelatedPropertyDidChange(m_handle);
+}
+
+Element& RenderListItemScion::element() const
+{
+    return *RenderElementScion(m_handle).element();
+}
+
+HTMLFrameOwnerElement& RenderWidgetScion::frameOwnerElement() const
+{
+    return downcast<HTMLFrameOwnerElement>(*RenderElementScion(m_handle).element());
+}
+
 }
