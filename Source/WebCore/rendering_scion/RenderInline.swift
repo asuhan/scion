@@ -836,10 +836,9 @@ class RenderInlineWrapper: RenderBoxModelObjectWrapper {
     var context = context
     if localContainer!.hasNonVisibleOverflow() {
       // FIXME: Respect the value of context.options.
-      let unused = SetForScope(
-        scopedVariable: &context.options,
-        newValue: context.options.union(.ApplyCompositedContainerScrolls))
-      use(unused)
+      let originalOptions = context.options
+      context.options = originalOptions.union(.ApplyCompositedContainerScrolls)
+      defer { context.options = originalOptions }
       let isEmpty = !(localContainer! as! RenderLayerModelObjectWrapper)
         .applyCachedClipAndScrollPosition(&adjustedRects, container, context)
       if isEmpty {

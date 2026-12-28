@@ -1528,10 +1528,8 @@ class RenderTableWrapper: RenderBlockWrapper {
     if sectionMoved && paginated {
       // FIXME: Table layout should always stabilize even when section moves (see webkit.org/b/174412).
       if recursiveSectionMovedWithPaginationLevel < sectionCount {
-        let unused = SetForScope(
-          scopedVariable: &recursiveSectionMovedWithPaginationLevel,
-          newValue: recursiveSectionMovedWithPaginationLevel + 1)
-        use(unused)
+        recursiveSectionMovedWithPaginationLevel += 1
+        defer { recursiveSectionMovedWithPaginationLevel -= 1 }
         markForPaginationRelayoutIfNeeded()
         layoutIfNeeded()
       } else {
