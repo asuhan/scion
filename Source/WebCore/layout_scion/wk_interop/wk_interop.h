@@ -2101,6 +2101,8 @@ void* Document_counterStyleRegistry(void*);
 void* CSSCounterStyleRegistry_resolvedCounterStyle(void*, uint8_t, const void*);
 bool Document_renderingIsSuppressedForViewTransition(const void*);
 bool Document_hasTopLayerElement(const void*);
+uint64_t Document_topLayerElementCount(const void*);
+void Document_topLayerElements(const void*, void** elements);
 bool Document_hasHighlight(const void*);
 void* Document_highlightRegistryIfExists(void*);
 void* Document_fragmentHighlightRegistryIfExists(void*);

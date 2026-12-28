@@ -614,6 +614,17 @@ extern "C" WEBCORE_EXPORT bool Document_renderingIsSuppressedForViewTransition(c
     return static_cast<const WebCore::Document*>(raw)->renderingIsSuppressedForViewTransition();
 }
 
+extern "C" WEBCORE_EXPORT uint64_t Document_topLayerElementCount(const void* p)
+{
+    return static_cast<const WebCore::Document*>(p)->topLayerElements().size();
+}
+
+extern "C" WEBCORE_EXPORT void Document_topLayerElements(const void* p, void** elements)
+{
+    for (auto& element : static_cast<const WebCore::Document*>(p)->topLayerElements())
+        *elements++ = element.ptr();
+}
+
 extern "C" WEBCORE_EXPORT bool Document_hasTopLayerElement(const void* raw)
 {
     return static_cast<const WebCore::Document*>(raw)->hasTopLayerElement();

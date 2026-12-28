@@ -235,9 +235,14 @@ class Document: TreeScopeWrapper {
     return wk_interop.Document_renderingIsSuppressedForViewTransition(p)
   }
 
-  func topLayerElements() -> ListHashSet<Ref<ElementWrapper>> {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+  func topLayerElements() -> [Ref<ElementWrapper>] {
+    let count = Int(wk_interop.Document_topLayerElementCount(p))
+    if count == 0 {
+      return []
+    }
+    var raw = [UnsafeMutableRawPointer?](repeating: nil, count: count)
+    wk_interop.Document_topLayerElements(p, &raw)
+    return raw.map { Ref(createElementWrapper($0!)) }
   }
 
   func hasTopLayerElement() -> Bool { return wk_interop.Document_hasTopLayerElement(p) }
