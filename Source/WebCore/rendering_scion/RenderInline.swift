@@ -82,26 +82,26 @@ private protocol LineBoxRectsGeneratorContext {
 }
 
 private class AbsoluteRectsGeneratorContext: LineBoxRectsGeneratorContext {
-  init(_ rects: ArraySlice<LayoutRectWrapper>, _ accumulatedOffset: LayoutPointWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+  init(_ accumulatedOffset: LayoutPointWrapper) {
+    m_accumulatedOffset = accumulatedOffset
   }
 
   func addRect(_ rect: FloatRectWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    var adjustedRect = LayoutRectWrapper(r: rect)
+    adjustedRect.moveBy(offset: m_accumulatedOffset)
+    rects.append(adjustedRect)
   }
+
+  // Upstream appends to the caller's vector directly.
+  private(set) var rects: [LayoutRectWrapper] = []
+  private let m_accumulatedOffset: LayoutPointWrapper
 }
 
 private class AbsoluteRectsIgnoringEmptyGeneratorContext: AbsoluteRectsGeneratorContext {
-  override init(_ rects: ArraySlice<LayoutRectWrapper>, _ accumulatedOffset: LayoutPointWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
-
   override final func addRect(_ rect: FloatRectWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    if !rect.isEmpty() {
+      super.addRect(rect)
+    }
   }
 }
 
@@ -425,8 +425,9 @@ class RenderInlineWrapper: RenderBoxModelObjectWrapper {
     rects: inout [LayoutRectWrapper], additionalOffset: LayoutPointWrapper,
     paintContainer: RenderLayerModelObjectWrapper? = nil
   ) {
-    let context = AbsoluteRectsIgnoringEmptyGeneratorContext(rects[...], additionalOffset)
+    let context = AbsoluteRectsIgnoringEmptyGeneratorContext(additionalOffset)
     generateLineBoxRects(context)
+    rects.append(contentsOf: context.rects)
 
     for child: RenderElementWrapper in childrenOfType(parent: self) {
       if child is RenderListMarkerWrapper {
@@ -507,7 +508,6 @@ class RenderInlineWrapper: RenderBoxModelObjectWrapper {
     while box.bool() {
       let lineBox = box.get().lineBox()
       let logicalTop = max(lineBox.get().contentLogicalTop(), box.get().logicalTop())
-      box.traverseNextInlineBox()
       let logicalBottom = min(lineBox.get().contentLogicalBottom(), box.get().logicalBottom())
       var enclosingVisualRect = FloatRectWrapper(
         x: box.get().logicalLeftIgnoringInlineDirection(), y: logicalTop,
@@ -522,6 +522,7 @@ class RenderInlineWrapper: RenderBoxModelObjectWrapper {
       }
 
       rects.append(LayoutRectWrapper(r: enclosingVisualRect))
+      box.traverseNextInlineBox()
     }
     let painter = BorderPainter(renderer: self, paintInfo: paintInfo)
     painter.paintOutline(paintOffset, rects[...])
