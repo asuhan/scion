@@ -25,9 +25,15 @@
 
 // Interface for notification about changes to an image, including decoding,
 // drawing, and animating.
+import wk_interop
+
 class ImageObserverWrapper {
-  func numberOfClients() -> UInt32 {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  // Adopts a reference to the C++ observer.
+  init(p: UnsafeMutableRawPointer) { self.p = p }
+
+  deinit { wk_interop.ImageObserver_deref(p) }
+
+  func numberOfClients() -> UInt32 { return wk_interop.ImageObserver_numberOfClients(p) }
+
+  private let p: UnsafeMutableRawPointer
 }

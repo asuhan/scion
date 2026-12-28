@@ -41,6 +41,21 @@
 #include "VisibleSelection.h"
 #include <wtf/TZoneMallocInlines.h>
 
+extern "C" WEBCORE_EXPORT void ContentVisibilityDocumentState_observe(void* element)
+{
+    WebCore::ContentVisibilityDocumentState::observe(*static_cast<WebCore::Element*>(element));
+}
+
+extern "C" WEBCORE_EXPORT void ContentVisibilityDocumentState_unobserve(void* element)
+{
+    WebCore::ContentVisibilityDocumentState::unobserve(*static_cast<WebCore::Element*>(element));
+}
+
+extern "C" WEBCORE_EXPORT void ContentVisibilityDocumentState_updateAnimations(const void* element, bool wasSkipped, bool becomesSkipped)
+{
+    WebCore::ContentVisibilityDocumentState::updateAnimations(*static_cast<const WebCore::Element*>(element), static_cast<WebCore::IsSkippedContent>(wasSkipped), static_cast<WebCore::IsSkippedContent>(becomesSkipped));
+}
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ContentVisibilityDocumentState);

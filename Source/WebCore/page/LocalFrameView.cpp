@@ -359,6 +359,16 @@ extern "C" WEBCORE_EXPORT FloatPointRaw LocalFrameView_positionForRootContentLay
     return { point.x(), point.y() };
 }
 
+extern "C" WEBCORE_EXPORT void LocalFrameView_addSlowRepaintObject(void* p, void* rendererRaw)
+{
+    static_cast<WebCore::LocalFrameView*>(p)->addSlowRepaintObject(*static_cast<WebCore::RenderElement*>(rendererRaw));
+}
+
+extern "C" WEBCORE_EXPORT void LocalFrameView_removeSlowRepaintObject(void* p, void* rendererRaw)
+{
+    static_cast<WebCore::LocalFrameView*>(p)->removeSlowRepaintObject(*static_cast<WebCore::RenderElement*>(rendererRaw));
+}
+
 extern "C" WEBCORE_EXPORT bool LocalFrameView_hasSlowRepaintObject(const void* p, const void* rendererRaw)
 {
     return static_cast<const WebCore::LocalFrameView*>(p)->hasSlowRepaintObject(*static_cast<const WebCore::RenderElement*>(rendererRaw));

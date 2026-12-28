@@ -64,6 +64,22 @@ extern "C" WEBCORE_EXPORT FloatSizeRaw Image_size(const void* p, uint8_t orienta
     return { size.width(), size.height() };
 }
 
+// The caller owns the reference to the observer.
+extern "C" WEBCORE_EXPORT void* Image_imageObserver(const void* p)
+{
+    return static_cast<const WebCore::Image*>(p)->imageObserver().leakRef();
+}
+
+extern "C" WEBCORE_EXPORT void ImageObserver_deref(void* p)
+{
+    static_cast<WebCore::ImageObserver*>(p)->deref();
+}
+
+extern "C" WEBCORE_EXPORT uint32_t ImageObserver_numberOfClients(const void* p)
+{
+    return static_cast<const WebCore::ImageObserver*>(p)->numberOfClients();
+}
+
 extern "C" WEBCORE_EXPORT void Image_startAnimation(void* p)
 {
     static_cast<WebCore::Image*>(p)->startAnimation();

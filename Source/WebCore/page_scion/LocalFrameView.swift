@@ -110,13 +110,13 @@ class LocalFrameViewWrapper: FrameViewWrapper {
   }
 
   func addSlowRepaintObject(_ renderer: RenderElementWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(renderer.isNativeImpl())
+    wk_interop.LocalFrameView_addSlowRepaintObject(pInterop, renderer.getWk())
   }
 
   func removeSlowRepaintObject(_ renderer: RenderElementWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(renderer.isNativeImpl())
+    wk_interop.LocalFrameView_removeSlowRepaintObject(pInterop, renderer.getWk())
   }
 
   func hasSlowRepaintObject(_ renderer: RenderElementWrapper) -> Bool {

@@ -58,8 +58,8 @@ class ImageWrapper {
 
   // Typically the CachedImage that owns us.
   func imageObserver() -> ImageObserverWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    guard let raw = wk_interop.Image_imageObserver(p) else { return nil }
+    return ImageObserverWrapper(p: raw)
   }
 
   let p: UnsafeMutableRawPointer

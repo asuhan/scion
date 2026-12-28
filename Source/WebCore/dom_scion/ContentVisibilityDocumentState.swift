@@ -23,6 +23,8 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+import wk_interop
+
 enum IsSkippedContent {
   case No
   case Yes
@@ -30,19 +32,17 @@ enum IsSkippedContent {
 
 class ContentVisibilityDocumentState {
   static func observe(_ element: ElementWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    wk_interop.ContentVisibilityDocumentState_observe(element.p)
   }
 
   static func unobserve(_ element: ElementWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    wk_interop.ContentVisibilityDocumentState_unobserve(element.p)
   }
 
   static func updateAnimations(
     _ element: ElementWrapper, _ wasSkipped: IsSkippedContent, _ becomesSkipped: IsSkippedContent
   ) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    wk_interop.ContentVisibilityDocumentState_updateAnimations(
+      element.p, wasSkipped == .Yes, becomesSkipped == .Yes)
   }
 }
