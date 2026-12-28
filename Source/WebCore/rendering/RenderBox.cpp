@@ -168,6 +168,11 @@ extern "C" WEBCORE_EXPORT void* RenderBox_nextSiblingBox(const void* box_raw_ptr
     return static_cast<const WebCore::RenderBox*>(box_raw_ptr)->nextSiblingBox();
 }
 
+extern "C" WEBCORE_EXPORT void* RenderBox_parentBox(const void* p)
+{
+    return static_cast<const WebCore::RenderBox*>(p)->parentBox();
+}
+
 extern "C" WEBCORE_EXPORT int32_t RenderBox_marginBefore(const void* box_raw_ptr, const void* override_style_raw_ptr)
 {
     const auto override_style = static_cast<const WebCore::RenderStyle*>(override_style_raw_ptr);
@@ -431,6 +436,11 @@ extern "C" WEBCORE_EXPORT int32_t RenderBox_paddingBoxRectIncludingScrollbar_y(c
 extern "C" WEBCORE_EXPORT int32_t RenderBox_marginStart(const void* p, const void* other_style)
 {
     return static_cast<const WebCore::RenderBox*>(p)->marginStart(static_cast<const WebCore::RenderStyle*>(other_style)).rawValue();
+}
+
+extern "C" WEBCORE_EXPORT int32_t RenderBox_marginEnd(const void* p, const void* other_style)
+{
+    return static_cast<const WebCore::RenderBox*>(p)->marginEnd(static_cast<const WebCore::RenderStyle*>(other_style)).rawValue();
 }
 
 extern "C" WEBCORE_EXPORT void RenderBox_repaintDuringLayoutIfMoved(void* p, LayoutRectRaw rect)

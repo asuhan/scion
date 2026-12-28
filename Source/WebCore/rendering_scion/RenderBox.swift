@@ -1104,7 +1104,10 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
 
   // Note these functions are not equivalent of childrenOfType<RenderBox>
   func parentBox() -> RenderBoxWrapper? {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      guard let raw = wk_interop.RenderBox_parentBox(id()) else { return nil }
+      return createRenderObjectWrapperOrNative(raw) as! RenderBoxWrapper?
+    }
     if let box = parent() as? RenderBoxWrapper {
       return box
     }
@@ -1767,7 +1770,9 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   override final func marginEnd(otherStyle: RenderStyleWrapper? = nil) -> LayoutUnit {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      return LayoutUnit.fromRawValue(value: wk_interop.RenderBox_marginEnd(id(), otherStyle?.p))
+    }
     let styleToUse = otherStyle ?? style()
     return marginBox.end(styleToUse.writingMode(), styleToUse.direction())
   }
@@ -5180,7 +5185,10 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   func inlineBlockBaseline(_ direction: LineDirectionMode) -> LayoutUnit? {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      let raw = wk_interop.RenderBox_inlineBlockBaseline(id(), direction == .VerticalLine)
+      return raw.is_valid ? LayoutUnit.fromRawValue(value: raw.value) : nil
+    }
     return nil
   }
 

@@ -708,6 +708,21 @@ extern "C" WEBCORE_EXPORT bool RenderObject_isRenderCounter(const void* p)
     return static_cast<const WebCore::RenderObject*>(p)->isRenderCounter();
 }
 
+extern "C" WEBCORE_EXPORT bool RenderObject_isLegend(const void* p)
+{
+    return static_cast<const WebCore::RenderObject*>(p)->isLegend();
+}
+
+extern "C" WEBCORE_EXPORT bool RenderObject_shouldPaintSelectionGaps(const void* p)
+{
+    return static_cast<const WebCore::RenderObject*>(p)->shouldPaintSelectionGaps();
+}
+
+extern "C" WEBCORE_EXPORT void* RenderObject_previousInPreOrder(const void* p)
+{
+    return static_cast<const WebCore::RenderObject*>(p)->previousInPreOrder();
+}
+
 extern "C" WEBCORE_EXPORT bool RenderObject_isHR(const void* p)
 {
     return static_cast<const WebCore::RenderObject*>(p)->isHR();

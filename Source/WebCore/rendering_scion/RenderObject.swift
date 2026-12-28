@@ -644,7 +644,10 @@ class RenderObjectWrapper: CachedImageClientWrapper {
   }
 
   func previousInPreOrder() -> RenderObjectWrapper? {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      guard let raw = wk_interop.RenderObject_previousInPreOrder(id()) else { return nil }
+      return createRenderObjectWrapperOrNative(raw)
+    }
     if var o = previousSibling() {
       while let last = o.lastChildSlow() {
         o = last
@@ -1094,7 +1097,7 @@ class RenderObjectWrapper: CachedImageClientWrapper {
   }
 
   func isLegend() -> Bool {
-    assert(isNativeImpl())
+    if !isNativeImpl() { return wk_interop.RenderObject_isLegend(id()) }
     return node()?.hasLegendTagName() ?? false
   }
 
@@ -3297,7 +3300,7 @@ class RenderObjectWrapper: CachedImageClientWrapper {
 
   // Whether or not a given block needs to paint selection gaps.
   func shouldPaintSelectionGaps() -> Bool {
-    assert(isNativeImpl())
+    if !isNativeImpl() { return wk_interop.RenderObject_shouldPaintSelectionGaps(id()) }
     return false
   }
 
