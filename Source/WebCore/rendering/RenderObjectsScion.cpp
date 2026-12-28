@@ -6655,4 +6655,58 @@ bool RenderButtonScion::canHaveGeneratedChildren() const
     return RenderObjectScion(m_handle).canHaveGeneratedChildren();
 }
 
+extern "C" VisiblePositionRaw RenderObjectScion_positionForPointInFragment(void*, LayoutPointRaw, bool, void*);
+extern "C" void RenderGridScion_layoutBlock(void*, bool);
+extern "C" void* RenderTextFragmentScion_blockForAccompanyingFirstLetter(void*);
+extern "C" bool RenderListItemScion_isInReversedOrderedList(const void*);
+extern "C" void RenderTableCellScion_scrollbarsChanged(void*, bool, bool);
+extern "C" void RenderTableColScion_updateFromElement(void*);
+extern "C" void RenderFragmentedFlowScion_addFragmentsOverflowFromChild(void*, void*, void*, int32_t, int32_t);
+
+static VisiblePosition positionForPointInFragment(void* handle, const LayoutPoint& point, HitTestSource source, const RenderFragmentContainer* fragment)
+{
+    auto raw = RenderObjectScion_positionForPointInFragment(handle, convertLayoutPoint(point), static_cast<bool>(source), fragment ? fragment->scion() : nullptr);
+    return { positionFromRaw(raw.deepPosition), static_cast<Affinity>(raw.affinity) };
+}
+
+VisiblePosition RenderReplacedScion::positionForPoint(const LayoutPoint& point, HitTestSource source, const RenderFragmentContainer* fragment)
+{
+    return positionForPointInFragment(m_handle, point, source, fragment);
+}
+
+VisiblePosition RenderInlineScion::positionForPoint(const LayoutPoint& point, HitTestSource source, const RenderFragmentContainer* fragment)
+{
+    return positionForPointInFragment(m_handle, point, source, fragment);
+}
+
+void RenderGridScion::layoutBlock(bool relayoutChildren)
+{
+    RenderGridScion_layoutBlock(m_handle, relayoutChildren);
+}
+
+RenderBlock* RenderTextFragmentScion::blockForAccompanyingFirstLetter()
+{
+    return static_cast<RenderBlock*>(RenderTextFragmentScion_blockForAccompanyingFirstLetter(m_handle));
+}
+
+bool RenderListItemScion::isInReversedOrderedList() const
+{
+    return RenderListItemScion_isInReversedOrderedList(m_handle);
+}
+
+void RenderTableCellScion::scrollbarsChanged(bool horizontalScrollbarChanged, bool verticalScrollbarChanged)
+{
+    RenderTableCellScion_scrollbarsChanged(m_handle, horizontalScrollbarChanged, verticalScrollbarChanged);
+}
+
+void RenderTableColScion::updateFromElement()
+{
+    RenderTableColScion_updateFromElement(m_handle);
+}
+
+void RenderFragmentedFlowScion::addFragmentsOverflowFromChild(const RenderBox& box, const RenderBox& child, const LayoutSize& delta)
+{
+    RenderFragmentedFlowScion_addFragmentsOverflowFromChild(m_handle, &const_cast<RenderBox&>(box), &const_cast<RenderBox&>(child), delta.width().rawValue(), delta.height().rawValue());
+}
+
 }

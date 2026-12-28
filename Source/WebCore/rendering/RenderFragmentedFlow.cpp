@@ -1085,7 +1085,7 @@ void RenderFragmentedFlow::addFragmentsVisualOverflowFromTheme(const RenderBlock
 
 void RenderFragmentedFlow::addFragmentsOverflowFromChild(const RenderBox& box, const RenderBox& child, const LayoutSize& delta)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->addFragmentsOverflowFromChild(box, child, delta); return; }
     RenderFragmentContainer* startFragment = nullptr;
     RenderFragmentContainer* endFragment = nullptr;
     if (!getFragmentRangeForBox(child, startFragment, endFragment))

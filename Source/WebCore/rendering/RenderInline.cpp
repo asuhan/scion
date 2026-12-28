@@ -483,7 +483,7 @@ bool RenderInline::nodeAtPoint(const HitTestRequest& request, HitTestResult& res
 
 VisiblePosition RenderInline::positionForPoint(const LayoutPoint& point, HitTestSource source, const RenderFragmentContainer* fragment)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->positionForPoint(point, source, fragment); }
     auto& containingBlock = *this->containingBlock();
 
     if (auto* continuation = this->continuation()) {

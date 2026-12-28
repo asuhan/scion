@@ -125,7 +125,7 @@ void RenderTextFragment::setFirstLetter(RenderBoxModelObject& firstLetter)
 
 RenderBlock* RenderTextFragment::blockForAccompanyingFirstLetter()
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->blockForAccompanyingFirstLetter(); }
     if (!m_firstLetter)
         return nullptr;
     for (auto& block : ancestorsOfType<RenderBlock>(*m_firstLetter)) {

@@ -8908,3 +8908,73 @@ func RenderBoxModelObjectScion_verticalBorderAndPaddingExtent(
   let object = Unmanaged<RenderBoxModelObjectWrapper>.fromOpaque(raw).takeUnretainedValue()
   return object.verticalBorderAndPaddingExtent().rawValue()
 }
+
+@_cdecl("RenderObjectScion_positionForPointInFragment")
+func RenderObjectScion_positionForPointInFragment(
+  _ raw: UnsafeMutableRawPointer, _ pointRaw: LayoutPointRaw, _ sourceRaw: Bool,
+  _ fragmentRaw: UnsafeMutableRawPointer?
+) -> VisiblePositionRaw {
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(raw).takeUnretainedValue()
+  var fragment: RenderFragmentContainerWrapper? = nil
+  if let fragmentRaw {
+    fragment = Unmanaged<RenderFragmentContainerWrapper>.fromOpaque(fragmentRaw)
+      .takeUnretainedValue()
+  }
+  return object.positionForPoint(
+    convertLayoutPointRaw(pointRaw), sourceRaw ? .User : .Script, fragment
+  ).raw()
+}
+
+@_cdecl("RenderGridScion_layoutBlock")
+func RenderGridScion_layoutBlock(
+  _ raw: UnsafeMutableRawPointer, _ relayoutChildren: Bool
+) {
+  let object = Unmanaged<RenderGridWrapper>.fromOpaque(raw).takeUnretainedValue()
+  object.layoutBlock(relayoutChildren: relayoutChildren)
+}
+
+@_cdecl("RenderTextFragmentScion_blockForAccompanyingFirstLetter")
+func RenderTextFragmentScion_blockForAccompanyingFirstLetter(
+  _ raw: UnsafeMutableRawPointer
+) -> UnsafeMutableRawPointer? {
+  let object = Unmanaged<RenderTextFragmentWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return wkRenderObject(object.blockForAccompanyingFirstLetter())
+}
+
+@_cdecl("RenderListItemScion_isInReversedOrderedList")
+func RenderListItemScion_isInReversedOrderedList(
+  _ raw: UnsafeRawPointer
+) -> Bool {
+  let object = Unmanaged<RenderListItemWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return object.isInReversedOrderedList()
+}
+
+@_cdecl("RenderTableCellScion_scrollbarsChanged")
+func RenderTableCellScion_scrollbarsChanged(
+  _ raw: UnsafeMutableRawPointer, _ horizontalScrollbarChanged: Bool,
+  _ verticalScrollbarChanged: Bool
+) {
+  let object = Unmanaged<RenderTableCellWrapper>.fromOpaque(raw).takeUnretainedValue()
+  object.scrollbarsChanged(horizontalScrollbarChanged, verticalScrollbarChanged)
+}
+
+@_cdecl("RenderTableColScion_updateFromElement")
+func RenderTableColScion_updateFromElement(
+  _ raw: UnsafeMutableRawPointer
+) {
+  let object = Unmanaged<RenderTableColWrapper>.fromOpaque(raw).takeUnretainedValue()
+  object.updateFromElement()
+}
+
+@_cdecl("RenderFragmentedFlowScion_addFragmentsOverflowFromChild")
+func RenderFragmentedFlowScion_addFragmentsOverflowFromChild(
+  _ raw: UnsafeMutableRawPointer, _ boxRaw: UnsafeMutableRawPointer,
+  _ childRaw: UnsafeMutableRawPointer, _ width: Int32, _ height: Int32
+) {
+  let object = Unmanaged<RenderFragmentedFlowWrapper>.fromOpaque(raw).takeUnretainedValue()
+  object.addFragmentsOverflowFromChild(
+    box: createRenderObjectWrapperOrNative(boxRaw) as! RenderBoxWrapper,
+    child: createRenderObjectWrapperOrNative(childRaw) as! RenderBoxWrapper,
+    delta: LayoutSizeWrapper(
+      width: LayoutUnit.fromRawValue(value: width), height: LayoutUnit.fromRawValue(value: height)))
+}

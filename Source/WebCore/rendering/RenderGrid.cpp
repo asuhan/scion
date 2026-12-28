@@ -325,7 +325,7 @@ void RenderGrid::computeLayoutRequirementsForItemsBeforeLayout(GridLayoutState& 
 
 void RenderGrid::layoutBlock(bool relayoutChildren, LayoutUnit)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->layoutBlock(relayoutChildren); return; }
     ASSERT(needsLayout());
 
     if (!relayoutChildren && simplifiedLayout())

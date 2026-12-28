@@ -1389,6 +1389,8 @@ public:
     std::optional<RenderObject::RepaintRects> computeVisibleRectsInContainer(const RenderObject::RepaintRects&, const RenderLayerModelObject* container, RenderObject::VisibleRectContext) const;
     void mapLocalToContainer(const RenderLayerModelObject*, TransformState&, OptionSet<MapCoordinatesMode>, bool* wasFixed) const;
 
+    VisiblePosition positionForPoint(const LayoutPoint&, HitTestSource, const RenderFragmentContainer*);
+
 private:
     void* m_handle;
 };
@@ -1877,6 +1879,8 @@ public:
 
     void setWk(void*);
 
+    void updateFromElement();
+
 private:
     void* m_handle;
 };
@@ -1942,6 +1946,8 @@ public:
 
     std::optional<RenderObject::RepaintRects> computeVisibleRectsInContainer(const RenderObject::RepaintRects&, const RenderLayerModelObject* container, RenderObject::VisibleRectContext) const;
 
+    void scrollbarsChanged(bool horizontalScrollbarChanged, bool verticalScrollbarChanged);
+
 private:
     void* m_handle;
 };
@@ -1988,6 +1994,8 @@ public:
     bool hasFragments() const;
 
     void invalidateFragments(MarkingBehavior);
+
+    void addFragmentsOverflowFromChild(const RenderBox&, const RenderBox& child, const LayoutSize& delta);
 
 private:
     void* m_handle;
@@ -2278,6 +2286,8 @@ public:
 
     Element& element() const;
 
+    bool isInReversedOrderedList() const;
+
 private:
     void* m_handle;
 };
@@ -2333,6 +2343,8 @@ public:
 
     void setAltText(const String&);
 
+    RenderBlock* blockForAccompanyingFirstLetter();
+
 private:
     void* m_handle;
 };
@@ -2371,6 +2383,8 @@ public:
 
     Vector<LayoutUnit> trackSizesForComputedStyle(GridTrackSizingDirection) const;
     const Vector<LayoutUnit>& positions(GridTrackSizingDirection) const;
+
+    void layoutBlock(bool relayoutChildren);
 
 private:
     void* m_handle;
@@ -2514,6 +2528,8 @@ public:
     void paint(PaintInfo&, const LayoutPoint&);
 
     LayoutRect selectionRectForRepaint(const RenderLayerModelObject* repaintContainer, bool clipToVisibleContent);
+
+    VisiblePosition positionForPoint(const LayoutPoint&, HitTestSource, const RenderFragmentContainer*);
 
 private:
     void* m_handle;
