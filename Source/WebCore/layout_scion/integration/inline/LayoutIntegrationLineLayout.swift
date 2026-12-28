@@ -1330,7 +1330,9 @@ class LayoutIntegration {
           p: toLayoutPoint(point: box.visualRectIgnoringBlockDirection().location()))
       }
 
-      var floatPaginationOffsetMap: [BoxWrapper: LayoutSizeWrapper] = [:]
+      // Keyed by the address of the box, as upstream's HashMap<CheckedPtr<const Layout::Box>, ...>.
+      // A dictionary keyed by BoxWrapper gets null Hashable metadata in this build and crashes.
+      var floatPaginationOffsetMap: [UInt: LayoutSizeWrapper] = [:]
       if !lineAdjustments.isEmpty {
         for floatItem in blockFormattingState.placedFloats!.list {
           if floatItem.layoutBox() == nil || floatItem.placedByLine == nil {
@@ -1340,8 +1342,9 @@ class LayoutIntegration {
             lineIndex: Int(floatItem.placedByLine!),
             lineAdjustments: lineAdjustments,
             isHorizontalWritingMode: isHorizontalWritingMode)
-          if floatPaginationOffsetMap[floatItem.layoutBox()!] == nil {
-            floatPaginationOffsetMap[floatItem.layoutBox()!] = adjustmentOffset
+          let key = CPtrToInt(Unmanaged.passUnretained(floatItem.layoutBox()!).toOpaque())
+          if floatPaginationOffsetMap[key] == nil {
+            floatPaginationOffsetMap[key] = adjustmentOffset
           }
         }
       }
@@ -1369,7 +1372,8 @@ class LayoutIntegration {
               writingMode: writingMode,
               isLeftToRightDirection: isLeftToRightPlacedFloatsInlineDirection)
 
-          let paginationOffset = floatPaginationOffsetMap[layoutBox]
+          let paginationOffset = floatPaginationOffsetMap[
+            CPtrToInt(Unmanaged.passUnretained(layoutBox).toOpaque())]
           if let paginationOffset = paginationOffset {
             marginBoxVisualRect.move(size: paginationOffset)
             borderBoxVisualRect.move(size: paginationOffset)

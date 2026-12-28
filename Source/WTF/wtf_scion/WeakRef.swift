@@ -28,7 +28,7 @@ class WeakRef<T: AnyObject>: Equatable, Hashable {
 
   static prefix func * (_ this: WeakRef<T>) -> T { return *this.m_impl }
 
-  static func == (_ a: WeakRef<T>, _ b: WeakRef<T>) -> Bool { return a.m_impl === b.m_impl }
+  static func == (_ a: WeakRef<T>, _ b: WeakRef<T>) -> Bool { return a.m_impl == b.m_impl }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine(ObjectIdentifier(*m_impl))

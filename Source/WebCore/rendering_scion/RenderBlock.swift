@@ -328,9 +328,10 @@ struct TextRunFlags: OptionSet {
   static let RespectDirectionOverride = TextRunFlags(rawValue: 1 << 1)
 }
 
-private typealias ContinuationOutlineTableMap = [ObjectIdentifier: ListHashSet<
-  WeakRef<RenderInlineWrapper>
->?]
+// Keyed by the address of the block, see CPtrToInt().
+// A Swift dictionary of ListHashSet values gets null type metadata in this build; WeakListHashSet
+// matches upstream's SingleThreadWeakListHashSet<RenderInline> and has no conformance requirement.
+private typealias ContinuationOutlineTableMap = [UInt: WeakListHashSet<RenderInlineWrapper>]
 
 // Allocated only when some of these fields have non-default values
 
@@ -344,7 +345,7 @@ class RenderBlockRareData {
   var m_enclosingFragmentedFlow: RenderFragmentedFlowWrapper?? = nil
 }
 
-private let continuationOutlineTable = ContinuationOutlineTableMap()
+private var continuationOutlineTable = ContinuationOutlineTableMap()
 
 class RenderBlockWrapper: RenderBoxWrapper {
   override init(
@@ -1013,8 +1014,16 @@ class RenderBlockWrapper: RenderBoxWrapper {
   }
 
   func addContinuationWithOutline(flow: RenderInlineWrapper) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    // We can't make this work if the inline is in a layer.  We'll just rely on the broken
+    // way of painting.
+    assert(flow.layer() == nil && !flow.isContinuation())
+
+    let key = CPtrToInt(id())
+    let continuations =
+      continuationOutlineTable[key] ?? WeakListHashSet<RenderInlineWrapper>()
+    continuationOutlineTable[key] = continuations
+    _ = continuations.add(value: flow)
   }
 
   func createAnonymousBlock(display: DisplayType = .Block) -> RenderBlockWrapper {
@@ -3943,11 +3952,22 @@ class RenderBlockWrapper: RenderBoxWrapper {
 
   private func paintContinuationOutlines(info: PaintInfoWrapper, paintOffset: LayoutPointWrapper) {
     assert(isNativeImpl())
-    if continuationOutlineTable.isEmpty {
+    guard let continuations = continuationOutlineTable.removeValue(forKey: CPtrToInt(id())) else {
       return
     }
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+
+    var accumulatedPaintOffset = paintOffset
+    // Paint each continuation outline.
+    for flow in continuations {
+      // Need to add in the coordinates of the intervening blocks.
+      var block = flow.containingBlock()
+      while block != nil && CPtrToInt(block!.id()) != CPtrToInt(id()) {
+        accumulatedPaintOffset.moveBy(offset: block!.location())
+        block = block!.containingBlock()
+      }
+      assert(block != nil)
+      flow.paintOutline(paintInfo: info, paintOffset: accumulatedPaintOffset)
+    }
   }
 
   // FIXME-BLOCKFLOW: Remove virtualizaion when all callers have moved to RenderBlockFlow

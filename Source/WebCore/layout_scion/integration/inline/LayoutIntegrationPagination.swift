@@ -60,7 +60,7 @@ extension LayoutIntegration {
         renderer.isUnsplittableForPagination() || renderer.style().breakInside() == .Avoid
 
       let placedByLine = floatBox.placedByLine
-      if placedByLine == 0 {
+      if placedByLine == nil {
         if isUnsplittable {
           let rect = floatBox.absoluteRectWithMargin()
           flow.updateMinimumPageHeight(offset: rect.top(), minHeight: rect.height())
