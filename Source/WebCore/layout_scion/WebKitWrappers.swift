@@ -1428,6 +1428,12 @@ func RenderObjectScion_canHaveGeneratedChildren(_ objectRaw: UnsafeRawPointer) -
   return object.canHaveGeneratedChildren()
 }
 
+@_cdecl("RenderButtonScion_canHaveGeneratedChildren")
+func RenderButtonScion_canHaveGeneratedChildren(_ objectRaw: UnsafeRawPointer) -> Bool {
+  let object = Unmanaged<RenderButtonWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return object.canHaveGeneratedChildren()
+}
+
 @_cdecl("RenderObjectScion_isPseudoElement")
 func RenderObjectScion_isPseudoElement(_ objectRaw: UnsafeRawPointer) -> Bool {
   let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
@@ -2846,6 +2852,24 @@ func RenderObjectScion_rectsForRepaintingAfterLayout(
   _ repaintOutlineBounds: Bool
 ) -> RepaintRectsRaw {
   let object = Unmanaged<RenderObjectWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return rectsForRepaintingAfterLayoutImpl(object, repaintContainerRaw, repaintOutlineBounds)
+}
+
+@_cdecl("LegacyRenderSVGRootScion_rectsForRepaintingAfterLayout")
+func LegacyRenderSVGRootScion_rectsForRepaintingAfterLayout(
+  _ objectRaw: UnsafeRawPointer, _ repaintContainerRaw: UnsafeMutableRawPointer?,
+  _ repaintOutlineBounds: Bool
+) -> RepaintRectsRaw {
+  let object = Unmanaged<LegacyRenderSVGRootWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return rectsForRepaintingAfterLayoutImpl(object, repaintContainerRaw, repaintOutlineBounds)
+}
+
+@_cdecl("RenderTableRowScion_rectsForRepaintingAfterLayout")
+func RenderTableRowScion_rectsForRepaintingAfterLayout(
+  _ objectRaw: UnsafeRawPointer, _ repaintContainerRaw: UnsafeMutableRawPointer?,
+  _ repaintOutlineBounds: Bool
+) -> RepaintRectsRaw {
+  let object = Unmanaged<RenderTableRowWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
   return rectsForRepaintingAfterLayoutImpl(object, repaintContainerRaw, repaintOutlineBounds)
 }
 
@@ -6677,6 +6701,24 @@ func RenderObjectScion_computeVisibleRectsInContainer(
   return computeVisibleRectsInContainerImpl(object, rectsRaw, containerRaw, contextRaw)
 }
 
+@_cdecl("RenderTableCellScion_computeVisibleRectsInContainer")
+func RenderTableCellScion_computeVisibleRectsInContainer(
+  _ objectRaw: UnsafeRawPointer, _ rectsRaw: RepaintRectsRaw, _ containerRaw: UnsafeRawPointer?,
+  _ contextRaw: VisibleRectContextRaw
+) -> OptionalRepaintRectsRaw {
+  let object = Unmanaged<RenderTableCellWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return computeVisibleRectsInContainerImpl(object, rectsRaw, containerRaw, contextRaw)
+}
+
+@_cdecl("RenderInlineScion_computeVisibleRectsInContainer")
+func RenderInlineScion_computeVisibleRectsInContainer(
+  _ objectRaw: UnsafeRawPointer, _ rectsRaw: RepaintRectsRaw, _ containerRaw: UnsafeRawPointer?,
+  _ contextRaw: VisibleRectContextRaw
+) -> OptionalRepaintRectsRaw {
+  let object = Unmanaged<RenderInlineWrapper>.fromOpaque(objectRaw).takeUnretainedValue()
+  return computeVisibleRectsInContainerImpl(object, rectsRaw, containerRaw, contextRaw)
+}
+
 @_cdecl("RenderBoxScion_computeVisibleRectsInContainer")
 func RenderBoxScion_computeVisibleRectsInContainer(
   _ boxRaw: UnsafeRawPointer, _ rectsRaw: RepaintRectsRaw, _ containerRaw: UnsafeRawPointer?,
@@ -7007,12 +7049,47 @@ func RenderBoxScion_overflowClipRect(
   )
 }
 
+@_cdecl("RenderTableScion_overflowClipRect")
+func RenderTableScion_overflowClipRect(
+  _ boxRaw: UnsafeRawPointer, _ locationRaw: LayoutPointRaw,
+  _ fragmentRaw: UnsafeMutableRawPointer?, _ includeOverlayScrollbarSize: Bool, _ phaseRaw: UInt16
+) -> LayoutRectRaw {
+  let box = Unmanaged<RenderTableWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  let location = convertLayoutPointRaw(locationRaw)
+  let fragment =
+    fragmentRaw != nil
+    ? (createRenderObjectWrapperOrNative(fragmentRaw!) as! RenderFragmentContainerWrapper) : nil
+  let relevancy: OverlayScrollbarSizeRelevancy =
+    includeOverlayScrollbarSize ? .IncludeOverlayScrollbarSize : .IgnoreOverlayScrollbarSize
+  let phase = PaintPhase(rawValue: phaseRaw)
+  return convertLayoutRect(
+    box.overflowClipRect(location: location, fragment: fragment, relevancy: relevancy, phase: phase)
+  )
+}
+
 @_cdecl("RenderBoxScion_overflowClipRectForChildLayers")
 func RenderBoxScion_overflowClipRectForChildLayers(
   _ boxRaw: UnsafeRawPointer, _ locationRaw: LayoutPointRaw,
   _ fragmentRaw: UnsafeMutableRawPointer?, _ includeOverlayScrollbarSize: Bool
 ) -> LayoutRectRaw {
   let box = Unmanaged<RenderBoxWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
+  let location = convertLayoutPointRaw(locationRaw)
+  let fragment =
+    fragmentRaw != nil
+    ? (createRenderObjectWrapperOrNative(fragmentRaw!) as! RenderFragmentContainerWrapper) : nil
+  let relevancy: OverlayScrollbarSizeRelevancy =
+    includeOverlayScrollbarSize ? .IncludeOverlayScrollbarSize : .IgnoreOverlayScrollbarSize
+  return convertLayoutRect(
+    box.overflowClipRectForChildLayers(location: location, fragment: fragment, relevancy: relevancy)
+  )
+}
+
+@_cdecl("RenderTableScion_overflowClipRectForChildLayers")
+func RenderTableScion_overflowClipRectForChildLayers(
+  _ boxRaw: UnsafeRawPointer, _ locationRaw: LayoutPointRaw,
+  _ fragmentRaw: UnsafeMutableRawPointer?, _ includeOverlayScrollbarSize: Bool
+) -> LayoutRectRaw {
+  let box = Unmanaged<RenderTableWrapper>.fromOpaque(boxRaw).takeUnretainedValue()
   let location = convertLayoutPointRaw(locationRaw)
   let fragment =
     fragmentRaw != nil

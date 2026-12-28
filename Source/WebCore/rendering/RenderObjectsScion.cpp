@@ -6464,9 +6464,18 @@ void RenderTextControlSingleLineScion::setScrollTop(int position, const void* op
 
 extern "C" uint32_t RenderGridScion_explicitGridStartForDirection(const void*, bool isForColumns);
 
+extern "C" OptionalRepaintRectsRaw RenderInlineScion_computeVisibleRectsInContainer(const void*, RepaintRectsRaw, const void*, VisibleRectContextRaw);
+
 std::optional<RenderObject::RepaintRects> RenderInlineScion::computeVisibleRectsInContainer(const RenderObject::RepaintRects& rects, const RenderLayerModelObject* container, RenderObject::VisibleRectContext context) const
 {
-    return RenderObjectScion(m_handle).computeVisibleRectsInContainer(rects, container, context);
+    if (container && !container->scion()) {
+        ASSERT_NOT_REACHED();
+    }
+    const auto raw = RenderInlineScion_computeVisibleRectsInContainer(m_handle, convertRepaintRects(rects), container ? container->scion() : nullptr, convertVisibleRectContext(context));
+    if (!raw.is_valid) {
+        return {};
+    }
+    return convertRepaintRectsRaw(raw.rects);
 }
 
 void RenderInlineScion::mapLocalToContainer(const RenderLayerModelObject* ancestorContainer, TransformState& transformState, OptionSet<MapCoordinatesMode> mode, bool* wasFixed) const
@@ -6617,14 +6626,18 @@ bool RenderObjectScion::isRenderProgress() const
     return RenderObjectScion_isRenderProgress(m_handle);
 }
 
+extern "C" LayoutRectRaw RenderTableScion_overflowClipRect(const void*, LayoutPointRaw, void*, bool, uint16_t);
+
 LayoutRect RenderTableScion::overflowClipRect(const LayoutPoint& location, RenderFragmentContainer* fragment, OverlayScrollbarSizeRelevancy relevancy, PaintPhase phase) const
 {
-    return RenderBoxScion(m_handle).overflowClipRect(location, fragment, relevancy, phase);
+    return convertLayoutRectRaw(RenderTableScion_overflowClipRect(m_handle, convertLayoutPoint(location), fragment, relevancy == WebCore::OverlayScrollbarSizeRelevancy::IncludeOverlayScrollbarSize, static_cast<uint16_t>(phase)));
 }
+
+extern "C" LayoutRectRaw RenderTableScion_overflowClipRectForChildLayers(const void*, LayoutPointRaw, void*, bool);
 
 LayoutRect RenderTableScion::overflowClipRectForChildLayers(const LayoutPoint& location, RenderFragmentContainer* fragment, OverlayScrollbarSizeRelevancy relevancy) const
 {
-    return RenderBoxScion(m_handle).overflowClipRectForChildLayers(location, fragment, relevancy);
+    return convertLayoutRectRaw(RenderTableScion_overflowClipRectForChildLayers(m_handle, convertLayoutPoint(location), fragment, relevancy == WebCore::OverlayScrollbarSizeRelevancy::IncludeOverlayScrollbarSize));
 }
 
 void RenderTableScion::forceSectionsRecalc()
@@ -6632,19 +6645,36 @@ void RenderTableScion::forceSectionsRecalc()
     RenderTableScion_forceSectionsRecalc(m_handle);
 }
 
+extern "C" RepaintRectsRaw RenderTableRowScion_rectsForRepaintingAfterLayout(const void*, void*, bool);
+
 RenderObject::RepaintRects RenderTableRowScion::rectsForRepaintingAfterLayout(const RenderLayerModelObject* repaintContainer, RepaintOutlineBounds repaintOutlineBounds) const
 {
-    return RenderObjectScion(m_handle).rectsForRepaintingAfterLayout(repaintContainer, repaintOutlineBounds);
+    return convertRepaintRectsRaw(
+        RenderTableRowScion_rectsForRepaintingAfterLayout(
+            m_handle, const_cast<RenderLayerModelObject*>(repaintContainer), repaintOutlineBounds == RepaintOutlineBounds::Yes));
 }
+
+extern "C" RepaintRectsRaw LegacyRenderSVGRootScion_rectsForRepaintingAfterLayout(const void*, void*, bool);
 
 RenderObject::RepaintRects LegacyRenderSVGRootScion::rectsForRepaintingAfterLayout(const RenderLayerModelObject* repaintContainer, RepaintOutlineBounds repaintOutlineBounds) const
 {
-    return RenderObjectScion(m_handle).rectsForRepaintingAfterLayout(repaintContainer, repaintOutlineBounds);
+    return convertRepaintRectsRaw(
+        LegacyRenderSVGRootScion_rectsForRepaintingAfterLayout(
+            m_handle, const_cast<RenderLayerModelObject*>(repaintContainer), repaintOutlineBounds == RepaintOutlineBounds::Yes));
 }
+
+extern "C" OptionalRepaintRectsRaw RenderTableCellScion_computeVisibleRectsInContainer(const void*, RepaintRectsRaw, const void*, VisibleRectContextRaw);
 
 std::optional<RenderObject::RepaintRects> RenderTableCellScion::computeVisibleRectsInContainer(const RenderObject::RepaintRects& rects, const RenderLayerModelObject* container, RenderObject::VisibleRectContext context) const
 {
-    return RenderObjectScion(m_handle).computeVisibleRectsInContainer(rects, container, context);
+    if (container && !container->scion()) {
+        ASSERT_NOT_REACHED();
+    }
+    const auto raw = RenderTableCellScion_computeVisibleRectsInContainer(m_handle, convertRepaintRects(rects), container ? container->scion() : nullptr, convertVisibleRectContext(context));
+    if (!raw.is_valid) {
+        return {};
+    }
+    return convertRepaintRectsRaw(raw.rects);
 }
 
 void RenderTableSectionScion::setNeedsCellRecalc()
@@ -6672,9 +6702,11 @@ LayoutUnit RenderBoxModelObjectScion::verticalBorderAndPaddingExtent() const
     return LayoutUnit::fromRawValue(RenderBoxModelObjectScion_verticalBorderAndPaddingExtent(m_handle));
 }
 
+extern "C" bool RenderButtonScion_canHaveGeneratedChildren(const void*);
+
 bool RenderButtonScion::canHaveGeneratedChildren() const
 {
-    return RenderObjectScion(m_handle).canHaveGeneratedChildren();
+    return RenderButtonScion_canHaveGeneratedChildren(m_handle);
 }
 
 extern "C" VisiblePositionRaw RenderObjectScion_positionForPointInFragment(void*, LayoutPointRaw, bool, void*);
