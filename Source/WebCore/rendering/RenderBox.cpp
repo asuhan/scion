@@ -168,6 +168,16 @@ extern "C" WEBCORE_EXPORT void* RenderBox_nextSiblingBox(const void* box_raw_ptr
     return static_cast<const WebCore::RenderBox*>(box_raw_ptr)->nextSiblingBox();
 }
 
+extern "C" WEBCORE_EXPORT void* RenderBox_enclosingFloatPaintingLayer(const void* p)
+{
+    return static_cast<const WebCore::RenderBox*>(p)->enclosingFloatPaintingLayer();
+}
+
+extern "C" WEBCORE_EXPORT bool RenderBox_hasStretchedLogicalHeight(const void* p)
+{
+    return static_cast<const WebCore::RenderBox*>(p)->hasStretchedLogicalHeight();
+}
+
 extern "C" WEBCORE_EXPORT void* RenderBox_parentBox(const void* p)
 {
     return static_cast<const WebCore::RenderBox*>(p)->parentBox();

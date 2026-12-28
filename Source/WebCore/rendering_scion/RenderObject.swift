@@ -2203,7 +2203,10 @@ class RenderObjectWrapper: CachedImageClientWrapper {
     _ locationInContainer: HitTestLocationWrapper, _ accumulatedOffset: LayoutPointWrapper,
     _ hitTestFilter: HitTestFilter = .HitTestAll
   ) -> Bool {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      return hitTestWk(
+        self, request, &result, locationInContainer, accumulatedOffset, hitTestFilter)
+    }
     var inside = false
     if hitTestFilter != .HitTestSelf {
       // First test the foreground layer (lines and inlines).

@@ -3680,7 +3680,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
 
   // FIXME: Can/Should we move this inside specific layout classes (flex. grid)? Can we refactor columnFlexItemHasStretchAlignment logic?
   func hasStretchedLogicalHeight() -> Bool {
-    assert(isNativeImpl())
+    if !isNativeImpl() { return wk_interop.RenderBox_hasStretchedLogicalHeight(id()) }
     let style = style()
     if !style.logicalHeight().isAuto() || style.marginBefore().isAuto()
       || style.marginAfter().isAuto()
@@ -5165,7 +5165,10 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   func enclosingFloatPaintingLayer() -> RenderLayerWrapper? {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      guard let raw = wk_interop.RenderBox_enclosingFloatPaintingLayer(id()) else { return nil }
+      return RenderLayerWrapper(p: raw)
+    }
     for box in RenderAncestorIteratorAdapter<RenderBoxWrapper>.lineageOfType(first: self) {
       if box.layer() != nil && box.layer()!.isSelfPaintingLayer() {
         return box.layer()

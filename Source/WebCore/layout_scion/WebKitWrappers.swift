@@ -2417,6 +2417,34 @@ private func convertHitTestResult(_ raw: HitTestResultRaw) -> HitTestResultWrapp
   return result
 }
 
+// Hit tests a C++ renderer.
+func hitTestWk(
+  _ renderer: RenderObjectWrapper, _ request: HitTestRequestWrapper,
+  _ result: inout HitTestResultWrapper, _ locationInContainer: HitTestLocationWrapper,
+  _ accumulatedOffset: LayoutPointWrapper, _ hitTestFilter: HitTestFilter
+) -> Bool {
+  // The list of nodes doesn't cross yet.
+  assert(!request.resultIsElementList())
+  var resultRaw = HitTestResultRaw(
+    hitTestLocation: convertHitTestLocation(result.hitTestLocation),
+    innerNode: result.innerNode()?.p, innerNonSharedNode: result.innerNonSharedNode()?.p,
+    localPoint: convertLayoutPoint(result.localPoint), scrollbar: nil,
+    isOverWidget: result.isOverWidget())
+  let testResult = wk_interop.RenderObject_hitTest(
+    renderer.id(),
+    HitTestRequestRaw(type: request.type.rawValue, source: request.userTriggered()), &resultRaw,
+    convertHitTestLocation(locationInContainer), convertLayoutPoint(accumulatedOffset),
+    hitTestFilter.rawValue)
+  let scrollbar = result.scrollbar()
+  result = convertHitTestResult(resultRaw)
+  if let raw = resultRaw.scrollbar {
+    result.setScrollbar(Scrollbar(p: raw))
+  } else if let scrollbar {
+    result.setScrollbar(scrollbar)
+  }
+  return testResult
+}
+
 func convertLayoutPoint(_ p: LayoutPointWrapper) -> LayoutPointRaw {
   return LayoutPointRaw(x: p.x.rawValue(), y: p.y.rawValue())
 }

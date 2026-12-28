@@ -2210,6 +2210,25 @@ String innerTextIfTruncatedScion(const HitTestResult& result, TextDirection& dir
     return *text;
 }
 
+extern "C" WEBCORE_EXPORT bool RenderObject_hitTest(void* p, HitTestRequestRaw requestRaw, HitTestResultRaw* resultRaw, HitTestLocationRaw locationInContainerRaw, LayoutPointRaw accumulatedOffsetRaw, uint8_t hitTestFilterRaw)
+{
+    HitTestRequest request(requestRaw.source ? HitTestSource::User : HitTestSource::Script, OptionSet<HitTestRequest::Type>::fromRaw(requestRaw.type));
+    HitTestResult result(convertHitTestLocation(resultRaw->hitTestLocation));
+    result.setInnerNode(static_cast<Node*>(resultRaw->innerNode));
+    result.setInnerNonSharedNode(static_cast<Node*>(resultRaw->innerNonSharedNode));
+    result.setLocalPoint(convertLayoutPoint(resultRaw->localPoint));
+    result.setIsOverWidget(resultRaw->isOverWidget);
+    bool testResult = static_cast<RenderObject*>(p)->hitTest(request, result, convertHitTestLocation(locationInContainerRaw), convertLayoutPoint(accumulatedOffsetRaw), static_cast<HitTestFilter>(hitTestFilterRaw));
+    resultRaw->hitTestLocation = convertHitTestLocation(result.hitTestLocation());
+    resultRaw->innerNode = result.innerNode();
+    resultRaw->innerNonSharedNode = result.innerNonSharedNode();
+    resultRaw->localPoint = convertLayoutPoint(result.localPoint());
+    if (result.scrollbar())
+        resultRaw->scrollbar = result.scrollbar();
+    resultRaw->isOverWidget = result.isOverWidget();
+    return testResult;
+}
+
 bool RenderObjectScion::hitTest(const HitTestRequest& request, HitTestResult& result, const HitTestLocation& locationInContainer, const LayoutPoint& accumulatedOffset, HitTestFilter hitTestFilter)
 {
     HitTestRequestRaw requestRaw { request.type().toRaw(), request.userTriggered() };

@@ -487,6 +487,8 @@ struct HitTestResultRaw {
     bool isOverWidget;
 };
 
+bool RenderObject_hitTest(void*, struct HitTestRequestRaw, struct HitTestResultRaw*, struct HitTestLocationRaw, struct LayoutPointRaw, uint8_t);
+
 struct LayoutBoxExtentRaw {
     int32_t top;
     int32_t right;
@@ -1012,6 +1014,8 @@ bool RenderObject_isLegend(const void*);
 bool RenderObject_shouldPaintSelectionGaps(const void*);
 void* RenderObject_previousInPreOrder(const void*);
 void* RenderBox_parentBox(const void*);
+void* RenderBox_enclosingFloatPaintingLayer(const void*);
+bool RenderBox_hasStretchedLogicalHeight(const void*);
 bool RenderObject_isBR(const void*);
 bool RenderObject_isLineBreakOpportunity(const void*);
 bool RenderObject_isRenderTextOrLineBreak(const void*);
