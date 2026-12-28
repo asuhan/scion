@@ -164,8 +164,9 @@ extension LayoutIntegration {
     }
 
     if let block = renderer as? RenderBlockFlowWrapper {
-      if let firstLine = InlineIterator.firstLineBoxFor(flow: block).next() {
-        return LayoutUnit(value: firstLine.logicalBottom())
+      let firstLine = InlineIterator.firstLineBoxFor(flow: block)
+      if firstLine.bool() {
+        return LayoutUnit(value: firstLine.get().logicalBottom())
       }
     }
     return LayoutUnit(value: 0)

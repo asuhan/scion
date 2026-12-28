@@ -307,7 +307,7 @@ class InlineIterator {
     let m_pathVariant: PathVariant
   }
 
-  class LineBoxIterator: IteratorProtocol, Equatable {
+  class LineBoxIterator: Equatable {
     static func == (this: LineBoxIterator, other: LineBoxIterator) -> Bool {
       return this.m_lineBox.m_pathVariant == other.m_lineBox.m_pathVariant
     }
@@ -339,12 +339,6 @@ class InlineIterator {
         path.traversePrevious()
       }
       return self
-    }
-
-    func next() -> LineBox? {
-      let current = get()
-      traverseNext()
-      return current
     }
 
     func bool() -> Bool { return !atEnd() }
