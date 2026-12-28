@@ -627,8 +627,42 @@ class RenderFlexibleBoxWrapper: RenderBlockWrapper {
     _ locationInContainer: HitTestLocationWrapper, _ adjustedLocation: LayoutPointWrapper,
     _ hitTestAction: HitTestAction
   ) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    if hitTestAction != .HitTestForeground {
+      return false
+    }
+
+    let scrolledOffset =
+      hasNonVisibleOverflow()
+      ? adjustedLocation - toLayoutSize(point: LayoutPointWrapper(point: scrollPosition()))
+      : adjustedLocation
+
+    // If collecting the children in reverse order is bad for performance, this Vector could be determined at layout time.
+    var reversedOrderIteratorForHitTesting: [RenderBoxWrapper] = []
+    var flexItem = orderIterator!.first()
+    while flexItem != nil {
+      if !flexItem!.isOutOfFlowPositioned() {
+        reversedOrderIteratorForHitTesting.append(flexItem!)
+      }
+      flexItem = orderIterator!.next()
+    }
+    reversedOrderIteratorForHitTesting.reverse()
+
+    for flexItem in reversedOrderIteratorForHitTesting {
+      if flexItem.hasSelfPaintingLayer() {
+        continue
+      }
+      let location = flipForWritingModeForChild(child: flexItem, point: scrolledOffset)
+      if flexItem.hitTest(request, &result, locationInContainer, location) {
+        updateHitTestResult(
+          result: &result,
+          point: flipForWritingMode(
+            position: locationInContainer.point() - toLayoutSize(point: adjustedLocation)))
+        return true
+      }
+    }
+
+    return false
   }
 
   func isHorizontalFlow() -> Bool {
