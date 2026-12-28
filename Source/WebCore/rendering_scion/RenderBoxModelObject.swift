@@ -861,12 +861,10 @@ class RenderBoxModelObjectWrapper: RenderLayerModelObjectWrapper {
   func marginEnd(otherStyle: RenderStyleWrapper? = nil) -> LayoutUnit { fatalError("Not reached") }
 
   func verticalMarginExtent() -> LayoutUnit {
-    assert(isNativeImpl())
     return marginTop() + marginBottom()
   }
 
   func horizontalMarginExtent() -> LayoutUnit {
-    assert(isNativeImpl())
     return marginLeft() + marginRight()
   }
 

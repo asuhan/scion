@@ -253,7 +253,9 @@ class BoxWrapper: Hashable {
   }
 
   func isContainingBlockForFixedPosition() -> Bool {
-    assert(p == nil)
+    if p != nil {
+      return wk_interop.Box_isContainingBlockForFixedPosition(p!)
+    }
     return isInitialContainingBlock() || isLayoutContainmentBox() || style.hasTransform()
   }
 

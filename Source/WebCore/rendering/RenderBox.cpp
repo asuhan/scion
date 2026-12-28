@@ -182,6 +182,46 @@ extern "C" WEBCORE_EXPORT int32_t RenderBox_marginAfter(const void* box_raw_ptr,
     return width.rawValue();
 }
 
+extern "C" WEBCORE_EXPORT int32_t RenderBox_marginTop(const void* p)
+{
+    return static_cast<const WebCore::RenderBox*>(p)->marginTop().rawValue();
+}
+
+extern "C" WEBCORE_EXPORT void RenderBox_setMarginTop(void* p, int32_t value)
+{
+    static_cast<WebCore::RenderBox*>(p)->setMarginTop(WebCore::LayoutUnit::fromRawValue(value));
+}
+
+extern "C" WEBCORE_EXPORT int32_t RenderBox_marginBottom(const void* p)
+{
+    return static_cast<const WebCore::RenderBox*>(p)->marginBottom().rawValue();
+}
+
+extern "C" WEBCORE_EXPORT void RenderBox_setMarginBottom(void* p, int32_t value)
+{
+    static_cast<WebCore::RenderBox*>(p)->setMarginBottom(WebCore::LayoutUnit::fromRawValue(value));
+}
+
+extern "C" WEBCORE_EXPORT int32_t RenderBox_marginLeft(const void* p)
+{
+    return static_cast<const WebCore::RenderBox*>(p)->marginLeft().rawValue();
+}
+
+extern "C" WEBCORE_EXPORT void RenderBox_setMarginLeft(void* p, int32_t value)
+{
+    static_cast<WebCore::RenderBox*>(p)->setMarginLeft(WebCore::LayoutUnit::fromRawValue(value));
+}
+
+extern "C" WEBCORE_EXPORT int32_t RenderBox_marginRight(const void* p)
+{
+    return static_cast<const WebCore::RenderBox*>(p)->marginRight().rawValue();
+}
+
+extern "C" WEBCORE_EXPORT void RenderBox_setMarginRight(void* p, int32_t value)
+{
+    static_cast<WebCore::RenderBox*>(p)->setMarginRight(WebCore::LayoutUnit::fromRawValue(value));
+}
+
 extern "C" WEBCORE_EXPORT void RenderBox_setMarginBefore(void* p, int32_t value_raw, const void* override_style_raw_ptr)
 {
     const auto value = WebCore::LayoutUnit::fromRawValue(value_raw);

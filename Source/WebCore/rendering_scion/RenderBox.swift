@@ -1680,42 +1680,62 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
   }
 
   override func marginTop() -> LayoutUnit {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      return LayoutUnit.fromRawValue(value: wk_interop.RenderBox_marginTop(id()))
+    }
     return marginBox.top
   }
 
   override func marginBottom() -> LayoutUnit {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      return LayoutUnit.fromRawValue(value: wk_interop.RenderBox_marginBottom(id()))
+    }
     return marginBox.bottom
   }
 
   override func marginLeft() -> LayoutUnit {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      return LayoutUnit.fromRawValue(value: wk_interop.RenderBox_marginLeft(id()))
+    }
     return marginBox.left
   }
 
   override func marginRight() -> LayoutUnit {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      return LayoutUnit.fromRawValue(value: wk_interop.RenderBox_marginRight(id()))
+    }
     return marginBox.right
   }
 
   func setMarginTop(margin: LayoutUnit) {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      wk_interop.RenderBox_setMarginTop(id(), margin.rawValue())
+      return
+    }
     marginBox.setTop(margin)
   }
 
   func setMarginBottom(margin: LayoutUnit) {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      wk_interop.RenderBox_setMarginBottom(id(), margin.rawValue())
+      return
+    }
     marginBox.setBottom(margin)
   }
 
   func setMarginLeft(margin: LayoutUnit) {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      wk_interop.RenderBox_setMarginLeft(id(), margin.rawValue())
+      return
+    }
     marginBox.setLeft(margin)
   }
 
   func setMarginRight(margin: LayoutUnit) {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      wk_interop.RenderBox_setMarginRight(id(), margin.rawValue())
+      return
+    }
     marginBox.setRight(margin)
   }
 

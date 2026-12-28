@@ -640,7 +640,9 @@ class RenderTextWrapper: RenderObjectWrapper {
   }
 
   func text() -> StringWrapper {
-    assert(isNativeImpl())
+    if !isNativeImpl() {
+      return StringWrapper(p: wk_interop.RenderText_text(id())!, owner: false)
+    }
     return m_text!
   }
 
