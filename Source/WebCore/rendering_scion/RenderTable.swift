@@ -1121,7 +1121,7 @@ class RenderTableWrapper: RenderBlockWrapper {
       paintPhase = .ChildBlockBackground
     }
 
-    var info = paintInfo
+    var info = paintInfo.deepCopy()
     info.phase = paintPhase
     info.updateSubtreePaintRootForChildren(renderer: self)
 
@@ -2017,11 +2017,15 @@ class RenderTableWrapper: RenderBlockWrapper {
       }
     }
 
-    assert(maxCols >= m_columns.count)
+    if m_columns.count > maxCols {
+      m_columns.removeLast(m_columns.count - Int(maxCols))
+    }
     while m_columns.count < maxCols {
       m_columns.append(ColumnStruct())
     }
-    assert(maxCols + 1 >= columnPos.count)
+    if columnPos.count > maxCols + 1 {
+      columnPos.removeLast(columnPos.count - Int(maxCols) - 1)
+    }
     while columnPos.count < maxCols + 1 {
       columnPos.append(LayoutUnit())
     }

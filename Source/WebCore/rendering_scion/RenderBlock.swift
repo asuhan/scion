@@ -3574,7 +3574,7 @@ class RenderBlockWrapper: RenderBoxWrapper {
       newPhase = (newPhase == .ChildBlockBackgrounds) ? .ChildBlockBackground : newPhase
 
       // We don't paint our own background, but we do let the kids paint their backgrounds.
-      var paintInfoForChild = paintInfo
+      var paintInfoForChild = paintInfo.deepCopy()
       paintInfoForChild.phase = newPhase
       paintInfoForChild.updateSubtreePaintRootForChildren(renderer: self)
 

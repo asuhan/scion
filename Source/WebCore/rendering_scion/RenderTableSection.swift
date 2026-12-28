@@ -1297,10 +1297,10 @@ final class RenderTableSectionWrapper: RenderBoxWrapper {
         // due to cell position is respected. We need to paint one row beyond the topmost dirtied
         // row to calculate its collapsed border value.
         let startRow = dirtiedRows.start != 0 ? dirtiedRows.start - 1 : 0
-        for r in (startRow + 1...dirtiedRows.end).reversed() {
+        for r in stride(from: dirtiedRows.end, to: startRow, by: -1) {
           let row = r - 1
           var shouldPaintRowGroupBorder = false
-          for c in (dirtiedColumns.start + 1...dirtiedColumns.end).reversed() {
+          for c in stride(from: dirtiedColumns.end, to: dirtiedColumns.start, by: -1) {
             let col = c - 1
             let current = cellAt(row: row, col: col)
             let cell = current.primaryCell()

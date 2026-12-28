@@ -24,5 +24,5 @@
  */
 
 func arePointingToEqualData<T: Equatable>(_ a: T?, _ b: T?) -> Bool {
-  return a != nil && b != nil && a! == b!
+  return (a == nil && b == nil) || (a != nil && b != nil && a! == b!)
 }
