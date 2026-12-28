@@ -1136,6 +1136,12 @@ extern "C" bool RenderTextFragmentScion_canBeSelectionLeaf(const void*);
 
 extern "C" void RenderTextFragmentScion_setAltText(void*, const void*);
 
+extern "C" void* RenderMenuListScion_innerRenderer(const void*);
+extern "C" void RenderMenuListScion_setInnerRenderer(void*, void*);
+extern "C" void RenderMenuListScion_setOptionsChanged(void*, bool);
+extern "C" void RenderMenuListScion_updateFromElement(void*);
+extern "C" void RenderMenuListScion_didAttachChild(void*, void*);
+
 extern "C" void RenderButtonScion_updateFromElement(void*);
 
 extern "C" void RenderFileUploadControlScion_updateFromElement(void*);
@@ -4256,6 +4262,31 @@ void RenderTextFragmentScion::setFirstLetter(RenderBoxModelObject& firstLetter)
 bool RenderTextFragmentScion::canBeSelectionLeaf() const
 {
     return RenderTextFragmentScion_canBeSelectionLeaf(m_handle);
+}
+
+RenderBlock* RenderMenuListScion::innerRenderer() const
+{
+    return static_cast<RenderBlock*>(RenderMenuListScion_innerRenderer(m_handle));
+}
+
+void RenderMenuListScion::setInnerRenderer(RenderBlock& innerRenderer)
+{
+    RenderMenuListScion_setInnerRenderer(m_handle, &innerRenderer);
+}
+
+void RenderMenuListScion::setOptionsChanged(bool changed)
+{
+    RenderMenuListScion_setOptionsChanged(m_handle, changed);
+}
+
+void RenderMenuListScion::updateFromElement()
+{
+    RenderMenuListScion_updateFromElement(m_handle);
+}
+
+void RenderMenuListScion::didAttachChild(RenderObject& child)
+{
+    RenderMenuListScion_didAttachChild(m_handle, &child);
 }
 
 void RenderButtonScion::updateFromElement()

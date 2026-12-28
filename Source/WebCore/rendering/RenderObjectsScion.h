@@ -58,6 +58,7 @@ extern "C" void* RenderGridScion_create(void*, const void*);
 extern "C" void* RenderDeprecatedFlexibleBoxScion_create(void*, const void*);
 
 extern "C" void* RenderButtonScion_create(void*, const void*);
+extern "C" void* RenderMenuListScion_create(void*, const void*);
 
 extern "C" void* LegacyRenderSVGRootScion_create(void*, const void*);
 
@@ -2355,6 +2356,23 @@ public:
     void setAltText(const String&);
 
     RenderBlock* blockForAccompanyingFirstLetter();
+
+private:
+    void* m_handle;
+};
+
+class RenderMenuListScion final {
+public:
+    RenderMenuListScion(void* handle)
+        : m_handle(handle)
+    {
+    }
+
+    RenderBlock* innerRenderer() const;
+    void setInnerRenderer(RenderBlock&);
+    void setOptionsChanged(bool);
+    void updateFromElement();
+    void didAttachChild(RenderObject&);
 
 private:
     void* m_handle;

@@ -29,9 +29,16 @@ import wk_interop
 final class RenderMenuListWrapper: RenderFlexibleBoxWrapper {
   override func renderName() -> String { return "RenderMenuList" }
 
-  private func selectElement() -> HTMLSelectElementWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+  init(element: HTMLSelectElementWrapper, style: RenderStyleWrapper) {
+    super.init(type: .MenuList, element: element, style: style)
+    assert(isRenderMenuList())
+  }
+
+  override init(p: UnsafeMutableRawPointer) { super.init(p: p) }
+
+  func selectElement() -> HTMLSelectElementWrapper {
+    assert(isNativeImpl())
+    return nodeForNonAnonymous() as! HTMLSelectElementWrapper
   }
 
   func innerRenderer() -> RenderBlockWrapper? {
@@ -40,9 +47,94 @@ final class RenderMenuListWrapper: RenderFlexibleBoxWrapper {
   }
 
   func setInnerRenderer(innerRenderer: RenderBlockWrapper) {
+    assert(isNativeImpl())
     assert(innerBlock == nil)
     innerBlock = innerRenderer
     adjustInnerStyle()
+  }
+
+  func setOptionsChanged(_ changed: Bool) {
+    assert(isNativeImpl())
+    needsOptionsWidthUpdate = changed
+  }
+
+  // Not an override: upstream hides RenderElement::didAttachChild(), and only
+  // RenderTreeBuilder::FormControls calls this one.
+  func didAttachChild(_ child: RenderObjectWrapper, _ beforeChild: RenderObjectWrapper?) {
+    assert(isNativeImpl())
+    if let cache = document().existingAXObjectCache() {
+      cache.childrenChanged(renderer: self, changedChild: child)
+    }
+  }
+
+  func updateFromElement() {
+    assert(isNativeImpl())
+    if needsOptionsWidthUpdate {
+      updateOptionsWidth()
+      needsOptionsWidthUpdate = false
+    }
+
+    // TODO(asuhan): show the popup natively; it is never visible until then.
+    setTextFromOption(selectElement().selectedIndex())
+  }
+
+  private func setTextFromOption(_ optionIndex: Int32) {
+    let listItems = selectElement().listItems()
+    let size = Int32(listItems.count)
+
+    let i = selectElement().optionToListIndex(optionIndex)
+    var text = emptyString()
+    if i >= 0 && i < size {
+      if let option = listItems[listItems.startIndex + Int(i)] as? HTMLOptionElementWrapper {
+        text = option.textIndentedToRespectGroupLabel()
+        let style = option.computedStyleForEditability()
+        optionStyle = style != nil ? RenderStyleWrapper.clone(style: style!) : nil
+      }
+    }
+
+    setText(text.trim(deprecatedIsSpaceOrNewline))
+    didUpdateActiveOption(optionIndex)
+  }
+
+  private func setText(_ s: StringWrapper) {
+    let textToUse = s.isEmpty() ? StringWrapper(ASCIILiteral("\n")) : s
+
+    if let buttonText {
+      buttonText.setText(newContent: textToUse, force: true)
+      buttonText.dirtyLegacyLineBoxes(fullLayout: false)
+    } else {
+      let newButtonText = wk_interop.RenderText_createAnonymous(document().p, textToUse.p)!
+      buttonText = (createRenderObjectWrapperOrNative(newButtonText) as! RenderTextWrapper)
+      // FIXME: This mutation should go through the normal RenderTreeBuilder path.
+      wk_interop.RenderTreeBuilder_attach(getWk(), newButtonText)
+    }
+
+    adjustInnerStyle()
+  }
+
+  func text() -> StringWrapper {
+    assert(isNativeImpl())
+    return buttonText?.text() ?? StringWrapper()
+  }
+
+  private func didUpdateActiveOption(_ optionIndex: Int32) {
+    if !AXObjectCacheWrapper.accessibilityEnabled() {
+      return
+    }
+
+    guard let axCache = document().existingAXObjectCache() else { return }
+
+    if lastActiveIndex == optionIndex {
+      return
+    }
+    lastActiveIndex = optionIndex
+
+    let listIndex = selectElement().optionToListIndex(optionIndex)
+    if listIndex < 0 || listIndex >= Int32(selectElement().listItems().count) {
+      return
+    }
+
+    wk_interop.AXObjectCache_menuListDidUpdateActiveOption(axCache.p, getWk(), optionIndex)
   }
 
   override func createsAnonymousWrapper() -> Bool { return true }
@@ -156,14 +248,22 @@ final class RenderMenuListWrapper: RenderFlexibleBoxWrapper {
     baselineType: FontBaseline, firstLine: Bool, direction: LineDirectionMode,
     linePositionMode: LinePositionMode
   ) -> LayoutUnit {
-    assert(!isNativeImpl())
+    // Flexbox defines baselines differently than regular blocks.
+    // For backwards compatibility, menulists need to do the regular block behavior.
+    if isNativeImpl() {
+      return blockBaselinePosition(
+        baselineType: baselineType, firstLine: firstLine, direction: direction,
+        linePositionMode: linePositionMode)
+    }
     return LayoutUnit.fromRawValue(
       value: wk_interop.RenderBoxModelObject_baselinePosition(
         id(), baselineType.rawValue, firstLine, direction.rawValue, linePositionMode.rawValue))
   }
 
   override final func inlineBlockBaseline(_ direction: LineDirectionMode) -> LayoutUnit? {
-    assert(!isNativeImpl())
+    if isNativeImpl() {
+      return blockInlineBlockBaseline(direction)
+    }
     let baseline = wk_interop.RenderBox_inlineBlockBaseline(id(), direction == .VerticalLine)
     return baseline.is_valid ? LayoutUnit.fromRawValue(value: baseline.value) : nil
   }
@@ -273,11 +373,13 @@ final class RenderMenuListWrapper: RenderFlexibleBoxWrapper {
     return true
   }
 
-  private let buttonText: RenderTextWrapper? = nil
+  private weak var buttonText: RenderTextWrapper? = nil
   private var innerBlock: RenderBlockWrapper? = nil
 
-  private var needsOptionsWidthUpdate = false
+  private var needsOptionsWidthUpdate = true
   private var optionsWidth: Int32 = 0
 
-  private let optionStyle: RenderStyleWrapper? = nil
+  private var lastActiveIndex: Int32? = nil
+
+  private var optionStyle: RenderStyleWrapper? = nil
 }

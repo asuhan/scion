@@ -56,6 +56,7 @@
 #include "PlatformMouseEvent.h"
 #include "RenderListBox.h"
 #include "RenderMenuList.h"
+#include "RenderObjectsScion.h"
 #include "RenderTheme.h"
 #include "Settings.h"
 #include "SpatialNavigation.h"
@@ -391,8 +392,15 @@ bool HTMLSelectElement::canSelectAll() const
 RenderPtr<RenderElement> HTMLSelectElement::createElementRenderer(RenderStyle&& style, const RenderTreePosition&)
 {
 #if !PLATFORM(IOS_FAMILY)
-    if (usesMenuList())
+    if (usesMenuList()) {
+        if (Document::s_useScionRendering >= 25) {
+            auto clonedStyle = RenderStyle::clonePtr(style);
+            auto renderer = createRenderer<RenderMenuList>(*this, WTFMove(style));
+            renderer->setScionHandle(RenderMenuListScion_create(this, clonedStyle.release()));
+            return renderer;
+        }
         return createRenderer<RenderMenuList>(*this, WTFMove(style));
+    }
     return createRenderer<RenderListBox>(*this, WTFMove(style));
 #else
     return createRenderer<RenderMenuList>(*this, WTFMove(style));

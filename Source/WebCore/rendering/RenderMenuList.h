@@ -37,6 +37,7 @@
 namespace WebCore {
 
 class HTMLSelectElement;
+class RenderMenuListScion;
 class RenderText;
 
 class RenderMenuList final : public RenderFlexibleBox, private PopupMenuClient {
@@ -46,21 +47,24 @@ public:
     RenderMenuList(HTMLSelectElement&, RenderStyle&&);
     virtual ~RenderMenuList();
 
+    void setScionHandle(void* handle);
+
     HTMLSelectElement& selectElement() const;
 
     // CheckedPtr interface.
+    // NB(asuhan): these manage the lifetime of the C++ object, we can skip the Scion checks
     uint32_t ptrCount() const final { return RenderFlexibleBox::ptrCount(); }
     uint32_t ptrCountWithoutThreadCheck() const final { return RenderFlexibleBox::ptrCountWithoutThreadCheck(); }
     void incrementPtrCount() const final { RenderFlexibleBox::incrementPtrCount(); }
     void decrementPtrCount() const final { RenderFlexibleBox::decrementPtrCount(); }
 
 #if !PLATFORM(IOS_FAMILY)
-    bool popupIsVisible() const { return m_popupIsVisible; }
+    bool popupIsVisible() const { if (m_scion) { ASSERT_NOT_REACHED(); } return m_popupIsVisible; }
 #endif
     void showPopup();
     void hidePopup();
 
-    void setOptionsChanged(bool changed) { m_needsOptionsWidthUpdate = changed; }
+    void setOptionsChanged(bool changed);
 
     void didSetSelectedIndex(int listIndex);
 
@@ -70,7 +74,7 @@ public:
     void layout() override;
 #endif
 
-    RenderBlock* innerRenderer() const { return m_innerBlock.get(); }
+    RenderBlock* innerRenderer() const;
     void setInnerRenderer(RenderBlock&);
 
     void didAttachChild(RenderObject& child, RenderObject* beforeChild);
@@ -80,15 +84,16 @@ private:
 
     void element() const = delete;
 
+    // NB(asuhan): these return literals, we can skip the Scion checks
     bool createsAnonymousWrapper() const override { return true; }
 
     void updateFromElement() override;
 
     LayoutRect controlClipRect(const LayoutPoint&) const override;
-    bool hasControlClip() const override { return true; }
-    bool canHaveGeneratedChildren() const override { return false; }
+    bool hasControlClip() const override { return true; } // NB(asuhan): literal, no Scion check
+    bool canHaveGeneratedChildren() const override { return false; } // NB(asuhan): literal, no Scion check
 
-    ASCIILiteral renderName() const override { return "RenderMenuList"_s; }
+    ASCIILiteral renderName() const override { return "RenderMenuList"_s; } // NB(asuhan): literal, no Scion check
 
     void computeIntrinsicLogicalWidths(LayoutUnit& minLogicalWidth, LayoutUnit& maxLogicalWidth) const override;
     void computePreferredLogicalWidths() override;
@@ -97,8 +102,8 @@ private:
 
     // PopupMenuClient methods
     void valueChanged(unsigned listIndex, bool fireOnChange = true) override;
-    void selectionChanged(unsigned, bool) override { }
-    void selectionCleared() override { }
+    void selectionChanged(unsigned, bool) override { } // NB(asuhan): literal, no Scion check
+    void selectionCleared() override { } // NB(asuhan): literal, no Scion check
     String itemText(unsigned listIndex) const override;
     String itemLabel(unsigned listIndex) const override;
     String itemIcon(unsigned listIndex) const override;
@@ -117,7 +122,7 @@ private:
     bool itemIsSeparator(unsigned listIndex) const override;
     bool itemIsLabel(unsigned listIndex) const override;
     bool itemIsSelected(unsigned listIndex) const override;
-    bool shouldPopOver() const override { return !POPUP_MENU_PULLS_DOWN; }
+    bool shouldPopOver() const override { return !POPUP_MENU_PULLS_DOWN; } // NB(asuhan): literal, no Scion check
     void setTextFromItem(unsigned listIndex) override;
     void listBoxSelectItem(int listIndex, bool allowMultiplySelections, bool shift, bool fireOnChangeNow = true) override;
     bool multiple() const override;
@@ -125,16 +130,17 @@ private:
     HostWindow* hostWindow() const override;
     Ref<Scrollbar> createScrollbar(ScrollableArea&, ScrollbarOrientation, ScrollbarWidth) override;
 
-    bool hasLineIfEmpty() const override { return true; }
+    bool hasLineIfEmpty() const override { return true; } // NB(asuhan): literal, no Scion check
 
     // Flexbox defines baselines differently than regular blocks.
     // For backwards compatibility, menulists need to do the regular block behavior.
     LayoutUnit baselinePosition(FontBaseline baseline, bool firstLine, LineDirectionMode direction, LinePositionMode position) const override
     {
+        if (m_scion) { ASSERT_NOT_REACHED(); }
         return RenderBlock::baselinePosition(baseline, firstLine, direction, position);
     }
-    std::optional<LayoutUnit> firstLineBaseline() const override { return RenderBlock::firstLineBaseline(); }
-    std::optional<LayoutUnit> inlineBlockBaseline(LineDirectionMode direction) const override { return RenderBlock::inlineBlockBaseline(direction); }
+    std::optional<LayoutUnit> firstLineBaseline() const override { if (m_scion) { ASSERT_NOT_REACHED(); } return RenderBlock::firstLineBaseline(); }
+    std::optional<LayoutUnit> inlineBlockBaseline(LineDirectionMode direction) const override { if (m_scion) { ASSERT_NOT_REACHED(); } return RenderBlock::inlineBlockBaseline(direction); }
 
     void getItemBackgroundColor(unsigned listIndex, Color&, bool& itemHasCustomBackgroundColor) const;
 
@@ -145,7 +151,7 @@ private:
 
     void didUpdateActiveOption(int optionIndex);
 
-    bool isFlexibleBoxImpl() const override { return true; }
+    bool isFlexibleBoxImpl() const override { return true; } // NB(asuhan): literal, no Scion check
 
     SingleThreadWeakPtr<RenderText> m_buttonText;
     SingleThreadWeakPtr<RenderBlock> m_innerBlock;
@@ -161,6 +167,8 @@ private:
     RefPtr<PopupMenu> m_popup;
     bool m_popupIsVisible;
 #endif
+
+    std::unique_ptr<RenderMenuListScion> m_scion;
 };
 
 } // namespace WebCore

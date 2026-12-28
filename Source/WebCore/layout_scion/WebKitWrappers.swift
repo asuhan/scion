@@ -4170,6 +4170,55 @@ func RenderTextFragmentScion_createFromContentString(
   return unmanaged.toOpaque()
 }
 
+@_cdecl("RenderMenuListScion_create")
+func RenderMenuListScion_create(
+  _ elementRaw: UnsafeMutableRawPointer, _ styleRaw: UnsafeRawPointer
+) -> UnsafeMutableRawPointer {
+  let style = convert_render_style(p: styleRaw)
+  style.pOwner = true
+  let element = createElementWrapper(elementRaw) as! HTMLSelectElementWrapper
+  let menuList = RenderMenuListWrapper(element: element, style: style)
+  let unmanaged = Unmanaged.passRetained(menuList)
+  return unmanaged.toOpaque()
+}
+
+@_cdecl("RenderMenuListScion_innerRenderer")
+func RenderMenuListScion_innerRenderer(_ menuListRaw: UnsafeRawPointer) -> UnsafeMutableRawPointer?
+{
+  let menuList = Unmanaged<RenderMenuListWrapper>.fromOpaque(menuListRaw).takeUnretainedValue()
+  return wkRenderObject(menuList.innerRenderer())
+}
+
+@_cdecl("RenderMenuListScion_setInnerRenderer")
+func RenderMenuListScion_setInnerRenderer(
+  _ menuListRaw: UnsafeMutableRawPointer, _ innerRendererRaw: UnsafeMutableRawPointer
+) {
+  let menuList = Unmanaged<RenderMenuListWrapper>.fromOpaque(menuListRaw).takeUnretainedValue()
+  menuList.setInnerRenderer(
+    innerRenderer: createRenderObjectWrapperOrNative(innerRendererRaw) as! RenderBlockWrapper)
+}
+
+@_cdecl("RenderMenuListScion_setOptionsChanged")
+func RenderMenuListScion_setOptionsChanged(_ menuListRaw: UnsafeMutableRawPointer, _ changed: Bool)
+{
+  let menuList = Unmanaged<RenderMenuListWrapper>.fromOpaque(menuListRaw).takeUnretainedValue()
+  menuList.setOptionsChanged(changed)
+}
+
+@_cdecl("RenderMenuListScion_updateFromElement")
+func RenderMenuListScion_updateFromElement(_ menuListRaw: UnsafeMutableRawPointer) {
+  let menuList = Unmanaged<RenderMenuListWrapper>.fromOpaque(menuListRaw).takeUnretainedValue()
+  menuList.updateFromElement()
+}
+
+@_cdecl("RenderMenuListScion_didAttachChild")
+func RenderMenuListScion_didAttachChild(
+  _ menuListRaw: UnsafeMutableRawPointer, _ childRaw: UnsafeMutableRawPointer
+) {
+  let menuList = Unmanaged<RenderMenuListWrapper>.fromOpaque(menuListRaw).takeUnretainedValue()
+  menuList.didAttachChild(createRenderObjectWrapperOrNative(childRaw), nil)
+}
+
 @_cdecl("RenderTextScion_createAnonymous")
 func RenderTextScion_createAnonymous(_ document: UnsafeMutableRawPointer, _ text: UnsafeRawPointer)
   -> UnsafeMutableRawPointer

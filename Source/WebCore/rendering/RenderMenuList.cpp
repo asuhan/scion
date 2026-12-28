@@ -46,6 +46,7 @@
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderElementInlines.h"
+#include "RenderObjectsScion.h"
 #include "RenderScrollbar.h"
 #include "RenderStyleSetters.h"
 #include "RenderText.h"
@@ -98,8 +99,31 @@ RenderMenuList::RenderMenuList(HTMLSelectElement& element, RenderStyle&& style)
 // Do not add any code in below destructor. Add it to willBeDestroyed() instead.
 RenderMenuList::~RenderMenuList() = default;
 
+void RenderMenuList::setScionHandle(void* handle)
+{
+    RenderFlexibleBox::setScionHandle(handle);
+    m_scion = std::make_unique<RenderMenuListScion>(handle);
+}
+
+RenderBlock* RenderMenuList::innerRenderer() const
+{
+    if (m_scion)
+        return m_scion->innerRenderer();
+    return m_innerBlock.get();
+}
+
+void RenderMenuList::setOptionsChanged(bool changed)
+{
+    if (m_scion) {
+        m_scion->setOptionsChanged(changed);
+        return;
+    }
+    m_needsOptionsWidthUpdate = changed;
+}
+
 void RenderMenuList::willBeDestroyed()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
 #if !PLATFORM(IOS_FAMILY)
     if (m_popup)
         m_popup->disconnectClient();
@@ -111,6 +135,10 @@ void RenderMenuList::willBeDestroyed()
 
 void RenderMenuList::setInnerRenderer(RenderBlock& innerRenderer)
 {
+    if (m_scion) {
+        m_scion->setInnerRenderer(innerRenderer);
+        return;
+    }
     ASSERT(!m_innerBlock.get());
     m_innerBlock = innerRenderer;
     adjustInnerStyle();
@@ -118,6 +146,7 @@ void RenderMenuList::setInnerRenderer(RenderBlock& innerRenderer)
 
 void RenderMenuList::adjustInnerStyle()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     auto& innerStyle = m_innerBlock->mutableStyle();
     innerStyle.setFlexGrow(1);
     innerStyle.setFlexShrink(1);
@@ -189,17 +218,23 @@ void RenderMenuList::adjustInnerStyle()
 
 HTMLSelectElement& RenderMenuList::selectElement() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return downcast<HTMLSelectElement>(nodeForNonAnonymous());
 }
 
 void RenderMenuList::didAttachChild(RenderObject& child, RenderObject*)
 {
+    if (m_scion) {
+        m_scion->didAttachChild(child);
+        return;
+    }
     if (CheckedPtr cache = document().existingAXObjectCache())
         cache->childrenChanged(this, &child);
 }
 
 void RenderMenuList::styleDidChange(StyleDifference diff, const RenderStyle* oldStyle)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     RenderBlock::styleDidChange(diff, oldStyle);
 
     if (m_innerBlock) // RenderBlock handled updating the anonymous block's style.
@@ -214,6 +249,7 @@ void RenderMenuList::styleDidChange(StyleDifference diff, const RenderStyle* old
 
 void RenderMenuList::updateOptionsWidth()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     float maxOptionWidth = 0;
     const auto& listItems = selectElement().listItems();
     int size = listItems.size();    
@@ -254,6 +290,10 @@ void RenderMenuList::updateOptionsWidth()
 
 void RenderMenuList::updateFromElement()
 {
+    if (m_scion) {
+        m_scion->updateFromElement();
+        return;
+    }
     if (m_needsOptionsWidthUpdate) {
         updateOptionsWidth();
         m_needsOptionsWidthUpdate = false;
@@ -269,6 +309,7 @@ void RenderMenuList::updateFromElement()
 
 void RenderMenuList::setTextFromOption(int optionIndex)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     const auto& listItems = selectElement().listItems();
     int size = listItems.size();
 
@@ -296,6 +337,7 @@ void RenderMenuList::setTextFromOption(int optionIndex)
 
 void RenderMenuList::setText(const String& s)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     String textToUse = s.isEmpty() ? "\n"_str : s;
 
     if (m_buttonText) {
@@ -316,11 +358,13 @@ void RenderMenuList::setText(const String& s)
 
 String RenderMenuList::text() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return m_buttonText ? m_buttonText->text() : String();
 }
 
 LayoutRect RenderMenuList::controlClipRect(const LayoutPoint& additionalOffset) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     // Clip to the intersection of the content box and the content box for the inner box
     // This will leave room for the arrows which sit in the inner box padding,
     // and if the inner box ever spills out of the outer box, that will get clipped too.
@@ -339,6 +383,7 @@ LayoutRect RenderMenuList::controlClipRect(const LayoutPoint& additionalOffset) 
 
 void RenderMenuList::computeIntrinsicLogicalWidths(LayoutUnit& minLogicalWidth, LayoutUnit& maxLogicalWidth) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     // FIXME: Fix field-sizing: content with size containment
     // https://bugs.webkit.org/show_bug.cgi?id=269169
     if (style().fieldSizing() == FieldSizing::Content)
@@ -359,6 +404,7 @@ void RenderMenuList::computeIntrinsicLogicalWidths(LayoutUnit& minLogicalWidth, 
 
 void RenderMenuList::computePreferredLogicalWidths()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (style().fieldSizing() == FieldSizing::Content) {
         RenderFlexibleBox::computePreferredLogicalWidths();
         return;
@@ -381,11 +427,13 @@ void RenderMenuList::computePreferredLogicalWidths()
 NO_RETURN_DUE_TO_ASSERT
 void RenderMenuList::showPopup()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     ASSERT_NOT_REACHED();
 }
 #else
 void RenderMenuList::showPopup()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (m_popupIsVisible)
         return;
 
@@ -405,6 +453,7 @@ void RenderMenuList::showPopup()
 
 void RenderMenuList::hidePopup()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
 #if !PLATFORM(IOS_FAMILY)
     if (m_popup)
         m_popup->hide();
@@ -413,6 +462,7 @@ void RenderMenuList::hidePopup()
 
 void RenderMenuList::valueChanged(unsigned listIndex, bool fireOnChange)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     // Check to ensure a page navigation has not occurred while
     // the popup was up.
     if (&document() != document().frame()->document())
@@ -423,21 +473,25 @@ void RenderMenuList::valueChanged(unsigned listIndex, bool fireOnChange)
 
 void RenderMenuList::listBoxSelectItem(int listIndex, bool allowMultiplySelections, bool shift, bool fireOnChangeNow)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     selectElement().listBoxSelectItem(listIndex, allowMultiplySelections, shift, fireOnChangeNow);
 }
 
 bool RenderMenuList::multiple() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return selectElement().multiple();
 }
 
 void RenderMenuList::didSetSelectedIndex(int listIndex)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     didUpdateActiveOption(selectElement().listToOptionIndex(listIndex));
 }
 
 void RenderMenuList::didUpdateActiveOption(int optionIndex)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if (!AXObjectCache::accessibilityEnabled())
         return;
 
@@ -460,6 +514,7 @@ void RenderMenuList::didUpdateActiveOption(int optionIndex)
 
 String RenderMenuList::itemText(unsigned listIndex) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     auto& listItems = selectElement().listItems();
     if (listIndex >= listItems.size())
         return String();
@@ -476,16 +531,19 @@ String RenderMenuList::itemText(unsigned listIndex) const
 
 String RenderMenuList::itemLabel(unsigned) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return String();
 }
 
 String RenderMenuList::itemIcon(unsigned) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return String();
 }
 
 String RenderMenuList::itemAccessibilityText(unsigned listIndex) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     // Allow the accessible name be changed if necessary.
     const auto& listItems = selectElement().listItems();
     if (listIndex >= listItems.size())
@@ -495,6 +553,7 @@ String RenderMenuList::itemAccessibilityText(unsigned listIndex) const
     
 String RenderMenuList::itemToolTip(unsigned listIndex) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     const auto& listItems = selectElement().listItems();
     if (listIndex >= listItems.size())
         return String();
@@ -503,6 +562,7 @@ String RenderMenuList::itemToolTip(unsigned listIndex) const
 
 bool RenderMenuList::itemIsEnabled(unsigned listIndex) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     const auto& listItems = selectElement().listItems();
     if (listIndex >= listItems.size())
         return false;
@@ -523,6 +583,7 @@ bool RenderMenuList::itemIsEnabled(unsigned listIndex) const
 
 PopupMenuStyle RenderMenuList::itemStyle(unsigned listIndex) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     const auto& listItems = selectElement().listItems();
     if (listIndex >= listItems.size()) {
         // If we are making an out of bounds access, then we want to use the style
@@ -551,6 +612,7 @@ PopupMenuStyle RenderMenuList::itemStyle(unsigned listIndex) const
 
 void RenderMenuList::getItemBackgroundColor(unsigned listIndex, Color& itemBackgroundColor, bool& itemHasCustomBackgroundColor) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     const auto& listItems = selectElement().listItems();
     if (listIndex >= listItems.size()) {
         itemBackgroundColor = style().visitedDependentColorWithColorFilter(CSSPropertyBackgroundColor);
@@ -583,6 +645,7 @@ void RenderMenuList::getItemBackgroundColor(unsigned listIndex, Color& itemBackg
 
 PopupMenuStyle RenderMenuList::menuStyle() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     const RenderStyle& styleToUse = m_innerBlock ? m_innerBlock->style() : style();
     IntRect absBounds = absoluteBoundingBoxRectIgnoringTransforms();
     return PopupMenuStyle(styleToUse.visitedDependentColorWithColorFilter(CSSPropertyColor), styleToUse.visitedDependentColorWithColorFilter(CSSPropertyBackgroundColor),
@@ -594,11 +657,13 @@ PopupMenuStyle RenderMenuList::menuStyle() const
 
 HostWindow* RenderMenuList::hostWindow() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return RenderFlexibleBox::hostWindow();
 }
 
 Ref<Scrollbar> RenderMenuList::createScrollbar(ScrollableArea& scrollableArea, ScrollbarOrientation orientation, ScrollbarWidth widthStyle)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     bool usesLegacyScrollbarStyle = style().usesLegacyScrollbarStyle();
     if (usesLegacyScrollbarStyle)
         return RenderScrollbar::createCustomScrollbar(scrollableArea, orientation, &selectElement());
@@ -607,11 +672,13 @@ Ref<Scrollbar> RenderMenuList::createScrollbar(ScrollableArea& scrollableArea, S
 
 int RenderMenuList::clientInsetLeft() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return 0;
 }
 
 int RenderMenuList::clientInsetRight() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return 0;
 }
 
@@ -619,6 +686,7 @@ const int endOfLinePadding = 2;
 
 LayoutUnit RenderMenuList::clientPaddingLeft() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if ((style().usedAppearance() == StyleAppearance::Menulist || style().usedAppearance() == StyleAppearance::MenulistButton) && style().direction() == TextDirection::RTL) {
         // For these appearance values, the theme applies padding to leave room for the
         // drop-down button. But leaving room for the button inside the popup menu itself
@@ -633,6 +701,7 @@ LayoutUnit RenderMenuList::clientPaddingLeft() const
 
 LayoutUnit RenderMenuList::clientPaddingRight() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     if ((style().usedAppearance() == StyleAppearance::Menulist || style().usedAppearance() == StyleAppearance::MenulistButton) && style().direction() == TextDirection::LTR)
         return endOfLinePadding;
 
@@ -641,16 +710,19 @@ LayoutUnit RenderMenuList::clientPaddingRight() const
 
 int RenderMenuList::listSize() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return selectElement().listItems().size();
 }
 
 int RenderMenuList::selectedIndex() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return selectElement().optionToListIndex(selectElement().selectedIndex());
 }
 
 void RenderMenuList::popupDidHide()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
 #if !PLATFORM(IOS_FAMILY)
     // PopupMenuMac::show in WebKitLegacy can call this callback even when popup had already been dismissed.
     m_popupIsVisible = false;
@@ -659,18 +731,21 @@ void RenderMenuList::popupDidHide()
 
 bool RenderMenuList::itemIsSeparator(unsigned listIndex) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     const auto& listItems = selectElement().listItems();
     return listIndex < listItems.size() && listItems[listIndex]->hasTagName(hrTag);
 }
 
 bool RenderMenuList::itemIsLabel(unsigned listIndex) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     const auto& listItems = selectElement().listItems();
     return listIndex < listItems.size() && is<HTMLOptGroupElement>(*listItems[listIndex]);
 }
 
 bool RenderMenuList::itemIsSelected(unsigned listIndex) const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     const auto& listItems = selectElement().listItems();
     if (listIndex >= listItems.size())
         return false;
@@ -680,17 +755,20 @@ bool RenderMenuList::itemIsSelected(unsigned listIndex) const
 
 void RenderMenuList::setTextFromItem(unsigned listIndex)
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     setTextFromOption(selectElement().listToOptionIndex(listIndex));
 }
 
 FontSelector* RenderMenuList::fontSelector() const
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     return &document().fontSelector();
 }
 
 #if PLATFORM(IOS_FAMILY)
 void RenderMenuList::layout()
 {
+    if (m_scion) { ASSERT_NOT_REACHED(); }
     RenderFlexibleBox::layout();
 
     // Ideally, we should not be adjusting styles during layout. However, for a
