@@ -657,6 +657,8 @@ public:
 
     void getTransformFromContainer(const LayoutSize& offsetInContainer, TransformationMatrix&) const;
 
+    bool isRenderProgress() const;
+
 private:
     void* m_handle;
 };
@@ -1035,6 +1037,9 @@ public:
     LayoutUnit horizontalMarginExtent() const;
 
     LayoutUnit borderLogicalLeft() const;
+
+    FloatRect constrainingRectForStickyPosition() const;
+    LayoutUnit verticalBorderAndPaddingExtent() const;
 
 private:
     void* m_handle;
@@ -1580,6 +1585,9 @@ public:
 
     void markSiblingsWithFloatsForLayout(RenderBox*);
 
+    void markAllDescendantsWithFloatsForLayout(RenderBox* floatToRemove, bool inLayout);
+    void repaintOverhangingFloats(bool paintAllDescendants);
+
 private:
     void* m_handle;
 };
@@ -1782,6 +1790,10 @@ public:
 
     RenderPtr<RenderBox> createAnonymousBoxWithSameTypeAs(const RenderBox&) const;
 
+    LayoutRect overflowClipRect(const LayoutPoint&, RenderFragmentContainer*, OverlayScrollbarSizeRelevancy, PaintPhase) const;
+    LayoutRect overflowClipRectForChildLayers(const LayoutPoint&, RenderFragmentContainer*, OverlayScrollbarSizeRelevancy) const;
+    void forceSectionsRecalc();
+
 private:
     void* m_handle;
 };
@@ -1804,6 +1816,8 @@ public:
     RenderTableRow* lastRow() const;
 
     RenderPtr<RenderBox> createAnonymousBoxWithSameTypeAs(const RenderBox&) const;
+
+    void setNeedsCellRecalc();
 
 private:
     void* m_handle;
@@ -1833,6 +1847,8 @@ public:
     RenderTableSection* section() const;
 
     RenderPtr<RenderBox> createAnonymousBoxWithSameTypeAs(const RenderBox&) const;
+
+    RenderObject::RepaintRects rectsForRepaintingAfterLayout(const RenderLayerModelObject*, RepaintOutlineBounds) const;
 
 private:
     void* m_handle;
@@ -1923,6 +1939,8 @@ public:
     void paint(PaintInfo&, const LayoutPoint&);
 
     RenderPtr<RenderBox> createAnonymousBoxWithSameTypeAs(const RenderBox&) const;
+
+    std::optional<RenderObject::RepaintRects> computeVisibleRectsInContainer(const RenderObject::RepaintRects&, const RenderLayerModelObject* container, RenderObject::VisibleRectContext) const;
 
 private:
     void* m_handle;
@@ -2196,6 +2214,8 @@ public:
 
     bool isEmbeddedThroughFrameContainingSVGDocument() const;
 
+    RenderObject::RepaintRects rectsForRepaintingAfterLayout(const RenderLayerModelObject*, RepaintOutlineBounds) const;
+
 private:
     void* m_handle;
 };
@@ -2227,6 +2247,8 @@ public:
     void areaElementFocusChanged(HTMLAreaElement*);
 
     void setImageDevicePixelRatio(float);
+
+    CachedImage* cachedImage() const;
 
 private:
     void* m_handle;
@@ -2326,6 +2348,8 @@ public:
 
     RenderBlock* innerRenderer() const;
     void setInnerRenderer(RenderBlock&);
+
+    bool canHaveGeneratedChildren() const;
 
 private:
     void* m_handle;

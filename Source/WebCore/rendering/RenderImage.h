@@ -51,11 +51,7 @@ public:
     WEBCORE_EXPORT RenderImageResource& imageResource();
     WEBCORE_EXPORT const RenderImageResource& imageResource() const;
     CheckedRef<RenderImageResource> checkedImageResource() const;
-    CachedImage* cachedImage() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return imageResource().cachedImage();
-    }
+    WEBCORE_EXPORT CachedImage* cachedImage() const;
 
     ImageSizeChangeType setImageSizeForAltText(CachedImage* newImage = nullptr);
 

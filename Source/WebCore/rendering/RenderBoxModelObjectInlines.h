@@ -243,7 +243,7 @@ inline LayoutSize RenderBoxModelObject::stickyPositionLogicalOffset() const
 }
 inline LayoutUnit RenderBoxModelObject::verticalBorderAndPaddingExtent() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->verticalBorderAndPaddingExtent(); }
     return borderTop() + borderBottom() + paddingTop() + paddingBottom();
 }
 inline LayoutUnit RenderBoxModelObject::verticalBorderExtent() const

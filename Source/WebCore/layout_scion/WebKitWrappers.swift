@@ -8848,3 +8848,63 @@ func RenderViewScion_chooseInterpolationQuality(
       width: LayoutUnit.fromRawValue(value: width), height: LayoutUnit.fromRawValue(value: height))
   ).rawValue
 }
+
+@_cdecl("RenderImageScion_cachedImage")
+func RenderImageScion_cachedImage(
+  _ raw: UnsafeRawPointer
+) -> UnsafeMutableRawPointer? {
+  let object = Unmanaged<RenderImageWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return object.cachedImage()?.p
+}
+
+@_cdecl("RenderObjectScion_isRenderProgress")
+func RenderObjectScion_isRenderProgress(
+  _ raw: UnsafeRawPointer
+) -> Bool {
+  let object = Unmanaged<RenderObjectWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return object.type() == .Progress
+}
+
+@_cdecl("RenderTableScion_forceSectionsRecalc")
+func RenderTableScion_forceSectionsRecalc(
+  _ raw: UnsafeMutableRawPointer
+) {
+  let object = Unmanaged<RenderTableWrapper>.fromOpaque(raw).takeUnretainedValue()
+  object.forceSectionsRecalc()
+}
+
+@_cdecl("RenderTableSectionScion_setNeedsCellRecalc")
+func RenderTableSectionScion_setNeedsCellRecalc(
+  _ raw: UnsafeMutableRawPointer
+) {
+  let object = Unmanaged<RenderTableSectionWrapper>.fromOpaque(raw).takeUnretainedValue()
+  object.setNeedsCellRecalc()
+}
+
+@_cdecl("RenderBlockFlowScion_markAllDescendantsWithFloatsForLayout")
+func RenderBlockFlowScion_markAllDescendantsWithFloatsForLayout(
+  _ raw: UnsafeMutableRawPointer, _ floatToRemoveRaw: UnsafeMutableRawPointer?,
+  _ inLayout: Bool
+) {
+  let object = Unmanaged<RenderBlockFlowWrapper>.fromOpaque(raw).takeUnretainedValue()
+  let floatToRemove =
+    floatToRemoveRaw != nil
+    ? createRenderObjectWrapperOrNative(floatToRemoveRaw!) as! RenderBoxWrapper? : nil
+  object.markAllDescendantsWithFloatsForLayout(floatToRemove: floatToRemove, inLayout: inLayout)
+}
+
+@_cdecl("RenderBoxModelObjectScion_constrainingRectForStickyPosition")
+func RenderBoxModelObjectScion_constrainingRectForStickyPosition(
+  _ raw: UnsafeRawPointer
+) -> FloatRectRaw {
+  let object = Unmanaged<RenderBoxModelObjectWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return toFloatRectRaw(object.constrainingRectForStickyPosition())
+}
+
+@_cdecl("RenderBoxModelObjectScion_verticalBorderAndPaddingExtent")
+func RenderBoxModelObjectScion_verticalBorderAndPaddingExtent(
+  _ raw: UnsafeRawPointer
+) -> Int32 {
+  let object = Unmanaged<RenderBoxModelObjectWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return object.verticalBorderAndPaddingExtent().rawValue()
+}

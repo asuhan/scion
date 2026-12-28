@@ -115,7 +115,7 @@ public:
 
     void forceSectionsRecalc()
     {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
+        if (m_scion) { m_scion->forceSectionsRecalc(); return; }
         setNeedsSectionRecalc();
         recalcSections();
     }
@@ -338,7 +338,7 @@ private:
     LayoutRect overflowClipRect(const LayoutPoint& location, RenderFragmentContainer*, OverlayScrollbarSizeRelevancy = IgnoreOverlayScrollbarSize, PaintPhase = PaintPhase::BlockBackground) const final;
     LayoutRect overflowClipRectForChildLayers(const LayoutPoint& location, RenderFragmentContainer* fragment, OverlayScrollbarSizeRelevancy relevancy) const override
     {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
+        if (m_scion) { return m_scion->overflowClipRectForChildLayers(location, fragment, relevancy); }
         return RenderBox::overflowClipRect(location, fragment, relevancy);
     }
 

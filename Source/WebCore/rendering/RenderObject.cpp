@@ -2025,6 +2025,12 @@ void RenderObject::collectSelectionGeometries(Vector<SelectionGeometry>& geometr
 }
 #endif
 
+IntRect RenderObject::absoluteBoundingBoxRectIgnoringTransforms() const
+{
+    if (m_scion) { return m_scion->absoluteBoundingBoxRect(false, nullptr); }
+    return absoluteBoundingBoxRect(false);
+}
+
 IntRect RenderObject::absoluteBoundingBoxRect(bool useTransforms, bool* wasFixed) const
 {
     if (m_scion) { return m_scion->absoluteBoundingBoxRect(useTransforms, wasFixed); }
@@ -4402,6 +4408,12 @@ bool RenderObject::isRenderMenuList() const
 {
     if (m_scion) { return m_scion->isRenderMenuList(); }
     return type() == Type::MenuList;
+}
+
+bool RenderObject::isRenderProgress() const
+{
+    if (m_scion) { return m_scion->isRenderProgress(); }
+    return type() == Type::Progress;
 }
 
 bool RenderObject::isRenderMeter() const

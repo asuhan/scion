@@ -474,11 +474,7 @@ public:
     bool isRenderMedia() const;
     WEBCORE_EXPORT bool isRenderMenuList() const;
     bool isRenderMeter() const;
-    bool isRenderProgress() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return type() == Type::Progress;
-    }
+    bool isRenderProgress() const;
     bool isRenderButton() const;
     bool isRenderIFrame() const;
     bool isRenderImage() const;
@@ -1109,11 +1105,7 @@ public:
     virtual void boundingRects(Vector<LayoutRect>&, const LayoutPoint& /* offsetFromRoot */) const { }
 
     WEBCORE_EXPORT IntRect absoluteBoundingBoxRect(bool useTransform = true, bool* wasFixed = nullptr) const;
-    IntRect absoluteBoundingBoxRectIgnoringTransforms() const
-    {
-        if (m_scion) { ASSERT_NOT_REACHED(); }
-        return absoluteBoundingBoxRect(false);
-    }
+    WEBCORE_EXPORT IntRect absoluteBoundingBoxRectIgnoringTransforms() const;
 
     // Build an array of quads in absolute coords for line boxes
     virtual void absoluteQuads(Vector<FloatQuad>&, bool* /*wasFixed*/ = nullptr) const { }

@@ -488,7 +488,7 @@ LayoutRect LegacyRenderSVGRoot::clippedOverflowRect(const RenderLayerModelObject
 
 auto LegacyRenderSVGRoot::rectsForRepaintingAfterLayout(const RenderLayerModelObject* repaintContainer, RepaintOutlineBounds repaintOutlineBounds) const -> RepaintRects
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->rectsForRepaintingAfterLayout(repaintContainer, repaintOutlineBounds); }
     if (isInsideEntirelyHiddenLayer())
         return { };
 

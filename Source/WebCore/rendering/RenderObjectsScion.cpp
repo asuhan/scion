@@ -6577,4 +6577,82 @@ InterpolationQuality RenderViewScion::chooseInterpolationQuality(GraphicsContext
     return static_cast<InterpolationQuality>(RenderViewScion_chooseInterpolationQuality(m_handle, &context, &object, &Ref { image }.leakRef(), layer, size.width().rawValue(), size.height().rawValue()));
 }
 
+extern "C" void* RenderImageScion_cachedImage(const void*);
+extern "C" bool RenderObjectScion_isRenderProgress(const void*);
+extern "C" void RenderTableScion_forceSectionsRecalc(void*);
+extern "C" void RenderTableSectionScion_setNeedsCellRecalc(void*);
+extern "C" void RenderBlockFlowScion_markAllDescendantsWithFloatsForLayout(void*, void*, bool);
+extern "C" FloatRectRaw RenderBoxModelObjectScion_constrainingRectForStickyPosition(const void*);
+extern "C" int32_t RenderBoxModelObjectScion_verticalBorderAndPaddingExtent(const void*);
+
+CachedImage* RenderImageScion::cachedImage() const
+{
+    return static_cast<CachedImage*>(RenderImageScion_cachedImage(m_handle));
+}
+
+bool RenderObjectScion::isRenderProgress() const
+{
+    return RenderObjectScion_isRenderProgress(m_handle);
+}
+
+LayoutRect RenderTableScion::overflowClipRect(const LayoutPoint& location, RenderFragmentContainer* fragment, OverlayScrollbarSizeRelevancy relevancy, PaintPhase phase) const
+{
+    return RenderBoxScion(m_handle).overflowClipRect(location, fragment, relevancy, phase);
+}
+
+LayoutRect RenderTableScion::overflowClipRectForChildLayers(const LayoutPoint& location, RenderFragmentContainer* fragment, OverlayScrollbarSizeRelevancy relevancy) const
+{
+    return RenderBoxScion(m_handle).overflowClipRectForChildLayers(location, fragment, relevancy);
+}
+
+void RenderTableScion::forceSectionsRecalc()
+{
+    RenderTableScion_forceSectionsRecalc(m_handle);
+}
+
+RenderObject::RepaintRects RenderTableRowScion::rectsForRepaintingAfterLayout(const RenderLayerModelObject* repaintContainer, RepaintOutlineBounds repaintOutlineBounds) const
+{
+    return RenderObjectScion(m_handle).rectsForRepaintingAfterLayout(repaintContainer, repaintOutlineBounds);
+}
+
+RenderObject::RepaintRects LegacyRenderSVGRootScion::rectsForRepaintingAfterLayout(const RenderLayerModelObject* repaintContainer, RepaintOutlineBounds repaintOutlineBounds) const
+{
+    return RenderObjectScion(m_handle).rectsForRepaintingAfterLayout(repaintContainer, repaintOutlineBounds);
+}
+
+std::optional<RenderObject::RepaintRects> RenderTableCellScion::computeVisibleRectsInContainer(const RenderObject::RepaintRects& rects, const RenderLayerModelObject* container, RenderObject::VisibleRectContext context) const
+{
+    return RenderObjectScion(m_handle).computeVisibleRectsInContainer(rects, container, context);
+}
+
+void RenderTableSectionScion::setNeedsCellRecalc()
+{
+    RenderTableSectionScion_setNeedsCellRecalc(m_handle);
+}
+
+void RenderBlockFlowScion::markAllDescendantsWithFloatsForLayout(RenderBox* floatToRemove, bool inLayout)
+{
+    RenderBlockFlowScion_markAllDescendantsWithFloatsForLayout(m_handle, floatToRemove, inLayout);
+}
+
+void RenderBlockFlowScion::repaintOverhangingFloats(bool paintAllDescendants)
+{
+    RenderBoxScion(m_handle).repaintOverhangingFloats(paintAllDescendants);
+}
+
+FloatRect RenderBoxModelObjectScion::constrainingRectForStickyPosition() const
+{
+    return toFloatRect(RenderBoxModelObjectScion_constrainingRectForStickyPosition(m_handle));
+}
+
+LayoutUnit RenderBoxModelObjectScion::verticalBorderAndPaddingExtent() const
+{
+    return LayoutUnit::fromRawValue(RenderBoxModelObjectScion_verticalBorderAndPaddingExtent(m_handle));
+}
+
+bool RenderButtonScion::canHaveGeneratedChildren() const
+{
+    return RenderObjectScion(m_handle).canHaveGeneratedChildren();
+}
+
 }

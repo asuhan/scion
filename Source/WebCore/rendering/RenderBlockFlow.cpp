@@ -2624,7 +2624,7 @@ void RenderBlockFlow::computeOverflow(LayoutUnit oldClientAfterEdge, bool recomp
 
 void RenderBlockFlow::repaintOverhangingFloats(bool paintAllDescendants)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->repaintOverhangingFloats(paintAllDescendants); return; }
     // Repaint any overhanging floats (if we know we're the one to paint them).
     // Otherwise, bail out.
     if (!hasOverhangingFloats())
@@ -3266,7 +3266,7 @@ void RenderBlockFlow::addIntrudingFloats(RenderBlockFlow* prev, RenderBlockFlow*
 
 void RenderBlockFlow::markAllDescendantsWithFloatsForLayout(RenderBox* floatToRemove, bool inLayout)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->markAllDescendantsWithFloatsForLayout(floatToRemove, inLayout); return; }
     if (!everHadLayout() && !containsFloats())
         return;
 

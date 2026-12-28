@@ -1455,7 +1455,7 @@ void RenderTableSection::rowLogicalHeightChanged(unsigned rowIndex)
 
 void RenderTableSection::setNeedsCellRecalc()
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->setNeedsCellRecalc(); return; }
     m_needsCellRecalc = true;
 
     // Clear the grid now to ensure that we don't hold onto any stale pointers (e.g. a cell renderer that is being removed).

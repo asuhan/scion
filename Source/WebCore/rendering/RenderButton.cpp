@@ -184,7 +184,7 @@ String RenderButton::text() const
 
 bool RenderButton::canHaveGeneratedChildren() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->canHaveGeneratedChildren(); }
     // Input elements can't have generated children, but button elements can. We'll
     // write the code assuming any other button types that might emerge in the future
     // can also have children.

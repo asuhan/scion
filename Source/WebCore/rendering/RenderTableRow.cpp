@@ -216,7 +216,7 @@ LayoutRect RenderTableRow::clippedOverflowRect(const RenderLayerModelObject* rep
 
 auto RenderTableRow::rectsForRepaintingAfterLayout(const RenderLayerModelObject* repaintContainer, RepaintOutlineBounds repaintOutlineBounds) const -> RepaintRects
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->rectsForRepaintingAfterLayout(repaintContainer, repaintOutlineBounds); }
     auto rects = RepaintRects { clippedOverflowRect(repaintContainer, visibleRectContextForRepaint()) };
     if (repaintOutlineBounds == RepaintOutlineBounds::Yes)
         rects.outlineBoundsRect = outlineBoundsForRepaint(repaintContainer);

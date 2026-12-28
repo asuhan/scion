@@ -205,6 +205,12 @@ void RenderImage::setScionHandle(void* handle)
     m_scion->setImageResource(*m_imageResource);
 }
 
+CachedImage* RenderImage::cachedImage() const
+{
+    if (m_scion) { return m_scion->cachedImage(); }
+    return imageResource().cachedImage();
+}
+
 RenderImageResource& RenderImage::imageResource()
 {
     if (m_scion)
