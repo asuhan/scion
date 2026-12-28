@@ -352,7 +352,7 @@ final class RenderListMarkerWrapper: RenderBoxWrapper {
     }
     super.styleDidChange(diff: diff, oldStyle: oldStyle)
 
-    if !optEq(image, style().listStyleImage()) {
+    if !StyleImage.isSame(image, style().listStyleImage()) {
       image?.removeClient(self)
       image = style().listStyleImage()
       image?.addClient(self)

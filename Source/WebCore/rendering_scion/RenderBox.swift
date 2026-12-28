@@ -7304,7 +7304,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
       ? oldStyle!.shapeImageThreshold() : RenderStyleWrapper.initialShapeImageThreshold()
 
     // FIXME: A future optimization would do a deep comparison for equality. (bug 100811)
-    if shapeOutside === oldShapeOutside && shapeMargin == oldShapeMargin
+    if ShapeValue.isSame(shapeOutside, oldShapeOutside) && shapeMargin == oldShapeMargin
       && shapeImageThreshold == oldShapeImageThreshold
     {
       return
@@ -7316,7 +7316,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
       ensureShapeOutsideInfo().markShapeAsDirty()
     }
 
-    if shapeOutside != nil || shapeOutside !== oldShapeOutside {
+    if shapeOutside != nil || !ShapeValue.isSame(shapeOutside, oldShapeOutside) {
       markShapeOutsideDependentsForLayout()
     }
   }

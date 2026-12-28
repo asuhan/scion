@@ -2902,7 +2902,7 @@ class RenderElementWrapper: RenderObjectWrapper {
 
   private func updateImage(oldImage: StyleImage?, newImage: StyleImage?) {
     assert(isNativeImpl())
-    if oldImage === newImage {
+    if StyleImage.isSame(oldImage, newImage) {
       return
     }
     oldImage?.removeClient(self)

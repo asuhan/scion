@@ -30,6 +30,9 @@ class StyleImage: Equatable {
     return a.p == b.p || wk_interop.StyleImage_equals(a.p, b.p)
   }
 
+  // Compares addresses, as upstream does with pointers. Wrappers are not unique, so === is not enough.
+  static func isSame(_ a: StyleImage?, _ b: StyleImage?) -> Bool { return a?.p == b?.p }
+
   // Loading.
   func isPending() -> Bool {
     fatalError("Not reached")

@@ -31,6 +31,9 @@
 import wk_interop
 
 class ShapeValue {
+  // Compares addresses, as upstream does with pointers. Wrappers are not unique, so === is not enough.
+  static func isSame(_ a: ShapeValue?, _ b: ShapeValue?) -> Bool { return a?.p == b?.p }
+
   init() {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
