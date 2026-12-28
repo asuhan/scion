@@ -337,6 +337,12 @@ class RenderFragmentedFlowWrapper: RenderBlockFlowWrapper {
     }
   }
 
+  func pageLogicalTopForOffsetFromFragmentedFlow(offset: LayoutUnit) -> LayoutUnit {
+    assert(isNativeImpl())
+    let fragment = fragmentAtBlockOffset(clampBox: nil, offset: offset, extendLastFragment: false)
+    return fragment?.pageLogicalTopForOffset(offset: offset) ?? LayoutUnit(value: 0)
+  }
+
   func pageLogicalHeightForOffsetFromFragmentedFlow(offset: LayoutUnit) -> LayoutUnit {
     if let fragment = fragmentAtBlockOffset(
       clampBox: nil, offset: offset, extendLastFragment: false)

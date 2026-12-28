@@ -77,6 +77,12 @@ extern "C" WEBCORE_EXPORT LayoutSizeRaw RenderLayoutState_lineGridOffset(const v
     return { offset.width().rawValue(), offset.height().rawValue() };
 }
 
+extern "C" WEBCORE_EXPORT LayoutSizeRaw RenderLayoutState_lineGridPaginationOrigin(const void* p)
+{
+    const auto origin = static_cast<const WebCore::RenderLayoutState*>(p)->lineGridPaginationOrigin();
+    return { origin.width().rawValue(), origin.height().rawValue() };
+}
+
 extern "C" WEBCORE_EXPORT LayoutSizeRaw RenderLayoutState_paintOffset(const void* p)
 {
     const auto offset = static_cast<const WebCore::RenderLayoutState*>(p)->paintOffset();

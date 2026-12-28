@@ -1137,6 +1137,7 @@ int32_t RenderLayoutState_pageLogicalHeight(const void*);
 bool RenderLayoutState_pageLogicalHeightChanged(const void*);
 void* RenderLayoutState_lineGrid(const void*);
 struct LayoutSizeRaw RenderLayoutState_lineGridOffset(const void*);
+struct LayoutSizeRaw RenderLayoutState_lineGridPaginationOrigin(const void*);
 struct LayoutSizeRaw RenderLayoutState_paintOffset(const void*);
 struct LayoutSizeRaw RenderLayoutState_layoutOffset(const void*);
 struct LayoutSizeRaw RenderLayoutState_pageOffset(const void*);

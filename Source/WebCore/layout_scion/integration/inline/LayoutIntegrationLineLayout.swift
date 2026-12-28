@@ -165,12 +165,39 @@ class LayoutIntegration {
 
   static func lineGrid(rootRenderer: RenderBlockFlowWrapper) -> BlockLayoutState.LineGrid? {
     let layoutState = rootRenderer.view().frameView().layoutContext().layoutState()!
-    if layoutState.lineGrid() != nil {
-      // TODO(asuhan): implement this
-      fatalError("Not implemented")
+    guard let lineGrid = layoutState.lineGrid() else { return nil }
+    let lineGridStyle = lineGrid.style()
+    if lineGridStyle.writingMode() != rootRenderer.style().writingMode() {
+      return nil
     }
 
-    return nil
+    var layoutOffset = layoutState.layoutOffset()
+    var lineGridOffset = layoutState.lineGridOffset()
+    if lineGridStyle.isVerticalWritingMode() {
+      layoutOffset = layoutOffset.transposedSize()
+      lineGridOffset = lineGridOffset.transposedSize()
+    }
+
+    let primaryFont = lineGridStyle.fontCascade().primaryFont()
+    let columnWidth = primaryFont.maxCharWidth()
+    let rowHeight = LayoutUnit.fromFloatCeil(value: lineGridStyle.computedLineHeight())
+    let topRowOffset = lineGrid.borderAndPaddingBefore()
+
+    var paginationOrigin: LayoutSizeWrapper? = nil
+    var pageLogicalTop = LayoutUnit(value: 0)
+    if layoutState.isPaginated() {
+      paginationOrigin = layoutState.lineGridPaginationOrigin()
+      if lineGridStyle.isVerticalWritingMode() {
+        paginationOrigin = paginationOrigin!.transposedSize()
+      }
+      pageLogicalTop = rootRenderer.pageLogicalTopForOffsetFromBlockFlow(
+        offset: LayoutUnit(value: 0))
+    }
+
+    return BlockLayoutState.LineGrid(
+      layoutOffset: layoutOffset, gridOffset: lineGridOffset, columnWidth: columnWidth,
+      rowHeight: rowHeight, topRowOffset: topRowOffset, primaryFont: primaryFont,
+      paginationOrigin: paginationOrigin, pageLogicalTop: pageLogicalTop)
   }
 
   static func flippedContentOffsetIfNeeded(

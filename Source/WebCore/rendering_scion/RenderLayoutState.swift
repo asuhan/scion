@@ -70,7 +70,7 @@ class RenderLayoutStateWrapper {
 
   func lineGrid() -> RenderBlockFlowWrapper? {
     if let raw = wk_interop.RenderLayoutState_lineGrid(p) {
-      return RenderBlockFlowWrapper(p: raw)
+      return createRenderObjectWrapperOrNative(raw) as! RenderBlockFlowWrapper?
     }
     return nil
   }
@@ -80,6 +80,13 @@ class RenderLayoutStateWrapper {
     return LayoutSizeWrapper(
       width: LayoutUnit.fromRawValue(value: offset.width),
       height: LayoutUnit.fromRawValue(value: offset.height))
+  }
+
+  func lineGridPaginationOrigin() -> LayoutSizeWrapper {
+    let origin = wk_interop.RenderLayoutState_lineGridPaginationOrigin(p)
+    return LayoutSizeWrapper(
+      width: LayoutUnit.fromRawValue(value: origin.width),
+      height: LayoutUnit.fromRawValue(value: origin.height))
   }
 
   func paintOffset() -> LayoutSizeWrapper {

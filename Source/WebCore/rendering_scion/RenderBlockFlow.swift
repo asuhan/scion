@@ -2627,6 +2627,35 @@ class RenderBlockFlowWrapper: RenderBlockWrapper {
     return logicalOffset + remainingLogicalHeight
   }
 
+  func pageLogicalTopForOffsetFromBlockFlow(offset: LayoutUnit) -> LayoutUnit {
+    assert(isNativeImpl())
+    // Unsplittable objects clear out the pageLogicalHeight in the layout state as a way of signaling that no
+    // pagination should occur. Therefore we have to check this first and bail if the value has been set to 0.
+    let layoutState = view().frameView().layoutContext().layoutState()!
+    let pageLogicalHeight = layoutState.pageLogicalHeight()
+    if !pageLogicalHeight.bool() {
+      return LayoutUnit(value: 0)
+    }
+
+    let firstPageLogicalTop =
+      isHorizontalWritingMode()
+      ? layoutState.pageOffset().height() : layoutState.pageOffset().width()
+    let blockLogicalTop =
+      isHorizontalWritingMode()
+      ? layoutState.layoutOffset().height() : layoutState.layoutOffset().width()
+
+    let cumulativeOffset = offset + blockLogicalTop
+    guard let fragmentedFlow = enclosingFragmentedFlow() else {
+      return cumulativeOffset
+        - LayoutUnit(
+          value: roundToInt(value: cumulativeOffset - firstPageLogicalTop)
+            % roundToInt(value: pageLogicalHeight))
+    }
+    return firstPageLogicalTop
+      + fragmentedFlow.pageLogicalTopForOffsetFromFragmentedFlow(
+        offset: cumulativeOffset - firstPageLogicalTop)
+  }
+
   func pageLogicalHeightForOffsetFromBlockFlow(offset: LayoutUnit) -> LayoutUnit {
     assert(isNativeImpl())
     // Unsplittable objects clear out the pageLogicalHeight in the layout state as a way of signaling that no
