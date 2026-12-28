@@ -660,8 +660,13 @@ class RenderTextWrapper: RenderObjectWrapper {
   }
 
   func dirtyLegacyLineBoxes(fullLayout: Bool) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    if fullLayout {
+      deleteLegacyLineBoxes()
+    } else if !linesDirty {
+      legacyLineBoxes.dirtyAll()
+    }
+    linesDirty = false
   }
 
   func deleteLegacyLineBoxes() {

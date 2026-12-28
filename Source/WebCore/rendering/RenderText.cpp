@@ -202,6 +202,16 @@ extern "C" int32_t RenderTextScion_caretMinOffset(const void*);
 
 extern "C" int32_t RenderTextScion_caretMaxOffset(const void*);
 
+// Returns an owning pointer to a new anonymous text renderer with a native twin.
+extern "C" WEBCORE_EXPORT void* RenderText_createAnonymous(void* documentRaw, const void* textRaw)
+{
+    auto& document = *static_cast<WebCore::Document*>(documentRaw);
+    auto& text = *static_cast<const String*>(textRaw);
+    auto renderer = WebCore::createRenderer<WebCore::RenderText>(WebCore::RenderObject::Type::Text, document, text);
+    renderer->setScionHandle(RenderTextScion_createAnonymous(&document, &text));
+    return renderer.release();
+}
+
 namespace WebCore {
 
 using namespace WTF::Unicode;

@@ -134,6 +134,24 @@
 #pragma warning(disable: 4701)
 #endif
 
+extern "C" WEBCORE_EXPORT bool AXObjectCache_accessibilityEnabled()
+{
+    return WebCore::AXObjectCache::accessibilityEnabled();
+}
+
+extern "C" WEBCORE_EXPORT void AXObjectCache_childrenChanged(void* cache, void* renderer, void* newChild)
+{
+    static_cast<WebCore::AXObjectCache*>(cache)->childrenChanged(static_cast<WebCore::RenderObject*>(renderer), static_cast<WebCore::RenderObject*>(newChild));
+}
+
+// The tail of RenderMenuList::didUpdateActiveOption().
+extern "C" WEBCORE_EXPORT void AXObjectCache_menuListDidUpdateActiveOption(void* cache, void* renderer, int32_t optionIndex)
+{
+    auto* axObject = static_cast<WebCore::AXObjectCache*>(cache)->get(static_cast<WebCore::RenderObject*>(renderer));
+    if (RefPtr menuList = dynamicDowncast<WebCore::AccessibilityMenuList>(axObject))
+        menuList->didUpdateActiveOption(optionIndex);
+}
+
 namespace WebCore {
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(AXComputedObjectAttributeCache);
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(AXObjectCache);

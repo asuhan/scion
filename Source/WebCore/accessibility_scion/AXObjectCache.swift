@@ -23,15 +23,24 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+import wk_interop
+
+// Borrows the C++ cache, which its document owns.
 final class AXObjectCacheWrapper {
+  init(_ p: UnsafeMutableRawPointer) { self.p = p }
+
+  static func accessibilityEnabled() -> Bool {
+    return wk_interop.AXObjectCache_accessibilityEnabled()
+  }
+
   func remove(_ renderer: RenderObjectWrapper?) {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
 
   func childrenChanged(renderer: RenderObjectWrapper, changedChild: RenderObjectWrapper? = nil) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    wk_interop.AXObjectCache_childrenChanged(
+      p, wkRenderObject(renderer), changedChild != nil ? wkRenderObject(changedChild!) : nil)
   }
 
   func onWidgetVisibilityChanged(_ widget: RenderWidgetWrapper) {
@@ -52,4 +61,6 @@ final class AXObjectCacheWrapper {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
+
+  let p: UnsafeMutableRawPointer
 }

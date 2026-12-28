@@ -4170,6 +4170,17 @@ func RenderTextFragmentScion_createFromContentString(
   return unmanaged.toOpaque()
 }
 
+@_cdecl("RenderTextScion_createAnonymous")
+func RenderTextScion_createAnonymous(_ document: UnsafeMutableRawPointer, _ text: UnsafeRawPointer)
+  -> UnsafeMutableRawPointer
+{
+  let renderText = RenderTextWrapper(
+    type: .Text, document: Document(document),
+    text: StringWrapper(p: wk_interop.String_new_copy(text), owner: true))
+  let unmanaged = Unmanaged.passRetained(renderText)
+  return unmanaged.toOpaque()
+}
+
 @_cdecl("RenderButtonScion_create")
 func RenderButtonScion_create(_ elementRaw: UnsafeMutableRawPointer, _ styleRaw: UnsafeRawPointer)
   -> UnsafeMutableRawPointer

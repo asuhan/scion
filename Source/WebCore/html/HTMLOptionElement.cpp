@@ -48,6 +48,12 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 
+// The caller owns the copy.
+extern "C" WEBCORE_EXPORT const void* HTMLOptionElement_textIndentedToRespectGroupLabel(const void* p)
+{
+    return new String(static_cast<const WebCore::HTMLOptionElement*>(p)->textIndentedToRespectGroupLabel());
+}
+
 extern "C" WEBCORE_EXPORT bool HTMLOptionElement_selected(const void* p, bool allowStyleInvalidation)
 {
     return static_cast<const WebCore::HTMLOptionElement*>(p)->selected(

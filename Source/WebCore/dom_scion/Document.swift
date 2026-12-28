@@ -100,11 +100,8 @@ class Document: TreeScopeWrapper {
   func renderTreeBeingDestroyed() -> Bool { return wk_interop.Document_renderTreeBeingDestroyed(p) }
 
   func existingAXObjectCache() -> AXObjectCacheWrapper? {
-    if wk_interop.Document_existingAXObjectCache(p) == nil {
-      return nil
-    }
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    guard let raw = wk_interop.Document_existingAXObjectCache(p) else { return nil }
+    return AXObjectCacheWrapper(raw)
   }
 
   func axObjectCache() -> AXObjectCacheWrapper? {

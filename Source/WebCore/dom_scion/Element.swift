@@ -73,8 +73,8 @@ class ElementWrapper: ContainerNodeWrapper {
   }
 
   func computedStyleForEditability() -> RenderStyleWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    guard let raw = wk_interop.Element_computedStyleForEditability(p) else { return nil }
+    return convert_render_style(p: raw)
   }
 
   func ensurePseudoElement(pseudoId: PseudoId) -> PseudoElementWrapper {

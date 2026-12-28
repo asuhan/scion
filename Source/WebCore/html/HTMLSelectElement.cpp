@@ -67,6 +67,26 @@ extern "C" WEBCORE_EXPORT uint32_t HTMLSelectElement_size(const void* p)
     return static_cast<const WebCore::HTMLSelectElement*>(p)->size();
 }
 
+extern "C" WEBCORE_EXPORT uint64_t HTMLSelectElement_listItemCount(const void* p)
+{
+    return static_cast<const WebCore::HTMLSelectElement*>(p)->listItems().size();
+}
+
+extern "C" WEBCORE_EXPORT void* HTMLSelectElement_listItemAt(const void* p, uint64_t index)
+{
+    return static_cast<const WebCore::HTMLSelectElement*>(p)->listItems()[index].get();
+}
+
+extern "C" WEBCORE_EXPORT int32_t HTMLSelectElement_optionToListIndex(const void* p, int32_t optionIndex)
+{
+    return static_cast<const WebCore::HTMLSelectElement*>(p)->optionToListIndex(optionIndex);
+}
+
+extern "C" WEBCORE_EXPORT int32_t HTMLSelectElement_selectedIndex(const void* p)
+{
+    return static_cast<const WebCore::HTMLSelectElement*>(p)->selectedIndex();
+}
+
 extern "C" WEBCORE_EXPORT int32_t HTMLSelectElement_activeSelectionStartListIndex(const void* p)
 {
     return static_cast<const WebCore::HTMLSelectElement*>(p)->activeSelectionStartListIndex();

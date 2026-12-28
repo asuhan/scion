@@ -136,6 +136,37 @@ class StringWrapper: Hashable {
     return WTF.containsOnly(isSpecialCharacter, span16())
   }
 
+  // StringImpl::trim()
+  func trim(_ predicate: (UChar) -> Bool) -> StringWrapper {
+    let length = length()
+    if length == 0 {
+      return self
+    }
+
+    var start: UInt32 = 0
+    var end = length - 1
+
+    // skip white space from start
+    while start <= end && predicate(self[start]) {
+      start += 1
+    }
+
+    // only white space
+    if start > end {
+      return emptyString()
+    }
+
+    // skip white space from end
+    while end != 0 && predicate(self[end]) {
+      end -= 1
+    }
+
+    if start == 0 && end == length - 1 {
+      return self
+    }
+    return substring(position: start, length: end + 1 - start)
+  }
+
   func containsOnlyASCII() -> Bool { return wk_interop.String_containsOnlyASCII(p) }
 
   static func == (this: StringWrapper, other: StringWrapper) -> Bool {

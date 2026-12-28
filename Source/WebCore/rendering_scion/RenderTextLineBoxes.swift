@@ -46,7 +46,7 @@ struct RenderTextLineBoxes {
     m_last = nil
   }
 
-  private func dirtyAll() {
+  func dirtyAll() {
     var box = m_first
     while box != nil {
       box!.dirtyLineBoxes()

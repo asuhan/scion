@@ -37,7 +37,7 @@ final class HTMLOptionElementWrapper: HTMLElementWrapper {
   }
 
   func textIndentedToRespectGroupLabel() -> StringWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return StringWrapper(
+      p: wk_interop.HTMLOptionElement_textIndentedToRespectGroupLabel(p), owner: true)
   }
 }

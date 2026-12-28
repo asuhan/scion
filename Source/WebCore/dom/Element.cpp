@@ -189,6 +189,11 @@
 #include <wtf/text/MakeString.h>
 #include <wtf/text/TextStream.h>
 
+extern "C" WEBCORE_EXPORT const void* Element_computedStyleForEditability(void* p)
+{
+    return static_cast<WebCore::Element*>(p)->computedStyleForEditability();
+}
+
 extern "C" WEBCORE_EXPORT void Element_setScrollLeft(void* p, int32_t newLeft)
 {
     static_cast<WebCore::Element*>(p)->setScrollLeft(newLeft);

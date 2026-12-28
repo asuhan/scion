@@ -32,9 +32,19 @@ class HTMLSelectElementWrapper: HTMLFormControlElementWrapper {
   func size() -> UInt32 { return wk_interop.HTMLSelectElement_size(p) }
 
   func listItems() -> ArraySlice<HTMLElementWrapper?> {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    let count = wk_interop.HTMLSelectElement_listItemCount(p)
+    return ArraySlice(
+      (0..<count).map { index -> HTMLElementWrapper? in
+        guard let raw = wk_interop.HTMLSelectElement_listItemAt(p, index) else { return nil }
+        return (createElementWrapper(raw) as! HTMLElementWrapper)
+      })
   }
+
+  func optionToListIndex(_ optionIndex: Int32) -> Int32 {
+    return wk_interop.HTMLSelectElement_optionToListIndex(p, optionIndex)
+  }
+
+  func selectedIndex() -> Int32 { return wk_interop.HTMLSelectElement_selectedIndex(p) }
 
   func activeSelectionStartListIndex() -> Int32 {
     return wk_interop.HTMLSelectElement_activeSelectionStartListIndex(p)

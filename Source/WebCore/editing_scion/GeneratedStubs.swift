@@ -147,8 +147,11 @@ func isLatin1(_ arg0: UInt32) -> Bool {
 
 // wtf/text/StringImpl.h
 
-func deprecatedIsSpaceOrNewline(_ arg0: UInt16) -> Bool {
-  fatalError("Not implemented")
+func deprecatedIsSpaceOrNewline(_ c: UInt16) -> Bool {
+  // Use isUnicodeCompatibleASCIIWhitespace() for code that is not tied to the HTML or CSS specs.
+  return c < 0x80
+    ? c <= 0x20 && (c == 0x20 || (c <= 0xD && c >= 0x9))
+    : u_charDirection(Int32(c)) == .U_WHITE_SPACE_NEUTRAL
 }
 
 // wtf/text/TextBreakIterator.h
