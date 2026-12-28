@@ -23,17 +23,19 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+import wk_interop
+
 class HighlightRegistryWrapper {
   init(_ p: UnsafeMutableRawPointer) { self.p = p }
 
   func get(name: AtomStringWrapper) -> HighlightWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return HighlightWrapper(wk_interop.HighlightRegistry_get(p, name.p)!)
   }
 
   func highlightNames() -> [AtomStringWrapper] {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return (0..<wk_interop.HighlightRegistry_highlightNameCount(p)).map {
+      AtomStringWrapper(p: wk_interop.HighlightRegistry_highlightNameAt(p, $0)!, true)
+    }
   }
 
   private let p: UnsafeMutableRawPointer

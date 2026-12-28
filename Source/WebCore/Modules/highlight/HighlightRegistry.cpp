@@ -26,9 +26,26 @@
 #include "config.h"
 #include "HighlightRegistry.h"
 
+#include "Highlight.h"
 #include "IDLTypes.h"
 #include "JSDOMMapLike.h"
 #include "JSHighlight.h"
+
+extern "C" WEBCORE_EXPORT uint64_t HighlightRegistry_highlightNameCount(const void* p)
+{
+    return static_cast<const WebCore::HighlightRegistry*>(p)->highlightNames().size();
+}
+
+// The caller owns the copy.
+extern "C" WEBCORE_EXPORT const void* HighlightRegistry_highlightNameAt(const void* p, uint64_t index)
+{
+    return new AtomString(static_cast<const WebCore::HighlightRegistry*>(p)->highlightNames()[index]);
+}
+
+extern "C" WEBCORE_EXPORT void* HighlightRegistry_get(const void* p, const void* name)
+{
+    return static_cast<const WebCore::HighlightRegistry*>(p)->map().get(*static_cast<const AtomString*>(name));
+}
 
 namespace WebCore {
     

@@ -26,6 +26,7 @@
 #include "config.h"
 #include "Highlight.h"
 
+#include "EditingScion.h"
 #include "IDLTypes.h"
 #include "JSDOMSetLike.h"
 #include "JSStaticRange.h"
@@ -33,6 +34,45 @@
 #include "Range.h"
 #include "RenderBlockFlow.h"
 #include "StaticRange.h"
+
+extern "C" WEBCORE_EXPORT int32_t Highlight_priority(const void* p)
+{
+    return static_cast<const WebCore::Highlight*>(p)->priority();
+}
+
+extern "C" WEBCORE_EXPORT uint64_t Highlight_rangeCount(const void* p)
+{
+    return static_cast<const WebCore::Highlight*>(p)->highlightRanges().size();
+}
+
+extern "C" WEBCORE_EXPORT void* Highlight_rangeAt(const void* p, uint64_t index)
+{
+    return static_cast<const WebCore::Highlight*>(p)->highlightRanges()[index].ptr();
+}
+
+extern "C" WEBCORE_EXPORT void* HighlightRange_range(const void* p)
+{
+    return &static_cast<const WebCore::HighlightRange*>(p)->range();
+}
+
+extern "C" WEBCORE_EXPORT PositionRaw HighlightRange_startPosition(const void* p)
+{
+    return WebCore::positionToRaw(static_cast<const WebCore::HighlightRange*>(p)->startPosition());
+}
+
+extern "C" WEBCORE_EXPORT PositionRaw HighlightRange_endPosition(const void* p)
+{
+    return WebCore::positionToRaw(static_cast<const WebCore::HighlightRange*>(p)->endPosition());
+}
+
+extern "C" WEBCORE_EXPORT bool HighlightRange_hasRenderer(const void* p)
+{
+    for (auto& node : WebCore::intersectingNodes(WebCore::makeSimpleRange(static_cast<const WebCore::HighlightRange*>(p)->range()))) {
+        if (node.renderer())
+            return true;
+    }
+    return false;
+}
 
 namespace WebCore {
 

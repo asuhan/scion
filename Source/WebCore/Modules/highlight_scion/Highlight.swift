@@ -23,24 +23,41 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+import wk_interop
+
+// Borrows the C++ range, which its highlight keeps alive.
 class HighlightRangeWrapper {
-  func range() -> AbstractRangeWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+  init(_ p: UnsafeMutableRawPointer) {
+    self.p = p
+    self.startPosition = Position(raw: wk_interop.HighlightRange_startPosition(p))
+    self.endPosition = Position(raw: wk_interop.HighlightRange_endPosition(p))
   }
 
-  let startPosition = Position()
-  let endPosition = Position()
+  func range() -> AbstractRangeWrapper {
+    let raw = wk_interop.HighlightRange_range(p)!
+    return wk_interop.AbstractRange_isStaticRange(raw)
+      ? StaticRangeWrapper(raw) : AbstractRangeWrapper(raw)
+  }
+
+  // Whether any of the intersecting nodes has a renderer.
+  func hasRenderer() -> Bool { return wk_interop.HighlightRange_hasRenderer(p) }
+
+  let startPosition: Position
+  let endPosition: Position
+  private let p: UnsafeMutableRawPointer
 }
 
+// Borrows the C++ highlight, which its registry keeps alive.
 class HighlightWrapper {
-  func priority() -> Int32 {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  init(_ p: UnsafeMutableRawPointer) { self.p = p }
+
+  func priority() -> Int32 { return wk_interop.Highlight_priority(p) }
 
   func highlightRanges() -> [HighlightRangeWrapper] {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return (0..<wk_interop.Highlight_rangeCount(p)).map {
+      HighlightRangeWrapper(wk_interop.Highlight_rangeAt(p, $0)!)
+    }
   }
+
+  private let p: UnsafeMutableRawPointer
 }

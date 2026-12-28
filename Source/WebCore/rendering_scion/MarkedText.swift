@@ -277,16 +277,13 @@ class MarkedText {
             if !renderHighlight.setRenderRange(highlightRange: highlightRange) {
               continue
             }
-            if let staticRange = highlightRange.range() as? StaticRangeWrapper {
-              if !staticRange.computeValidity() || staticRange.collapsed() {
-                continue
-              }
-            } else {
+            if let staticRange = highlightRange.range() as? StaticRangeWrapper,
+              !staticRange.computeValidity() || staticRange.collapsed()
+            {
               continue
             }
             // FIXME: Potentially move this check elsewhere, to where we collect this range information.
-            let hasRenderer = MarkedText.hasRenderer(highlightRange: highlightRange)
-            if !hasRenderer {
+            if !highlightRange.hasRenderer() {
               continue
             }
 
@@ -345,16 +342,6 @@ class MarkedText {
     }
 
     return markedTexts
-  }
-
-  private static func hasRenderer(highlightRange: HighlightRangeWrapper) -> Bool {
-    let nodes = IntersectingNodeRange(range: makeSimpleRange(range: highlightRange.range()))
-    for node in nodes {
-      if node.renderer() != nil {
-        return true
-      }
-    }
-    return false
   }
 
   static func collectForDraggedAndTransparentContent(

@@ -32,6 +32,21 @@
 #include "WebCoreOpaqueRootInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
+extern "C" WEBCORE_EXPORT bool AbstractRange_isStaticRange(const void* p)
+{
+    return is<WebCore::StaticRange>(*static_cast<const WebCore::AbstractRange*>(p));
+}
+
+extern "C" WEBCORE_EXPORT bool StaticRange_collapsed(const void* p)
+{
+    return static_cast<const WebCore::StaticRange*>(static_cast<const WebCore::AbstractRange*>(p))->collapsed();
+}
+
+extern "C" WEBCORE_EXPORT bool StaticRange_computeValidity(const void* p)
+{
+    return static_cast<const WebCore::StaticRange*>(static_cast<const WebCore::AbstractRange*>(p))->computeValidity();
+}
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_OR_ISO_ALLOCATED_IMPL(StaticRange);

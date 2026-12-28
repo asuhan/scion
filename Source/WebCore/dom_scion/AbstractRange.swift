@@ -23,7 +23,11 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-class AbstractRangeWrapper {}
+class AbstractRangeWrapper {
+  init(_ p: UnsafeMutableRawPointer) { self.p = p }
+
+  let p: UnsafeMutableRawPointer
+}
 
 func makeSimpleRange(range: AbstractRangeWrapper) -> SimpleRange {
   // TODO(asuhan): implement this

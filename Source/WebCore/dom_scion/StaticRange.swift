@@ -23,15 +23,11 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+import wk_interop
+
 class StaticRangeWrapper: AbstractRangeWrapper {
-  func collapsed() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func collapsed() -> Bool { return wk_interop.StaticRange_collapsed(p) }
 
   // https://dom.spec.whatwg.org/#staticrange-valid
-  func computeValidity() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func computeValidity() -> Bool { return wk_interop.StaticRange_computeValidity(p) }
 }
