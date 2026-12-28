@@ -792,6 +792,9 @@ LayoutUnit RenderBoxModelObject::offsetTop() const
 InterpolationQuality RenderBoxModelObject::chooseInterpolationQuality(GraphicsContext& context, Image& image, const void* layer, const LayoutSize& size) const
 {
     if (m_scion) { ASSERT_NOT_REACHED(); }
+    // Native views own the controller, also for C++ renderers.
+    if (auto* viewHandle = view().scion())
+        return RenderViewScion(viewHandle).chooseInterpolationQuality(context, const_cast<RenderBoxModelObject&>(*this), image, layer, size);
     return view().imageQualityController().chooseInterpolationQuality(context, const_cast<RenderBoxModelObject*>(this), image, layer, size);
 }
 

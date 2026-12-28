@@ -1746,6 +1746,8 @@ public:
     void registerForVisibleInViewportCallback(RenderElement&);
     void unregisterForVisibleInViewportCallback(RenderElement&);
 
+    InterpolationQuality chooseInterpolationQuality(GraphicsContext&, RenderBoxModelObject&, Image&, const void* layer, const LayoutSize&);
+
 private:
     void* m_handle;
     void* m_accumulatedRepaintRegion;
@@ -2343,8 +2345,14 @@ public:
 
     unsigned explicitGridStartForDirection(GridTrackSizingDirection) const;
 
+    Vector<LayoutUnit> trackSizesForComputedStyle(GridTrackSizingDirection) const;
+    const Vector<LayoutUnit>& positions(GridTrackSizingDirection) const;
+
 private:
     void* m_handle;
+    // Callers get references, so the positions are copied here.
+    mutable Vector<LayoutUnit> m_columnPositions;
+    mutable Vector<LayoutUnit> m_rowPositions;
 };
 
 class RenderDeprecatedFlexibleBoxScion final {

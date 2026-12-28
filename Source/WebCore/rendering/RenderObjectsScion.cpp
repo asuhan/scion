@@ -6542,4 +6542,39 @@ HTMLFrameOwnerElement& RenderWidgetScion::frameOwnerElement() const
     return downcast<HTMLFrameOwnerElement>(*RenderElementScion(m_handle).element());
 }
 
+extern "C" uint64_t RenderGridScion_positionCount(const void*, bool isForColumns);
+extern "C" void RenderGridScion_positions(const void*, bool isForColumns, int32_t*);
+extern "C" uint64_t RenderGridScion_trackSizesForComputedStyle(const void*, bool isForColumns, int32_t*);
+extern "C" uint8_t RenderViewScion_chooseInterpolationQuality(void*, void*, void*, void*, const void*, int32_t, int32_t);
+
+static Vector<LayoutUnit> layoutUnitsFromRaw(std::span<const int32_t> raw)
+{
+    return WTF::map(raw, [](int32_t value) { return LayoutUnit::fromRawValue(value); });
+}
+
+const Vector<LayoutUnit>& RenderGridScion::positions(GridTrackSizingDirection direction) const
+{
+    const bool isForColumns = direction == GridTrackSizingDirection::ForColumns;
+    Vector<int32_t> raw(RenderGridScion_positionCount(m_handle, isForColumns));
+    RenderGridScion_positions(m_handle, isForColumns, raw.data());
+    auto& positions = isForColumns ? m_columnPositions : m_rowPositions;
+    positions = layoutUnitsFromRaw(raw.span());
+    return positions;
+}
+
+Vector<LayoutUnit> RenderGridScion::trackSizesForComputedStyle(GridTrackSizingDirection direction) const
+{
+    const bool isForColumns = direction == GridTrackSizingDirection::ForColumns;
+    // There are always fewer tracks than positions.
+    Vector<int32_t> raw(RenderGridScion_positionCount(m_handle, isForColumns));
+    raw.shrink(RenderGridScion_trackSizesForComputedStyle(m_handle, isForColumns, raw.data()));
+    return layoutUnitsFromRaw(raw.span());
+}
+
+InterpolationQuality RenderViewScion::chooseInterpolationQuality(GraphicsContext& context, RenderBoxModelObject& object, Image& image, const void* layer, const LayoutSize& size)
+{
+    // Swift adopts the image.
+    return static_cast<InterpolationQuality>(RenderViewScion_chooseInterpolationQuality(m_handle, &context, &object, &Ref { image }.leakRef(), layer, size.width().rawValue(), size.height().rawValue()));
+}
+
 }

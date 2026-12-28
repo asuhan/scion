@@ -1349,7 +1349,7 @@ void RenderGrid::dirtyGrid(bool subgridChanged)
 
 Vector<LayoutUnit> RenderGrid::trackSizesForComputedStyle(GridTrackSizingDirection direction) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->trackSizesForComputedStyle(direction); }
     bool isRowAxis = direction == GridTrackSizingDirection::ForColumns;
     auto& positions = isRowAxis ? m_columnPositions : m_rowPositions;
     size_t numPositions = positions.size();

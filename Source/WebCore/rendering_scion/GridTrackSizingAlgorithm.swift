@@ -1111,8 +1111,7 @@ final class GridTrackSizingAlgorithm {
   func hasAnyFlexibleMaxTrackBreadth() -> Bool { return hasFlexibleMaxTrackBreadth }
 
   func hasAnyBaselineAlignmentItem() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return !columnBaselineItemsMap.isEmpty() || !rowBaselineItemsMap.isEmpty()
   }
 
   func tracksAreWiderThanMinTrackBreadth() -> Bool {
@@ -2497,6 +2496,8 @@ final class GridTrackSizingAlgorithm {
     func contains(_ key: RenderBoxWrapper) -> Bool {
       return values[CPtrToInt(key.id())] != nil
     }
+
+    func isEmpty() -> Bool { return boxes.isEmpty }
 
     func keys() -> ArraySlice<RenderBoxWrapper> {
       return boxes[...]

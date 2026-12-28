@@ -1000,6 +1000,56 @@ final class RenderGridWrapper: RenderBlockWrapper {
     return isRowAxis ? availableLogicalWidth() : contentLogicalHeight()
   }
 
+  func positions(direction: GridTrackSizingDirection) -> [LayoutUnit] {
+    return direction == .ForColumns ? columnPositions.a : rowPositions.a
+  }
+
+  func trackSizesForComputedStyle(direction: GridTrackSizingDirection) -> [LayoutUnit] {
+    let positions = positions(direction: direction)
+    let numPositions = positions.count
+    let offsetBetweenTracks =
+      direction == .ForColumns
+      ? offsetBetweenColumns.distributionOffset : offsetBetweenRows.distributionOffset
+
+    var tracks: [LayoutUnit] = []
+    if numPositions < 2 {
+      return tracks
+    }
+
+    assert(!currentGrid().needsItemsPlacement())
+    let hasCollapsedTracks = currentGrid().hasAutoRepeatEmptyTracks(direction: direction)
+    var gap = !hasCollapsedTracks ? gridGap(direction: direction) : LayoutUnit(value: 0)
+    tracks.reserveCapacity(numPositions - 1)
+    for i in 0..<numPositions - 2 {
+      tracks.append(positions[i + 1] - positions[i] - offsetBetweenTracks - gap)
+    }
+    tracks.append(positions[numPositions - 1] - positions[numPositions - 2])
+
+    if !hasCollapsedTracks {
+      return tracks
+    }
+
+    var remainingEmptyTracks = Int(currentGrid().autoRepeatEmptyTracks(direction: direction).size())
+    let lastLine = tracks.count
+    gap = gridGap(direction: direction)
+    for i in 1..<max(lastLine, 1) {
+      if currentGrid().isEmptyAutoRepeatTrack(direction: direction, line: UInt32(i - 1)) {
+        remainingEmptyTracks -= 1
+      } else {
+        // Remove the gap between consecutive non empty tracks. Remove it also just once for an
+        // arbitrary number of empty tracks between two non empty ones.
+        let allRemainingTracksAreEmpty = remainingEmptyTracks == lastLine - i
+        if !allRemainingTracksAreEmpty
+          || !currentGrid().isEmptyAutoRepeatTrack(direction: direction, line: UInt32(i))
+        {
+          tracks[i - 1] -= gap
+        }
+      }
+    }
+
+    return tracks
+  }
+
   func gridGap(direction: GridTrackSizingDirection) -> LayoutUnit {
     return gridGap(
       direction: direction, availableSize: availableSpaceForGutters(direction: direction))
@@ -1159,13 +1209,13 @@ final class RenderGridWrapper: RenderBlockWrapper {
   }
 
   private func namedGridLinesDefinitionDidChange(_ oldStyle: RenderStyleWrapper) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return oldStyle.namedGridRowLines() != style().namedGridRowLines()
+      || oldStyle.namedGridColumnLines() != style().namedGridColumnLines()
   }
 
   private func implicitGridLinesDefinitionDidChange(_ oldStyle: RenderStyleWrapper) -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return oldStyle.implicitNamedGridRowLines() != style().implicitNamedGridRowLines()
+      || oldStyle.implicitNamedGridColumnLines() != style().implicitNamedGridColumnLines()
   }
 
   private func computeAutoRepeatTracksCount(
@@ -1573,7 +1623,9 @@ final class RenderGridWrapper: RenderBlockWrapper {
       if !isSubgridRows() {
         if !rowPositions.isIndefinite() {
           explicitRowStart = max(explicitRowStart, Int(-rowPositions.untranslatedStartLine()))
-          maximumRowIndex = max(maximumRowIndex, UInt32(rowPositions.untranslatedEndLine()))
+          // The end line can be negative.
+          maximumRowIndex = UInt32(
+            max(Int32(maximumRowIndex), rowPositions.untranslatedEndLine()))
         } else {
           // Grow the grid for items with a definite row span, getting the largest such span.
           let spanSize = GridPositionsResolver.spanSizeForAutoPlacedItem(
@@ -1588,8 +1640,8 @@ final class RenderGridWrapper: RenderBlockWrapper {
         if !columnPositions.isIndefinite() {
           explicitColumnStart = max(
             explicitColumnStart, Int(-columnPositions.untranslatedStartLine()))
-          maximumColumnIndex = max(
-            maximumColumnIndex, UInt32(columnPositions.untranslatedEndLine()))
+          maximumColumnIndex = UInt32(
+            max(Int32(maximumColumnIndex), columnPositions.untranslatedEndLine()))
         } else {
           // Grow the grid for items with a definite column span, getting the largest such span.
           let spanSize = GridPositionsResolver.spanSizeForAutoPlacedItem(

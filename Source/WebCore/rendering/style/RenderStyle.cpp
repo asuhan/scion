@@ -38,6 +38,7 @@
 #include "FontSelector.h"
 #include "InlineIteratorTextBox.h"
 #include "InlineTextBoxStyle.h"
+#include "LayoutRectRaw.h"
 #include "Logging.h"
 #include "MotionPath.h"
 #include "Pagination.h"
@@ -324,13 +325,6 @@ extern "C" WEBCORE_EXPORT const void* RenderStyle_boxShadow(const void* p)
     return static_cast<const WebCore::RenderStyle*>(p)->boxShadow();
 }
 
-struct LayoutBoxExtentRaw {
-    int32_t top;
-    int32_t right;
-    int32_t bottom;
-    int32_t left;
-};
-
 extern "C" WEBCORE_EXPORT LayoutBoxExtentRaw RenderStyle_boxShadowExtent(const void* p)
 {
     const auto extent = static_cast<const WebCore::RenderStyle*>(p)->boxShadowExtent();
@@ -409,11 +403,6 @@ extern "C" WEBCORE_EXPORT ScrollSnapAlignRaw RenderStyle_scrollSnapAlign(const v
     return { static_cast<uint8_t>(scrollSnapAlign.blockAlign), static_cast<uint8_t>(scrollSnapAlign.inlineAlign) };
 }
 
-struct ScrollbarGutterRaw {
-    bool isAuto;
-    bool bothEdges;
-};
-
 extern "C" WEBCORE_EXPORT ScrollbarGutterRaw RenderStyle_scrollbarGutter(const void* p)
 {
     const auto raw = static_cast<const WebCore::RenderStyle*>(p)->scrollbarGutter();
@@ -491,13 +480,6 @@ extern "C" WEBCORE_EXPORT bool RenderStyle_usesStandardScrollbarStyle(const void
 }
 
 struct LayoutSizeRaw {
-    int32_t width;
-    int32_t height;
-};
-
-struct LayoutRectRaw {
-    int32_t x;
-    int32_t y;
     int32_t width;
     int32_t height;
 };
@@ -1877,6 +1859,11 @@ extern "C" WEBCORE_EXPORT GridAreaRaw RenderStyle_findNamedGridArea(const void* 
         return { };
     auto& area = it->value;
     return { true, area.rows.startLine(), area.rows.endLine(), area.columns.startLine(), area.columns.endLine() };
+}
+
+extern "C" WEBCORE_EXPORT bool NamedGridLinesMap_equals(const void* a, const void* b)
+{
+    return static_cast<const WebCore::NamedGridLinesMap*>(a)->map == static_cast<const WebCore::NamedGridLinesMap*>(b)->map;
 }
 
 // The lines point into the map; callers copy them.

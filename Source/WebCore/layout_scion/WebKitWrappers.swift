@@ -8804,3 +8804,47 @@ func RenderLayerModelObjectScion_transformRelatedPropertyDidChange(_ raw: Unsafe
   let renderer = Unmanaged<RenderLayerModelObjectWrapper>.fromOpaque(raw).takeUnretainedValue()
   renderer.transformRelatedPropertyDidChange()
 }
+
+@_cdecl("RenderGridScion_positionCount")
+func RenderGridScion_positionCount(_ raw: UnsafeRawPointer, _ isForColumns: Bool) -> UInt64 {
+  let grid = Unmanaged<RenderGridWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return UInt64(grid.positions(direction: isForColumns ? .ForColumns : .ForRows).count)
+}
+
+@_cdecl("RenderGridScion_positions")
+func RenderGridScion_positions(
+  _ raw: UnsafeRawPointer, _ isForColumns: Bool, _ out: UnsafeMutablePointer<Int32>?
+) {
+  let grid = Unmanaged<RenderGridWrapper>.fromOpaque(raw).takeUnretainedValue()
+  let positions = grid.positions(direction: isForColumns ? .ForColumns : .ForRows)
+  for (i, position) in positions.enumerated() {
+    out![i] = position.rawValue()
+  }
+}
+
+@_cdecl("RenderGridScion_trackSizesForComputedStyle")
+func RenderGridScion_trackSizesForComputedStyle(
+  _ raw: UnsafeRawPointer, _ isForColumns: Bool, _ out: UnsafeMutablePointer<Int32>?
+) -> UInt64 {
+  let grid = Unmanaged<RenderGridWrapper>.fromOpaque(raw).takeUnretainedValue()
+  let tracks = grid.trackSizesForComputedStyle(direction: isForColumns ? .ForColumns : .ForRows)
+  for (i, track) in tracks.enumerated() {
+    out![i] = track.rawValue()
+  }
+  return UInt64(tracks.count)
+}
+
+@_cdecl("RenderViewScion_chooseInterpolationQuality")
+func RenderViewScion_chooseInterpolationQuality(
+  _ viewRaw: UnsafeMutableRawPointer, _ context: UnsafeMutableRawPointer,
+  _ objectRaw: UnsafeMutableRawPointer, _ image: UnsafeMutableRawPointer,
+  _ layer: UnsafeRawPointer, _ width: Int32, _ height: Int32
+) -> UInt8 {
+  let view = Unmanaged<RenderViewWrapper>.fromOpaque(viewRaw).takeUnretainedValue()
+  let object = createRenderObjectWrapperOrNative(objectRaw) as! RenderBoxModelObjectWrapper
+  return view.imageQualityController().chooseInterpolationQuality(
+    GraphicsContextWrapper(context), object, createImageWrapper(image)!, layer,
+    LayoutSizeWrapper(
+      width: LayoutUnit.fromRawValue(value: width), height: LayoutUnit.fromRawValue(value: height))
+  ).rawValue
+}

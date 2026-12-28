@@ -42,8 +42,10 @@ struct NinePieceImage {
     style: RenderStyleWrapper, destination: LayoutRectWrapper, source: LayoutSizeWrapper,
     deviceScaleFactor: Float32, op: CompositeOperator
   ) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    let dest = convertLayoutRect(destination)
+    wk_interop.NinePieceImage_paint(
+      p, graphicsContext.p!, wkRenderObject(renderer), style.p!, dest, source.width().rawValue(),
+      source.height().rawValue(), deviceScaleFactor, op.rawValue)
   }
 
   private func isNativeImpl() -> Bool { return false }

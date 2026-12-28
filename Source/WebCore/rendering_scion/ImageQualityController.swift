@@ -145,7 +145,8 @@ class ImageQualityController {
   private final class LayerSizeMap {
     init(_ object: RenderBoxModelObjectWrapper) { self.object = object }
 
-    unowned let object: RenderBoxModelObjectWrapper
+    // Strong since C++ renderers get a new wrapper every time, rendererWillBeDestroyed() drops it.
+    let object: RenderBoxModelObjectWrapper
     var sizes: [UInt: LayoutSizeWrapper] = [:]
   }
 

@@ -27,11 +27,20 @@
 #include "GraphicsContext.h"
 #include "ImageQualityController.h"
 #include "LayoutRect.h"
+#include "LayoutRectRaw.h"
 #include "LengthFunctions.h"
 #include "RenderStyleInlines.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/PointerComparison.h>
 #include <wtf/text/TextStream.h>
+
+extern "C" WEBCORE_EXPORT void NinePieceImage_paint(const void* p, void* context, const void* renderer, const void* style, LayoutRectRaw destination, int32_t sourceWidth, int32_t sourceHeight, float deviceScaleFactor, uint8_t op)
+{
+    using WebCore::LayoutUnit;
+    const WebCore::LayoutRect destinationRect(LayoutUnit::fromRawValue(destination.x), LayoutUnit::fromRawValue(destination.y), LayoutUnit::fromRawValue(destination.width), LayoutUnit::fromRawValue(destination.height));
+    const WebCore::LayoutSize source(LayoutUnit::fromRawValue(sourceWidth), LayoutUnit::fromRawValue(sourceHeight));
+    static_cast<const WebCore::NinePieceImage*>(p)->paint(*static_cast<WebCore::GraphicsContext*>(context), static_cast<const WebCore::RenderElement*>(renderer), *static_cast<const WebCore::RenderStyle*>(style), destinationRect, source, deviceScaleFactor, static_cast<WebCore::CompositeOperator>(op));
+}
 
 extern "C" WEBCORE_EXPORT void* NinePieceImage_image(const void* p)
 {

@@ -26,7 +26,11 @@
 import wk_interop
 
 // Wraps the map of the C++ style, which owns it.
-struct NamedGridLinesMap {
+struct NamedGridLinesMap: Equatable {
+  static func == (_ a: NamedGridLinesMap, _ b: NamedGridLinesMap) -> Bool {
+    return wk_interop.NamedGridLinesMap_equals(a.p, b.p)
+  }
+
   init(p: UnsafeRawPointer) { self.p = p }
 
   subscript(name: StringWrapper) -> [UInt32]? {
