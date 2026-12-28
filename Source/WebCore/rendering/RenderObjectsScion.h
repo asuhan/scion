@@ -1881,6 +1881,11 @@ public:
 
     void updateFromElement();
 
+    LayoutUnit offsetLeft() const;
+    LayoutUnit offsetTop() const;
+    LayoutUnit offsetWidth() const;
+    LayoutUnit offsetHeight() const;
+
 private:
     void* m_handle;
 };

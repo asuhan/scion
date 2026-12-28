@@ -152,23 +152,23 @@ final class RenderTableColWrapper: RenderBoxWrapper {
   }
 
   override final func offsetLeft() -> LayoutUnit {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return table()!.offsetLeftForColumn(self)
   }
 
   override final func offsetTop() -> LayoutUnit {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return table()!.offsetTopForColumn(self)
   }
 
   override final func offsetWidth() -> LayoutUnit {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return table()!.offsetWidthForColumn(self)
   }
 
   override final func offsetHeight() -> LayoutUnit {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return table()!.offsetHeightForColumn(self)
   }
 
   override func computePreferredLogicalWidths() { fatalError("Not reached") }

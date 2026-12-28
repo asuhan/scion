@@ -6709,4 +6709,29 @@ void RenderFragmentedFlowScion::addFragmentsOverflowFromChild(const RenderBox& b
     RenderFragmentedFlowScion_addFragmentsOverflowFromChild(m_handle, &const_cast<RenderBox&>(box), &const_cast<RenderBox&>(child), delta.width().rawValue(), delta.height().rawValue());
 }
 
+extern "C" int32_t RenderTableColScion_offsetLeft(const void*);
+extern "C" int32_t RenderTableColScion_offsetTop(const void*);
+extern "C" int32_t RenderTableColScion_offsetWidth(const void*);
+extern "C" int32_t RenderTableColScion_offsetHeight(const void*);
+
+LayoutUnit RenderTableColScion::offsetLeft() const
+{
+    return LayoutUnit::fromRawValue(RenderTableColScion_offsetLeft(m_handle));
+}
+
+LayoutUnit RenderTableColScion::offsetTop() const
+{
+    return LayoutUnit::fromRawValue(RenderTableColScion_offsetTop(m_handle));
+}
+
+LayoutUnit RenderTableColScion::offsetWidth() const
+{
+    return LayoutUnit::fromRawValue(RenderTableColScion_offsetWidth(m_handle));
+}
+
+LayoutUnit RenderTableColScion::offsetHeight() const
+{
+    return LayoutUnit::fromRawValue(RenderTableColScion_offsetHeight(m_handle));
+}
+
 }

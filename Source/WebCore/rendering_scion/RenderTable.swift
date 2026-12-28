@@ -693,6 +693,81 @@ class RenderTableWrapper: RenderBlockWrapper {
     m_columnRenderersValid = true
   }
 
+  func offsetTopForColumn(_ column: RenderTableColWrapper) -> LayoutUnit {
+    assert(isNativeImpl())
+    if effectiveIndexOfColumn(column) >= numEffCols() {
+      return LayoutUnit(value: 0)
+    }
+    if columnOffsetTop >= LayoutUnit(value: 0) {
+      assert(!needsLayout())
+      return columnOffsetTop
+    }
+    columnOffsetTop = topNonEmptySection()?.offsetTop() ?? LayoutUnit(value: 0)
+    return columnOffsetTop
+  }
+
+  func offsetLeftForColumn(_ column: RenderTableColWrapper) -> LayoutUnit {
+    assert(isNativeImpl())
+    let columnIndex = effectiveIndexOfColumn(column)
+    if columnIndex >= numEffCols() {
+      return LayoutUnit(value: 0)
+    }
+    return columnPos[Int(columnIndex)] + hSpacing + borderLeft()
+  }
+
+  func offsetWidthForColumn(_ column: RenderTableColWrapper) -> LayoutUnit {
+    assert(isNativeImpl())
+    var currentColumn: RenderTableColWrapper? = column
+    let hasColumnChildren = column.isTableColumnGroupWithColumnChildren()
+    if hasColumnChildren {
+      currentColumn = column.nextColumn()  // First column in column-group
+    }
+    let numberOfEffectiveColumns = numEffCols()
+    assert(columnPos.count >= numberOfEffectiveColumns + 1)
+    var width = LayoutUnit()
+    let spacing = hSpacing
+    while currentColumn != nil {
+      var columnIndex = effectiveIndexOfColumn(currentColumn!)
+      var span = currentColumn!.span
+      while span != 0 && columnIndex < numberOfEffectiveColumns {
+        width += columnPos[Int(columnIndex) + 1] - columnPos[Int(columnIndex)] - spacing
+        span -= m_columns[Int(columnIndex)].span
+        columnIndex += 1
+        if span != 0 {
+          width += spacing
+        }
+      }
+      if !hasColumnChildren {
+        break
+      }
+      currentColumn = currentColumn!.nextColumn()
+      if currentColumn == nil || currentColumn!.isTableColumnGroup() {
+        break
+      }
+      width += spacing
+    }
+    return width
+  }
+
+  func offsetHeightForColumn(_ column: RenderTableColWrapper) -> LayoutUnit {
+    assert(isNativeImpl())
+    if effectiveIndexOfColumn(column) >= numEffCols() {
+      return LayoutUnit(value: 0)
+    }
+    if columnOffsetHeight >= LayoutUnit(value: 0) {
+      assert(!needsLayout())
+      return columnOffsetHeight
+    }
+    var height = LayoutUnit()
+    var section = topSection()
+    while section != nil {
+      height += section!.offsetHeight()
+      section = sectionBelow(section: section)
+    }
+    columnOffsetHeight = height
+    return columnOffsetHeight
+  }
+
   func effectiveIndexOfColumn(_ column: RenderTableColWrapper) -> UInt32 {
     assert(isNativeImpl())
     if !m_columnRenderersValid {

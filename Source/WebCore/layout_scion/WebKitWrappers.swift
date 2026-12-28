@@ -8978,3 +8978,27 @@ func RenderFragmentedFlowScion_addFragmentsOverflowFromChild(
     delta: LayoutSizeWrapper(
       width: LayoutUnit.fromRawValue(value: width), height: LayoutUnit.fromRawValue(value: height)))
 }
+
+@_cdecl("RenderTableColScion_offsetLeft")
+func RenderTableColScion_offsetLeft(_ raw: UnsafeRawPointer) -> Int32 {
+  let column = Unmanaged<RenderTableColWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return column.offsetLeft().rawValue()
+}
+
+@_cdecl("RenderTableColScion_offsetTop")
+func RenderTableColScion_offsetTop(_ raw: UnsafeRawPointer) -> Int32 {
+  let column = Unmanaged<RenderTableColWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return column.offsetTop().rawValue()
+}
+
+@_cdecl("RenderTableColScion_offsetWidth")
+func RenderTableColScion_offsetWidth(_ raw: UnsafeRawPointer) -> Int32 {
+  let column = Unmanaged<RenderTableColWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return column.offsetWidth().rawValue()
+}
+
+@_cdecl("RenderTableColScion_offsetHeight")
+func RenderTableColScion_offsetHeight(_ raw: UnsafeRawPointer) -> Int32 {
+  let column = Unmanaged<RenderTableColWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return column.offsetHeight().rawValue()
+}
