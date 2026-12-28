@@ -231,7 +231,7 @@ BoxTree::~BoxTree()
             continue;
 
         auto* renderBlockFlow = dynamicDowncast<RenderBlockFlow>(*renderer);
-        auto isLFCInlineBlock = renderBlockFlow && renderBlockFlow->inlineLayout();
+        auto isLFCInlineBlock = renderBlockFlow && (renderBlockFlow->scion() ? RenderBlockFlowScion_hasInlineLayout(renderBlockFlow->scion()) : !!renderBlockFlow->inlineLayout());
         if (isLFCInlineBlock)
             boxesToDetach.append(layoutBox);
     }
