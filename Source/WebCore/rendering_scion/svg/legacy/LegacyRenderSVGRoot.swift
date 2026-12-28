@@ -137,8 +137,8 @@ final class LegacyRenderSVGRootWrapper: RenderReplacedWrapper {
   }
 
   override final func hasIntrinsicAspectRatio() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    return computeIntrinsicAspectRatio() != 0
   }
 
   override final func setNeedsBoundariesUpdate() {

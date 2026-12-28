@@ -444,6 +444,7 @@ struct HitTestResultRaw {
     void* innerNonSharedNode;
     LayoutPointRaw localPoint;
     void* scrollbar { nullptr };
+    bool isOverWidget { false };
 };
 
 extern "C" bool RenderObjectScion_hitTest(void*, HitTestRequestRaw, HitTestResultRaw*, HitTestLocationRaw, LayoutPointRaw, uint8_t);
@@ -2213,6 +2214,7 @@ bool RenderObjectScion::hitTest(const HitTestRequest& request, HitTestResult& re
 {
     HitTestRequestRaw requestRaw { request.type().toRaw(), request.userTriggered() };
     HitTestResultRaw resultRaw { convertHitTestLocation(result.hitTestLocation()), result.innerNode(), result.innerNonSharedNode(), convertLayoutPoint(result.localPoint()) };
+    resultRaw.isOverWidget = result.isOverWidget();
     bool testResult = RenderObjectScion_hitTest(
         m_handle,
         requestRaw,
@@ -2226,6 +2228,7 @@ bool RenderObjectScion::hitTest(const HitTestRequest& request, HitTestResult& re
     result.setLocalPoint(convertLayoutPoint(resultRaw.localPoint));
     if (resultRaw.scrollbar)
         result.setScrollbar(static_cast<Scrollbar*>(resultRaw.scrollbar));
+    result.setIsOverWidget(resultRaw.isOverWidget);
     return testResult;
 }
 
@@ -6732,6 +6735,28 @@ LayoutUnit RenderTableColScion::offsetWidth() const
 LayoutUnit RenderTableColScion::offsetHeight() const
 {
     return LayoutUnit::fromRawValue(RenderTableColScion_offsetHeight(m_handle));
+}
+
+extern "C" void* RenderWidgetScion_remoteFrame(const void*);
+extern "C" void RenderListItemScion_updateValue(void*);
+extern "C" void* RenderMultiColumnFlowScion_physicalTranslationFromFlowToFragment(const void*, LayoutPointRaw*);
+
+RemoteFrame* RenderWidgetScion::remoteFrame() const
+{
+    return static_cast<RemoteFrame*>(RenderWidgetScion_remoteFrame(m_handle));
+}
+
+void RenderListItemScion::updateValue()
+{
+    RenderListItemScion_updateValue(m_handle);
+}
+
+RenderFragmentContainer* RenderMultiColumnFlowScion::physicalTranslationFromFlowToFragment(LayoutPoint& physicalPoint) const
+{
+    auto physicalPointRaw = convertLayoutPoint(physicalPoint);
+    auto* fragment = static_cast<RenderFragmentContainer*>(RenderMultiColumnFlowScion_physicalTranslationFromFlowToFragment(m_handle, &physicalPointRaw));
+    physicalPoint = convertLayoutPoint(physicalPointRaw);
+    return fragment;
 }
 
 }

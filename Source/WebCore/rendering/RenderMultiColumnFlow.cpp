@@ -445,7 +445,7 @@ LayoutSize RenderMultiColumnFlow::physicalTranslationOffsetFromFlowToFragment(co
 
 RenderFragmentContainer* RenderMultiColumnFlow::physicalTranslationFromFlowToFragment(LayoutPoint& physicalPoint) const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->physicalTranslationFromFlowToFragment(physicalPoint); }
     if (!hasValidFragmentInfo())
         return nullptr;
     

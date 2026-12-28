@@ -2408,11 +2408,13 @@ private func convertHitTestLocation(_ r: HitTestLocationRaw) -> HitTestLocationW
 }
 
 private func convertHitTestResult(_ raw: HitTestResultRaw) -> HitTestResultWrapper {
-  return HitTestResultWrapper(
+  var result = HitTestResultWrapper(
     convertHitTestLocation(raw.hitTestLocation),
     raw.innerNode != nil ? createNodeWrapper(raw.innerNode!) : nil,
     raw.innerNonSharedNode != nil ? createNodeWrapper(raw.innerNonSharedNode!) : nil,
     convertLayoutPointRaw(raw.localPoint))
+  result.setIsOverWidget(raw.isOverWidget)
+  return result
 }
 
 func convertLayoutPoint(_ p: LayoutPointWrapper) -> LayoutPointRaw {
@@ -2470,6 +2472,7 @@ func RenderObjectScion_hitTest(
   resultRaw.pointee.innerNode = result.innerNode()?.p
   resultRaw.pointee.innerNonSharedNode = result.innerNonSharedNode()?.p
   resultRaw.pointee.scrollbar = result.scrollbar()?.p
+  resultRaw.pointee.isOverWidget = result.isOverWidget()
   resultRaw.pointee.localPoint = convertLayoutPoint(result.localPoint)
   return testResult
 }
@@ -9001,4 +9004,27 @@ func RenderTableColScion_offsetWidth(_ raw: UnsafeRawPointer) -> Int32 {
 func RenderTableColScion_offsetHeight(_ raw: UnsafeRawPointer) -> Int32 {
   let column = Unmanaged<RenderTableColWrapper>.fromOpaque(raw).takeUnretainedValue()
   return column.offsetHeight().rawValue()
+}
+
+@_cdecl("RenderWidgetScion_remoteFrame")
+func RenderWidgetScion_remoteFrame(_ raw: UnsafeRawPointer) -> UnsafeMutableRawPointer? {
+  let widget = Unmanaged<RenderWidgetWrapper>.fromOpaque(raw).takeUnretainedValue()
+  return widget.remoteFrame()?.p
+}
+
+@_cdecl("RenderListItemScion_updateValue")
+func RenderListItemScion_updateValue(_ raw: UnsafeMutableRawPointer) {
+  let item = Unmanaged<RenderListItemWrapper>.fromOpaque(raw).takeUnretainedValue()
+  item.updateValue()
+}
+
+@_cdecl("RenderMultiColumnFlowScion_physicalTranslationFromFlowToFragment")
+func RenderMultiColumnFlowScion_physicalTranslationFromFlowToFragment(
+  _ raw: UnsafeRawPointer, _ physicalPointRaw: UnsafeMutablePointer<LayoutPointRaw>
+) -> UnsafeMutableRawPointer? {
+  let flow = Unmanaged<RenderMultiColumnFlowWrapper>.fromOpaque(raw).takeUnretainedValue()
+  var physicalPoint = convertLayoutPointRaw(physicalPointRaw.pointee)
+  let fragment = flow.physicalTranslationFromFlowToFragment(physicalPoint: &physicalPoint)
+  physicalPointRaw.pointee = convertLayoutPoint(physicalPoint)
+  return wkRenderObject(fragment)
 }

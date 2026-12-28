@@ -36,6 +36,11 @@
 #include <wtf/Ref.h>
 #include <wtf/TZoneMallocInlines.h>
 
+extern "C" WEBCORE_EXPORT void* HTMLFrameOwnerElement_contentRemoteFrame(const void* p)
+{
+    return dynamicDowncast<WebCore::RemoteFrame>(static_cast<const WebCore::HTMLFrameOwnerElement*>(p)->contentFrame());
+}
+
 extern "C" WEBCORE_EXPORT void* HTMLFrameOwnerElement_contentDocument(const void* p)
 {
     return static_cast<const WebCore::HTMLFrameOwnerElement*>(p)->contentDocument();

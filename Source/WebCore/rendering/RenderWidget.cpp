@@ -520,7 +520,7 @@ bool RenderWidget::requiresAcceleratedCompositing() const
 
 RemoteFrame* RenderWidget::remoteFrame() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->remoteFrame(); }
     return dynamicDowncast<RemoteFrame>(frameOwnerElement().contentFrame());
 }
 

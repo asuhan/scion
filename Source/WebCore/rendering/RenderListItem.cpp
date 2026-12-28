@@ -276,7 +276,7 @@ void RenderListItem::updateValueNow() const
 
 void RenderListItem::updateValue()
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { m_scion->updateValue(); return; }
     m_value = std::nullopt;
     if (m_marker)
         m_marker->setNeedsLayoutAndPrefWidthsRecalc();

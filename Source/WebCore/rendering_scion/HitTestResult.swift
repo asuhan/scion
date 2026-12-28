@@ -85,10 +85,9 @@ struct HitTestResultWrapper {
 
   mutating func setScrollbar(_ scrollbar: Scrollbar) { m_scrollbar = scrollbar }
 
-  func setIsOverWidget(_ isOverWidget: Bool) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func isOverWidget() -> Bool { return m_isOverWidget }
+
+  mutating func setIsOverWidget(_ isOverWidget: Bool) { m_isOverWidget = isOverWidget }
 
   // Forwarded from HitTestLocation
   func isRectBasedTest() -> Bool { return hitTestLocation.isRectBasedTest() }
@@ -144,6 +143,8 @@ struct HitTestResultWrapper {
   private var m_innerNode: NodeWrapper?
   private var m_innerNonSharedNode: NodeWrapper?
   private var m_scrollbar: Scrollbar? = nil
+  // Returns true if we are over a widget (and not in the border/padding area of a RenderWidget for example).
+  private var m_isOverWidget = false
   // A point in the local coordinate space of m_innerNonSharedNode's renderer. Allows us to efficiently
   // determine where inside the renderer we hit on subsequent operations.
   var localPoint: LayoutPointWrapper

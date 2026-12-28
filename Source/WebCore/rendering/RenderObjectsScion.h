@@ -115,6 +115,7 @@ extern "C" void* RenderImageScion_create(void*, const void*, float);
 
 namespace WebCore {
 
+class RemoteFrame;
 class HTMLAreaElement;
 class HitTestLocation;
 class HitTestRequest;
@@ -2049,6 +2050,8 @@ public:
 
     RenderBlockFlow* multiColumnBlockFlow() const;
 
+    RenderFragmentContainer* physicalTranslationFromFlowToFragment(LayoutPoint& physicalPoint) const;
+
 private:
     void* m_handle;
 };
@@ -2293,6 +2296,8 @@ public:
 
     bool isInReversedOrderedList() const;
 
+    void updateValue();
+
 private:
     void* m_handle;
 };
@@ -2501,6 +2506,8 @@ public:
     void paint(PaintInfo&, const LayoutPoint&);
 
     HTMLFrameOwnerElement& frameOwnerElement() const;
+
+    RemoteFrame* remoteFrame() const;
 
 private:
     void* m_handle;

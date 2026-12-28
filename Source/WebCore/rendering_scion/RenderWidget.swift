@@ -213,8 +213,10 @@ class RenderWidgetWrapper: RenderReplacedWrapper, OverlapTestRequestClient {
   }
 
   func remoteFrame() -> RemoteFrameWrapper? {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(isNativeImpl())
+    guard let raw = wk_interop.HTMLFrameOwnerElement_contentRemoteFrame(frameOwnerElement().p)
+    else { return nil }
+    return RemoteFrameWrapper(raw)
   }
 
   override func styleDidChange(diff: StyleDifference, oldStyle: RenderStyleWrapper?) {
