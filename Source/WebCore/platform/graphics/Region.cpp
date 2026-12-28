@@ -36,6 +36,52 @@
 // This implementation uses two vectors instead of linked list, and
 // also compresses regions when possible.
 
+extern "C" WEBCORE_EXPORT void* Region_new(int32_t x, int32_t y, int32_t width, int32_t height)
+{
+    return new WebCore::Region(WebCore::IntRect(x, y, width, height));
+}
+
+extern "C" WEBCORE_EXPORT void Region_delete(void* p)
+{
+    delete static_cast<WebCore::Region*>(p);
+}
+
+static void writeRect(const WebCore::IntRect& rect, int32_t* out)
+{
+    out[0] = rect.x();
+    out[1] = rect.y();
+    out[2] = rect.width();
+    out[3] = rect.height();
+}
+
+extern "C" WEBCORE_EXPORT void Region_bounds(const void* p, int32_t* rect)
+{
+    writeRect(static_cast<const WebCore::Region*>(p)->bounds(), rect);
+}
+
+extern "C" WEBCORE_EXPORT uint64_t Region_rectCount(const void* p)
+{
+    return static_cast<const WebCore::Region*>(p)->rects().size();
+}
+
+extern "C" WEBCORE_EXPORT void Region_rects(const void* p, int32_t* out)
+{
+    for (auto& rect : static_cast<const WebCore::Region*>(p)->rects()) {
+        writeRect(rect, out);
+        out += 4;
+    }
+}
+
+extern "C" WEBCORE_EXPORT void Region_unite(void* p, const void* other)
+{
+    static_cast<WebCore::Region*>(p)->unite(*static_cast<const WebCore::Region*>(other));
+}
+
+extern "C" WEBCORE_EXPORT uint32_t Region_gridSize(const void* p)
+{
+    return static_cast<const WebCore::Region*>(p)->gridSize();
+}
+
 namespace WebCore {
 
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(Region);

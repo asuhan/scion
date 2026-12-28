@@ -23,43 +23,39 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-struct Region {
-  init() {
-    bounds = IntRect()
-    m_shape = nil
-  }
+import wk_interop
+
+// Owns a C++ region. Upstream's is a value, so copy before changing one which is shared.
+final class Region {
+  init() { p = wk_interop.Region_new(0, 0, 0, 0)! }
 
   init(_ rect: IntRect) {
-    bounds = rect
-    m_shape = nil
+    p = wk_interop.Region_new(rect.x(), rect.y(), rect.width(), rect.height())!
+  }
+
+  deinit { wk_interop.Region_delete(p) }
+
+  var bounds: IntRect {
+    var r: [Int32] = [0, 0, 0, 0]
+    wk_interop.Region_bounds(p, &r)
+    return IntRect(x: r[0], y: r[1], width: r[2], height: r[3])
   }
 
   func rects() -> [IntRect] {
-    var rects: [IntRect] = []  // TODO(asuhan): use vector with inline storage.
-
-    if m_shape == nil {
-      if !bounds.isEmpty() {
-        rects.append(bounds)
-      }
-      return rects
+    let count = Int(wk_interop.Region_rectCount(p))
+    if count == 0 {
+      return []
     }
-
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    var raw = [Int32](repeating: 0, count: 4 * count)
+    wk_interop.Region_rects(p, &raw)
+    return (0..<count).map {
+      IntRect(x: raw[4 * $0], y: raw[4 * $0 + 1], width: raw[4 * $0 + 2], height: raw[4 * $0 + 3])
+    }
   }
 
-  func unite(_ region: Region) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func unite(_ region: Region) { wk_interop.Region_unite(p, region.p) }
 
-  func gridSize() -> UInt32 {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func gridSize() -> UInt32 { return wk_interop.Region_gridSize(p) }
 
-  private struct Shape {}
-
-  let bounds: IntRect
-  private let m_shape: Shape?
+  private let p: UnsafeMutableRawPointer
 }

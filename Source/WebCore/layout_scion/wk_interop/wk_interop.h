@@ -2217,6 +2217,14 @@ bool FillLayer_hasRepeatXY(const void*);
 const void* FillLayer_next(const void*);
 bool FillLayer_hasOpaqueImage(const void*, const void*);
 bool FillLayer_clipOccludesNextLayers(const void*, bool);
+void* Region_new(int32_t x, int32_t y, int32_t width, int32_t height);
+void Region_delete(void*);
+// Rects are written as x, y, width and height.
+void Region_bounds(const void*, int32_t* rect);
+uint64_t Region_rectCount(const void*);
+void Region_rects(const void*, int32_t* rects);
+void Region_unite(void*, const void*);
+uint32_t Region_gridSize(const void*);
 void* NinePieceImage_image(const void*);
 void NinePieceImage_paint(const void*, void* context, const void* renderer, const void* style, struct LayoutRectRaw destination, int32_t sourceWidth, int32_t sourceHeight, float deviceScaleFactor, uint8_t op);
 uint8_t ShapeValue_effectiveCSSBox(const void*);
