@@ -203,6 +203,44 @@ extern "C" WEBCORE_EXPORT FloatRectRaw RenderTheme_adjustRepaintRect(const void*
     return { rect.x(), rect.y(), rect.width(), rect.height() };
 }
 
+extern "C" WEBCORE_EXPORT int32_t RenderTheme_minimumMenuListSize(const void* p, const void* style)
+{
+    return static_cast<const WebCore::RenderTheme*>(p)->minimumMenuListSize(*static_cast<const WebCore::RenderStyle*>(style));
+}
+
+struct LengthRaw {
+    int32_t int_value;
+    float float_value;
+    const void* calculation_value;
+    uint8_t type;
+    bool has_quirk;
+    bool is_float;
+    bool is_empty_value;
+};
+
+struct LengthBoxRaw {
+    LengthRaw top;
+    LengthRaw right;
+    LengthRaw bottom;
+    LengthRaw left;
+};
+
+extern "C" LengthRaw Length_raw(const void*);
+
+// The box is a temporary, so a calculated side would leave the raw value pointing at a freed
+// calculation; the themes only return fixed or auto sides.
+extern "C" WEBCORE_EXPORT LengthBoxRaw RenderTheme_popupInternalPaddingBox(const void* p, const void* style)
+{
+    auto box = static_cast<const WebCore::RenderTheme*>(p)->popupInternalPaddingBox(*static_cast<const WebCore::RenderStyle*>(style));
+    ASSERT(!box.top().isCalculated() && !box.right().isCalculated() && !box.bottom().isCalculated() && !box.left().isCalculated());
+    return { Length_raw(&box.top()), Length_raw(&box.right()), Length_raw(&box.bottom()), Length_raw(&box.left()) };
+}
+
+extern "C" WEBCORE_EXPORT bool RenderTheme_popupOptionSupportsTextIndent(const void* p)
+{
+    return static_cast<const WebCore::RenderTheme*>(p)->popupOptionSupportsTextIndent();
+}
+
 extern "C" WEBCORE_EXPORT int32_t RenderTheme_baselinePosition(const void* p, const void* boxRaw)
 {
     const auto& box = *static_cast<const WebCore::RenderBox*>(boxRaw);

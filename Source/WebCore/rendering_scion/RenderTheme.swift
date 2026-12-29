@@ -488,18 +488,18 @@ struct RenderTheme {
   }
 
   func minimumMenuListSize(_ style: RenderStyleWrapper) -> Int32 {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    assert(!isNativeImpl())
+    return wk_interop.RenderTheme_minimumMenuListSize(p!, style.p!)
   }
 
   func popupInternalPaddingBox(_ style: RenderStyleWrapper) -> LengthBox {
-    assert(isNativeImpl())
-    return LengthBox(top: 0, right: 0, bottom: 0, left: 0)
+    assert(!isNativeImpl())
+    return LengthBox(raw: wk_interop.RenderTheme_popupInternalPaddingBox(p!, style.p!))
   }
 
   func popupOptionSupportsTextIndent() -> Bool {
-    assert(isNativeImpl())
-    return false
+    assert(!isNativeImpl())
+    return wk_interop.RenderTheme_popupOptionSupportsTextIndent(p!)
   }
 
   func progressBarRectForBounds(_ renderProgress: RenderProgressWrapper, _ bounds: IntRect)

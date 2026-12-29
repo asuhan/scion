@@ -2813,6 +2813,9 @@ bool RenderTheme_paintBorderOnly(const void*, const void*, const void*, struct L
 void RenderTheme_paintDecorations(const void*, const void*, const void*, struct LayoutRectRaw);
 struct FloatRectRaw RenderTheme_adjustRepaintRect(const void*, const void*, struct FloatRectRaw);
 int32_t RenderTheme_baselinePosition(const void*, const void*);
+int32_t RenderTheme_minimumMenuListSize(const void*, const void* style);
+struct LengthBoxRaw RenderTheme_popupInternalPaddingBox(const void*, const void* style);
+bool RenderTheme_popupOptionSupportsTextIndent(const void*);
 struct ColorRaw RenderTheme_activeSelectionBackgroundColor(const void*, uint32_t);
 struct ColorRaw RenderTheme_inactiveSelectionBackgroundColor(const void*, uint32_t);
 struct ColorRaw RenderTheme_transformSelectionBackgroundColor(const void*, struct ColorRaw, uint32_t);
