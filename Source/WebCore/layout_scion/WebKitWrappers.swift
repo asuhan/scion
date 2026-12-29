@@ -8021,15 +8021,6 @@ func RenderBlockFlowScion_invalidateLineLayoutPath(
   blockFlow.invalidateLineLayoutPath(invalidationReason: invalidationReason)
 }
 
-@_cdecl("RenderBlockFlowScion_lineLayoutRootStyleWillChange")
-func RenderBlockFlowScion_lineLayoutRootStyleWillChange(
-  _ blockFlowRaw: UnsafeMutableRawPointer, _ newStyleRaw: UnsafeRawPointer
-) {
-  let blockFlow = Unmanaged<RenderBlockFlowWrapper>.fromOpaque(blockFlowRaw).takeUnretainedValue()
-  guard let inlineLayout = blockFlow.inlineLayout() else { return }
-  inlineLayout.rootStyleWillChange(root: blockFlow, newStyle: convert_render_style(p: newStyleRaw))
-}
-
 @_cdecl("RenderBlockFlowScion_lineLayoutStyleWillChange")
 func RenderBlockFlowScion_lineLayoutStyleWillChange(
   _ blockFlowRaw: UnsafeMutableRawPointer, _ rendererRaw: UnsafeMutableRawPointer,
