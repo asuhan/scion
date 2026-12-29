@@ -2843,8 +2843,16 @@ class RenderStyleWrapper: Equatable {
   }
 
   func setPaddingBox(_ box: LengthBox) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    box.top().withCxxLength { top in
+      box.right().withCxxLength { right in
+        box.bottom().withCxxLength { bottom in
+          box.left().withCxxLength { left in
+            wk_interop.RenderStyle_setPaddingBox(p!, top, right, bottom, left)
+          }
+        }
+      }
+    }
+    RenderStyleWrapper.copiesMayChange()
   }
 
   func printColorAdjust() -> PrintColorAdjust {

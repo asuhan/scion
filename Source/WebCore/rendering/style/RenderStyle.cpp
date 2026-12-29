@@ -653,6 +653,11 @@ extern "C" WEBCORE_EXPORT void RenderStyle_setMinWidth(const void* p, const void
     static_cast<WebCore::RenderStyle*>(const_cast<void*>(p))->setMinWidth(WebCore::Length(*static_cast<const WebCore::Length*>(length)));
 }
 
+extern "C" WEBCORE_EXPORT void RenderStyle_setPaddingBox(const void* p, const void* top, const void* right, const void* bottom, const void* left)
+{
+    static_cast<WebCore::RenderStyle*>(const_cast<void*>(p))->setPaddingBox({ WebCore::Length(*static_cast<const WebCore::Length*>(top)), WebCore::Length(*static_cast<const WebCore::Length*>(right)), WebCore::Length(*static_cast<const WebCore::Length*>(bottom)), WebCore::Length(*static_cast<const WebCore::Length*>(left)) });
+}
+
 extern "C" WEBCORE_EXPORT void RenderStyle_setMinHeight(const void* p, const void* length)
 {
     static_cast<WebCore::RenderStyle*>(const_cast<void*>(p))->setMinHeight(WebCore::Length(*static_cast<const WebCore::Length*>(length)));

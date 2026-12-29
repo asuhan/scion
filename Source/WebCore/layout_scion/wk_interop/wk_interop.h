@@ -1602,6 +1602,7 @@ void RenderStyle_setFlexGrow(const void*, float);
 void RenderStyle_setFlexShrink(const void*, float);
 void RenderStyle_setMinWidth(const void*, const void*);
 void RenderStyle_setMinHeight(const void*, const void*);
+void RenderStyle_setPaddingBox(const void*, const void* top, const void* right, const void* bottom, const void* left);
 void RenderStyle_setWidth(const void*, const void*);
 void RenderStyle_setHeight(const void*, const void*);
 void RenderStyle_setLogicalWidth(const void*, const void*);
