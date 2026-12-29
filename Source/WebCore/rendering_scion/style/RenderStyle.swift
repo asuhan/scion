@@ -2726,8 +2726,11 @@ class RenderStyleWrapper: Equatable {
   }
 
   func setLogicalMinWidth(_ width: Length) {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    if isHorizontalWritingMode() {
+      setMinWidth(width)
+    } else {
+      setMinHeight(width)
+    }
   }
 
   func setBackgroundColor(_ value: StyleColorWrapper) {
