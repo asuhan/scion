@@ -19,20 +19,24 @@
  * Boston, MA 02110-1301, USA.
  */
 
+import wk_interop
+
 // TODO(asuhan): inherit from HostWindow
 class ChromeWrapper {
+  init(_ p: UnsafeMutableRawPointer) { self.p = p }
+
   func client() -> ChromeClient {
     // TODO(asuhan): implement this
     fatalError("Not implemented")
   }
 
   func selectItemWritingDirectionIsNatural() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.Chrome_selectItemWritingDirectionIsNatural(p)
   }
 
   func selectItemAlignmentFollowsMenuWritingDirection() -> Bool {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
+    return wk_interop.Chrome_selectItemAlignmentFollowsMenuWritingDirection(p)
   }
+
+  let p: UnsafeMutableRawPointer
 }

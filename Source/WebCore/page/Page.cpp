@@ -266,6 +266,11 @@ extern "C" const void* Page_dragCaretController(const void* raw)
     return &static_cast<const WebCore::Page*>(raw)->dragCaretController();
 }
 
+extern "C" WEBCORE_EXPORT void* Page_chrome(void* raw)
+{
+    return &static_cast<WebCore::Page*>(raw)->chrome();
+}
+
 extern "C" WEBCORE_EXPORT void* Page_settings(const void* raw)
 {
     return &static_cast<const WebCore::Page*>(raw)->settings();

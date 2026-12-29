@@ -664,3 +664,13 @@ void Chrome::notifyPopupOpeningObservers() const
 }
 
 } // namespace WebCore
+
+extern "C" WEBCORE_EXPORT bool Chrome_selectItemWritingDirectionIsNatural(void* p)
+{
+    return static_cast<WebCore::Chrome*>(p)->selectItemWritingDirectionIsNatural();
+}
+
+extern "C" WEBCORE_EXPORT bool Chrome_selectItemAlignmentFollowsMenuWritingDirection(void* p)
+{
+    return static_cast<WebCore::Chrome*>(p)->selectItemAlignmentFollowsMenuWritingDirection();
+}

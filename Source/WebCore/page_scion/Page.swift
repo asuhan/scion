@@ -38,10 +38,7 @@ class PageWrapper {
     wk_interop.Page_didFinishLoadingImageForElement(p, element.p)
   }
 
-  func chrome() -> ChromeWrapper {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func chrome() -> ChromeWrapper { return ChromeWrapper(wk_interop.Page_chrome(p)) }
 
   func dragCaretController() -> DragCaretControllerWrapper {
     return DragCaretControllerWrapper(wk_interop.Page_dragCaretController(p))
