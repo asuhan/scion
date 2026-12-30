@@ -450,7 +450,8 @@ extension LayoutIntegration {
         return
       }
 
-      var lastDisplayBoxForLayoutBoxIndexes: [ObjectIdentifier: Int] = [:]
+      // Keyed by the WebKit layout box: the same box can reach Swift through different wrappers.
+      var lastDisplayBoxForLayoutBoxIndexes: [UInt: Int] = [:]
 
       assert(boxes[0].isRootInlineBox())
       boxes[0].isFirstForLayoutBox = true
@@ -468,7 +469,7 @@ extension LayoutIntegration {
           (layoutBox.rendererForIntegration() as! RenderTextWrapper).setNeedsVisualReordering()
         }
 
-        if lastDisplayBoxForLayoutBoxIndexes.updateValue(index, forKey: ObjectIdentifier(layoutBox))
+        if lastDisplayBoxForLayoutBoxIndexes.updateValue(index, forKey: CPtrToInt(layoutBox.p))
           == nil
         {
           displayBox.isFirstForLayoutBox = true
