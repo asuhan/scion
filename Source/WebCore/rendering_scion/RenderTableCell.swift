@@ -2035,7 +2035,7 @@ final class RenderTableCellWrapper: RenderBlockFlowWrapper {
       }
     }
 
-    if currSection == nil {
+    if currSection != nil {
       return result
     }
 
