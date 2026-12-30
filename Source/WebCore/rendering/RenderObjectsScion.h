@@ -1826,6 +1826,8 @@ public:
 
     void setNeedsCellRecalc();
 
+    void paint(PaintInfo&, const LayoutPoint&);
+
 private:
     void* m_handle;
 };

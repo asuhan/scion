@@ -965,7 +965,10 @@ std::optional<LayoutUnit> RenderTableSection::baselineFromCellContentEdges(ItemP
 
 void RenderTableSection::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) {
+        m_scion->paint(paintInfo, paintOffset);
+        return;
+    }
     ASSERT(!needsLayout());
     // avoid crashing on bugs that cause us to paint with dirty layout
     if (needsLayout())

@@ -8322,6 +8322,16 @@ func RenderBlockScion_paint(
   block.paint(paintInfo: &paintInfo, paintOffset: convertLayoutPointRaw(paintOffset))
 }
 
+@_cdecl("RenderTableSectionScion_paint")
+func RenderTableSectionScion_paint(
+  _ sectionRaw: UnsafeMutableRawPointer, _ paintInfoRaw: UnsafeMutableRawPointer,
+  _ paintOffset: LayoutPointRaw
+) {
+  var paintInfo = PaintInfoWrapper(p: paintInfoRaw)
+  let section = Unmanaged<RenderTableSectionWrapper>.fromOpaque(sectionRaw).takeUnretainedValue()
+  section.paint(paintInfo: &paintInfo, paintOffset: convertLayoutPointRaw(paintOffset))
+}
+
 @_cdecl("RenderBlockScion_debugDescription")
 func RenderBlockScion_debugDescription(_ blockRaw: UnsafeRawPointer) -> UnsafeRawPointer {
   let block = Unmanaged<RenderBlockWrapper>.fromOpaque(blockRaw).takeUnretainedValue()

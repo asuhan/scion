@@ -6652,6 +6652,7 @@ extern "C" void* RenderImageScion_cachedImage(const void*);
 extern "C" bool RenderObjectScion_isRenderProgress(const void*);
 extern "C" void RenderTableScion_forceSectionsRecalc(void*);
 extern "C" void RenderTableSectionScion_setNeedsCellRecalc(void*);
+extern "C" void RenderTableSectionScion_paint(void*, void*, LayoutPointRaw);
 extern "C" void RenderBlockFlowScion_markAllDescendantsWithFloatsForLayout(void*, void*, bool);
 extern "C" FloatRectRaw RenderBoxModelObjectScion_constrainingRectForStickyPosition(const void*);
 extern "C" int32_t RenderBoxModelObjectScion_verticalBorderAndPaddingExtent(const void*);
@@ -6720,6 +6721,11 @@ std::optional<RenderObject::RepaintRects> RenderTableCellScion::computeVisibleRe
 void RenderTableSectionScion::setNeedsCellRecalc()
 {
     RenderTableSectionScion_setNeedsCellRecalc(m_handle);
+}
+
+void RenderTableSectionScion::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
+{
+    RenderTableSectionScion_paint(m_handle, &paintInfo, convertLayoutPoint(paintOffset));
 }
 
 void RenderBlockFlowScion::markAllDescendantsWithFloatsForLayout(RenderBox* floatToRemove, bool inLayout)
