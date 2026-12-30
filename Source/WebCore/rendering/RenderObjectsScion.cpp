@@ -1539,6 +1539,8 @@ extern "C" void RenderBlockFlowScion_invalidateLineLayoutPath(void*, uint8_t);
 
 extern "C" bool RenderBlockFlowScion_shouldInvalidateLineLayoutPath(void*, void*, bool);
 
+extern "C" int64_t RenderBlockFlowScion_lineIndexAfterPageBreak(void*);
+
 extern "C" void RenderBlockFlowScion_lineLayoutStyleWillChange(void*, void*, const void*, uint8_t);
 
 extern "C" bool RenderBlockFlowScion_inlineLayoutHasDetachedContent(const void*);
@@ -5734,6 +5736,14 @@ bool RenderBlockFlowScion::hasInlineLayout() const
 void RenderBlockFlowScion::invalidateLineLayoutPath(uint8_t invalidationReason)
 {
     RenderBlockFlowScion_invalidateLineLayoutPath(m_handle, invalidationReason);
+}
+
+std::optional<uint64_t> RenderBlockFlowScion::lineIndexAfterPageBreak() const
+{
+    auto lineIndex = RenderBlockFlowScion_lineIndexAfterPageBreak(m_handle);
+    if (lineIndex < 0)
+        return std::nullopt;
+    return static_cast<uint64_t>(lineIndex);
 }
 
 bool RenderBlockFlowScion::shouldInvalidateLineLayoutPath(RenderObject& renderer, bool isRemoval)

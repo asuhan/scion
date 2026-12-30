@@ -5212,6 +5212,12 @@ void RenderBlockFlow::scionStyleWillChange(RenderElement& renderer, const Render
     m_scion->styleWillChange(renderer, newStyle, static_cast<uint8_t>(diff));
 }
 
+std::optional<uint64_t> RenderBlockFlow::scionLineIndexAfterPageBreak() const
+{
+    ASSERT(m_scion);
+    return m_scion->lineIndexAfterPageBreak();
+}
+
 void* RenderBlockFlow::scion() const
 {
     return m_scion ? m_scion->handle() : nullptr;

@@ -58,6 +58,15 @@ extern "C" LocalCaretRectRaw VisiblePositionScion_localCaretRect(VisiblePosition
 extern "C" PositionRaw VisiblePositionScion_leftVisuallyDistinctCandidate(VisiblePositionRaw);
 extern "C" PositionRaw VisiblePositionScion_rightVisuallyDistinctCandidate(VisiblePositionRaw);
 
+struct FloatRectRaw {
+    float x;
+    float y;
+    float width;
+    float height;
+};
+
+extern "C" FloatRectRaw VisiblePositionScion_absoluteSelectionBoundsForLine(VisiblePositionRaw);
+
 namespace WebCore {
 
 using namespace HTMLNames;
@@ -685,6 +694,10 @@ IntRect VisiblePosition::absoluteCaretBounds(bool* insideFixed) const
 
 FloatRect VisiblePosition::absoluteSelectionBoundsForLine() const
 {
+    if (usesScionEditing(m_deepPosition)) {
+        auto raw = VisiblePositionScion_absoluteSelectionBoundsForLine(visiblePositionToRaw(*this));
+        return { raw.x, raw.y, raw.width, raw.height };
+    }
     auto box = inlineBoxAndOffset().box;
     if (!box)
         return { };

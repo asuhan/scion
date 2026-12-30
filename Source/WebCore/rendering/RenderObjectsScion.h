@@ -1566,6 +1566,9 @@ public:
     // StyleDifference crosses as its underlying uint8_t.
     void styleWillChange(RenderElement&, const RenderStyle& newStyle, uint8_t diff);
 
+    // The index of the first line after a page break; crosses as -1 when there is none.
+    std::optional<uint64_t> lineIndexAfterPageBreak() const;
+
     bool inlineLayoutHasDetachedContent() const;
 
     LayoutUnit maxPositiveMarginBefore() const;

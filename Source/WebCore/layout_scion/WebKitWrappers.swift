@@ -7996,6 +7996,28 @@ func RenderBlockFlowScion_positionForPoint(
   ).raw()
 }
 
+// Internals::lineIndexAfterPageBreak for a Swift block flow: the index of the first line after a
+// page break, or -1 when the flow has no inline children or no such line.
+@_cdecl("RenderBlockFlowScion_lineIndexAfterPageBreak")
+func RenderBlockFlowScion_lineIndexAfterPageBreak(_ blockFlowRaw: UnsafeMutableRawPointer) -> Int64
+{
+  let blockFlow = Unmanaged<RenderBlockFlowWrapper>.fromOpaque(blockFlowRaw).takeUnretainedValue()
+  if !blockFlow.childrenInline() {
+    return -1
+  }
+
+  var lineIndex: Int64 = 0
+  let lineBox = InlineIterator.firstLineBoxFor(flow: blockFlow)
+  while lineBox.bool() {
+    if lineBox.get().isFirstAfterPageBreak() {
+      return lineIndex
+    }
+    lineBox.traverseNext()
+    lineIndex += 1
+  }
+  return -1
+}
+
 @_cdecl("RenderBlockFlowScion_hasInlineLayout")
 func RenderBlockFlowScion_hasInlineLayout(_ blockFlowRaw: UnsafeRawPointer) -> Bool {
   let blockFlow = Unmanaged<RenderBlockFlowWrapper>.fromOpaque(blockFlowRaw).takeUnretainedValue()

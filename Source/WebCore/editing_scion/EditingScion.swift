@@ -123,6 +123,13 @@ func EditingScion_localCaretRectInRendererForCaretPainting(_ positionRaw: Visibl
   return LocalCaretRectRaw(rect: convertLayoutRect(rect), renderer: wkRenderObject(caretPainter))
 }
 
+@_cdecl("VisiblePositionScion_absoluteSelectionBoundsForLine")
+func VisiblePositionScion_absoluteSelectionBoundsForLine(_ positionRaw: VisiblePositionRaw)
+  -> FloatRectRaw
+{
+  return toFloatRectRaw(VisiblePosition(raw: positionRaw).absoluteSelectionBoundsForLine())
+}
+
 @_cdecl("VisiblePositionScion_leftVisuallyDistinctCandidate")
 func VisiblePositionScion_leftVisuallyDistinctCandidate(_ positionRaw: VisiblePositionRaw)
   -> PositionRaw

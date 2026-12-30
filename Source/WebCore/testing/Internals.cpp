@@ -2303,6 +2303,12 @@ ExceptionOr<uint64_t> Internals::lineIndexAfterPageBreak(Element& element)
     if (!element.renderer() || !is<RenderBlockFlow>(element.renderer()))
         return Exception { ExceptionCode::NotFoundError };
     auto& blockFlow = downcast<RenderBlockFlow>(*element.renderer());
+    if (blockFlow.scion()) {
+        // The Swift block flow keeps its lines.
+        if (auto lineIndex = blockFlow.scionLineIndexAfterPageBreak())
+            return *lineIndex;
+        return Exception { ExceptionCode::NotFoundError };
+    }
     if (!blockFlow.childrenInline())
         return Exception { ExceptionCode::NotFoundError };
 

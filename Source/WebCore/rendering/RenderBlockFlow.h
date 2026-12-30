@@ -652,12 +652,14 @@ public:
     }
 #endif
 
-    void* scion() const;
+    WEBCORE_EXPORT void* scion() const;
 
     // Scion only: answers what RenderTreeBuilder's shouldInvalidateLineLayoutPath lambda answers
     // for the C++ path, which needs a LayoutIntegration::LineLayout& a scion flow cannot provide.
     bool scionShouldInvalidateLineLayoutPath(RenderObject&, bool isRemoval);
     void scionStyleWillChange(RenderElement&, const RenderStyle& newStyle, StyleDifference);
+    // Scion only: Internals::lineIndexAfterPageBreak over the Swift lines.
+    WEBCORE_EXPORT std::optional<uint64_t> scionLineIndexAfterPageBreak() const;
 
 protected:
     std::unique_ptr<FloatingObjects> m_floatingObjects;
