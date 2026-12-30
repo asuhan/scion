@@ -1967,7 +1967,7 @@ bool RenderBox::requiresLayerWithScrollableArea() const
 // FIXME: This is badly named. overflow:hidden can be programmatically scrolled, yet this returns false in that case.
 bool RenderBox::canBeProgramaticallyScrolled() const
 {
-    if (m_scion) { ASSERT_NOT_REACHED(); }
+    if (m_scion) { return m_scion->canBeProgramaticallyScrolled(); }
     if (isRenderView())
         return true;
 

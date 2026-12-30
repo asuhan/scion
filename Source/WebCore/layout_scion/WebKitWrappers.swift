@@ -5314,6 +5314,12 @@ func RenderBoxScion_shrinkToAvoidFloats(_ objRaw: UnsafeRawPointer) -> Bool {
   return obj.shrinkToAvoidFloats()
 }
 
+@_cdecl("RenderBoxScion_canBeProgramaticallyScrolled")
+func RenderBoxScion_canBeProgramaticallyScrolled(_ objRaw: UnsafeRawPointer) -> Bool {
+  let obj = Unmanaged<RenderBoxWrapper>.fromOpaque(objRaw).takeUnretainedValue()
+  return obj.canBeProgramaticallyScrolled()
+}
+
 @_cdecl("RenderElementScion_isFirstLetter")
 func RenderElementScion_isFirstLetter(_ objRaw: UnsafeRawPointer) -> Bool {
   let obj = Unmanaged<RenderElementWrapper>.fromOpaque(objRaw).takeUnretainedValue()

@@ -1058,6 +1058,7 @@ public:
     void removeFloatingOrPositionedChildFromBlockLists();
 
     bool shrinkToAvoidFloats() const;
+    bool canBeProgramaticallyScrolled() const;
 
     bool hasTrimmedMargin(std::optional<MarginTrimType>) const;
 
