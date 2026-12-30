@@ -1110,10 +1110,7 @@ class RenderStyleWrapper: Equatable {
 
   func logicalMaxHeight() -> Length { return isHorizontalWritingMode() ? maxHeight() : maxWidth() }
 
-  func border() -> BorderData {
-    // TODO(asuhan): implement this
-    fatalError("Not implemented")
-  }
+  func border() -> BorderData { return currentBorderData }
 
   func borderLeft() -> BorderValue { return currentBorderData.left }
 
