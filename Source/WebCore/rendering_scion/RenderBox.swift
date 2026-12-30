@@ -1156,7 +1156,7 @@ class RenderBoxWrapper: RenderBoxModelObjectWrapper {
       guard let prevSiblingBoxPtr = wk_interop.RenderBox_previousSiblingBox(id()) else {
         return nil
       }
-      return createRenderObjectWrapper(prevSiblingBoxPtr) as! RenderBoxWrapper?
+      return createRenderObjectWrapperOrNative(prevSiblingBoxPtr) as! RenderBoxWrapper?
     }
     if let box = previousSibling() as? RenderBoxWrapper {
       return box
